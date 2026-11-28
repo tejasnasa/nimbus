@@ -361,13 +361,23 @@ export function DocsSearch() {
                                 if (!selected) setActive(i);
                               }}
                               onClick={() => go(hit.href)}
-                              className={`cursor-pointer rounded-[9px] px-3 py-2 ${
-                                selected ? "bg-(--surface-3)" : ""
+                              className={`relative cursor-pointer rounded-[9px] border py-2 pr-9 pl-3 ${
+                                selected
+                                  ? "border-(--violet)/45 bg-(--violet)/12"
+                                  : "border-transparent"
                               }`}
                             >
                               <span className="block text-sm font-medium text-(--foreground)">
                                 <Marked parts={hit.heading} />
                               </span>
+                              {selected && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute top-2 right-3 font-mono text-xs text-(--violet)"
+                                >
+                                  ↵
+                                </span>
+                              )}
                               {hit.snippet.length > 0 && (
                                 <span className="mt-0.5 block text-[13px] leading-snug text-(--muted-foreground)">
                                   <Marked parts={hit.snippet} />

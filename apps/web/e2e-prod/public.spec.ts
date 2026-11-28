@@ -41,7 +41,7 @@ test.describe("public surface", () => {
       page.getByRole("heading", { name: "Create your account" }),
     ).toBeAttached();
     await expect(
-      page.getByRole("heading", { name: "Forgot password?" }),
+      page.getByRole("heading", { name: "Forgot your password?" }),
     ).toBeAttached();
   });
 

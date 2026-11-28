@@ -28,7 +28,9 @@ export const getWorkspaceMessages = async (workspaceId: string, id: string) => {
 
     const messages = await prisma.message.findMany({
       where: { workspaceId },
-      orderBy: { createdAt: "desc" },
+      // Messages sent in the same millisecond share `createdAt`; the cuid
+      // breaks the tie in creation order, as the bot's history query does.
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       include: {
         user: true,
       },

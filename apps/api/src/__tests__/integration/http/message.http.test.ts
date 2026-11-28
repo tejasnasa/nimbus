@@ -49,6 +49,21 @@ describe("http: messages", () => {
     ).toEqual(["first", "second", "third"]);
   });
 
+  it("keeps creation order for messages with the same timestamp", async () => {
+    const at = new Date("2026-01-01T00:00:00.000Z");
+    for (const content of ["first", "second", "third", "fourth"]) {
+      await testPrisma.message.create({
+        data: { workspaceId: wsId, userId: authorId, content, createdAt: at },
+      });
+    }
+
+    const res = await as(app, owner).get(`/api/messages/${wsId}`);
+
+    expect(
+      res.body.responseObject.map((m: { content: string }) => m.content),
+    ).toEqual(["first", "second", "third", "fourth"]);
+  });
+
   it("returns an empty list for an empty workspace", async () => {
     const res = await as(app, owner).get(`/api/messages/${wsId}`);
 

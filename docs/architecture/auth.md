@@ -49,6 +49,8 @@ flowchart LR
 | `emailVerification.sendOnSignUp` | `true` | A verification link is mailed at sign-up. |
 | `emailVerification.sendOnSignIn` | `true` | A correct password on an unverified account mails a fresh link before refusing. |
 | `emailVerification.callbackURL` / `sendVerificationEmail` | `${FRONTEND_URL}/email-verified` | The link's `callbackURL` query parameter is rewritten so the user lands on the web app, not the API. |
+| `emailVerification.afterEmailVerification` | `ensureStarterWorkspace` | Gives a newly verified person their starter workspace (see [Starter workspace](#starter-workspace)). |
+| `databaseHooks.user.create.after` | `ensureStarterWorkspace` when `emailVerified` | The same for an account that arrives already verified (Google). |
 | `user.deleteUser` | `enabled`, `beforeDelete`, `afterDelete` | Self-service account deletion with Nimbus's cascade (below). `sendDeleteAccountVerification` is deliberately **not** set. |
 | `socialProviders.google` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `prompt: "select_account"` | Google OAuth sign-in. |
 | `trustedOrigins` | `[FRONTEND_URL]` | Only the web origin may make credentialed auth calls. |
@@ -152,7 +154,18 @@ The flow, with the code that implements each step:
 
 1. Sign-up creates the `user` row with `emailVerified = false` and calls `sendVerificationEmail`. The hook rewrites the link's `callbackURL` to `${FRONTEND_URL}/email-verified`, then calls `sendEmail` in [`lib/email.ts`](../../apps/api/src/lib/email.ts). The call is not awaited, and `sendEmail` goes through `deliver`, which **logs and swallows** failures: the account row already exists, so failing the request would leave a retry hitting "email already in use".
 2. A sign-in with the right password on an unverified address is refused with 403. Because `sendOnSignIn` is on, better-auth mails a new link first (only after the password checks out, so the endpoint cannot be used to spam an address you do not control). [`useLoginForm.ts`](../../apps/web/hooks/useLoginForm.ts) shows "We've sent you a new link" and keeps the address so the user can press "Send again", which calls `sendVerificationEmail` directly.
-3. Opening the link hits `GET /api/auth/verify-email`, which sets `emailVerified = true` and redirects to `/email-verified` on the web app.
+3. Opening the link hits `GET /api/auth/verify-email`, which sets `emailVerified = true`, runs `afterEmailVerification` (the starter workspace, below) and redirects to `/email-verified` on the web app.
+
+### Starter workspace
+
+Every new person starts with a workspace of their own, named "{First name}'s workspace" (the first word of their name, cut so the whole name fits the 25-character limit; "My workspace" if the name is blank). [`lib/starterWorkspace.ts`](../../apps/api/src/lib/starterWorkspace.ts) calls the ordinary `createWorkspace`, so it comes with the usual blank canvas, blank document and Nimbus as admin.
+
+| Sign-up path | When the workspace is created | Hook |
+|---|---|---|
+| Email and password | When the verification link is opened | `emailVerification.afterEmailVerification` |
+| Google | When the user row is created, since Google addresses arrive verified | `databaseHooks.user.create.after` (only when `emailVerified` is true) |
+
+Waiting for verification means an abandoned or fake sign-up leaves no workspace behind. better-auth runs `create.after` once the user row's transaction has committed, so the workspace's foreign keys to that row hold. The helper does nothing for someone who already belongs to a workspace, which also covers the second `afterEmailVerification` that an email change triggers, and never runs for NimbusBot (whose row `ensureBotUser` writes through Prisma, outside better-auth). It never throws: a failure is logged as `[workspace] Could not create the starter workspace …` and the sign-up carries on, because the person can still create a workspace by hand.
 
 Every email leaves from one fixed sender on the Resend-verified domain. A misconfigured `RESEND_API_KEY` therefore does not fail sign-up; it produces a loud `[email] … was not delivered` log line and users who cannot get in. Check that log first when someone reports a missing link.
 

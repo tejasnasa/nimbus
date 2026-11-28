@@ -35,6 +35,12 @@
  *                — a crash between the two leaves owned workspaces deleted
  *                and the account alive. `beforeDelete` is idempotent and
  *                logs loudly on re-entry so a retry is harmless.
+ *
+ * @important A new person gets a starter workspace only once their address is
+ *            verified: on `afterEmailVerification` for email sign-ups, and on
+ *            the user `create.after` hook for accounts that arrive verified
+ *            (Google). better-auth runs `create.after` after the user row's
+ *            transaction commits, so the workspace's foreign keys hold.
  */
 import { prisma } from "@nimbus/db";
 import { betterAuth, type User } from "better-auth";
@@ -43,6 +49,7 @@ import { cascadeOwnedWorkspaces } from "./accountDeletion";
 import { resolveCookieAttributes } from "./cookieAttributes";
 import { destroyAvatar } from "./cloudinary";
 import { sendEmail, sendPasswordResetEmail } from "./email";
+import { ensureStarterWorkspace } from "./starterWorkspace";
 
 /**
  * Resolved cookie attributes for the running process. Computed once at module
@@ -113,6 +120,9 @@ export const auth = betterAuth({
     // dead end. better-auth only does this after the password checks out.
     sendOnSignIn: true,
     callbackURL: `${process.env.FRONTEND_URL}/email-verified`,
+    afterEmailVerification: async (user) => {
+      await ensureStarterWorkspace(user);
+    },
     sendVerificationEmail: async ({ user, url }) => {
       // NOTE: rewrite better-auth's callback to the frontend route — the raw
       // `url` points at the API, which the user should never land on directly.
@@ -140,6 +150,15 @@ export const auth = betterAuth({
       // Google-only case is handled by the freshness gate:
       // re-login yields a fresh session, and `password` re-authenticates
       // credential users.
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          if (user.emailVerified) await ensureStarterWorkspace(user);
+        },
+      },
     },
   },
   experimental: { joins: true },

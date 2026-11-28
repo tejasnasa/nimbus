@@ -204,6 +204,40 @@ describe("MarkdownEditor", () => {
     expect(emitCount("doc:join")).toBe(2);
   });
 
+  it("sends back edits the server missed when the rejoin's state arrives", () => {
+    const server = new Y.Doc();
+    server.getText("t").insert(0, "hello ");
+    render(<MarkdownEditor documentId={documentId} />);
+    serverEvent("doc:state", Array.from(Y.encodeStateAsUpdate(server)));
+    const doc = collabService.bindDoc.mock.calls[0]![0] as Y.Doc;
+    expect(emitCount("doc:update")).toBe(0);
+
+    // Typed while disconnected: the emit is refused by the new socket, which
+    // has not joined yet, so the server never applies it.
+    doc.getText("t").insert(6, "offline");
+    socket.emit.mockClear();
+    serverEvent("connect", undefined);
+    serverEvent("doc:state", Array.from(Y.encodeStateAsUpdate(server)));
+
+    const sent = socket.emit.mock.calls.filter(([e]) => e === "doc:update");
+    expect(sent).toHaveLength(1);
+    expect(sent[0]![1]).toBe(documentId);
+    Y.applyUpdate(server, Uint8Array.from(sent[0]![2] as number[]));
+    expect(server.getText("t").toString()).toBe("hello offline");
+  });
+
+  it("sends nothing back when the server already has every edit", () => {
+    const server = new Y.Doc();
+    server.getText("t").insert(0, "hello");
+    render(<MarkdownEditor documentId={documentId} />);
+    serverEvent("doc:state", Array.from(Y.encodeStateAsUpdate(server)));
+
+    serverEvent("connect", undefined);
+    serverEvent("doc:state", Array.from(Y.encodeStateAsUpdate(server)));
+
+    expect(emitCount("doc:update")).toBe(0);
+  });
+
   it("binds the collab service when state arrives with no content", () => {
     render(<MarkdownEditor documentId={documentId} />);
 

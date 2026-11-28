@@ -64,6 +64,7 @@ import {
   type LocalPresenceUser,
   type PresencePeer,
 } from "../lib/presence";
+import { missingFromServer } from "../lib/docResync";
 import { socket } from "../lib/socket";
 
 /**
@@ -300,7 +301,12 @@ const MilkdownEditor = memo(function MilkdownEditor({
     };
 
     const handleState = (state: number[]) => {
-      Y.applyUpdate(doc, Uint8Array.from(state), "socket");
+      const serverState = Uint8Array.from(state);
+      Y.applyUpdate(doc, serverState, "socket");
+      // Hands back whatever the server lacks: edits refused while this tab was
+      // rejoining, or lost by an API restart. Later edits depend on them.
+      const missing = missingFromServer(doc, serverState);
+      if (missing) socket.emit("doc:update", documentId, Array.from(missing));
       stateAppliedRef.current = true;
       tryConnectCollab();
       announce();
@@ -318,7 +324,8 @@ const MilkdownEditor = memo(function MilkdownEditor({
     // A reconnect hands the server a brand-new socket with no rooms, so the
     // doc room must be re-entered or every later update is rejected and peers'
     // edits are never received. `doc:state` is a full Yjs update, so applying
-    // it again after a rejoin merges idempotently.
+    // it again after a rejoin merges idempotently, and `handleState` sends back
+    // anything the server lacks.
     const handleConnect = () => {
       socket.emit("doc:join", documentId);
     };

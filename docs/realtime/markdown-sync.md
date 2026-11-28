@@ -113,7 +113,7 @@ The client is careful about two failure modes, both described in the module head
 - **Read-only until bound.** Binding the collab plugin renders the `Y.Doc` into the view and *replaces* whatever the view held. Keystrokes typed before that would never reach a Yjs update and would be silently lost. The editor is therefore created with `editorViewOptionsCtx` set to `editable: () => false` (merged into the slice with `ctx.update`, so the nord theme's classes survive) and only unlocked inside `connectCollab`, after `collabService.connect()` has rendered the document.
 - **A join that never answers.** If no `doc:state` has been applied after `STATE_RETRY_MS` (**2 000 ms**), the editor emits `doc:join` again rather than binding an empty document, which would look like data loss.
 
-`handleState` applies the state with origin `"socket"`, marks `stateAppliedRef`, calls `tryConnectCollab` and then publishes the tab's own awareness. `tryConnectCollab` reads `metadata.initialContent`; when present it deletes the key and passes the Markdown to `connectCollab` as a template, otherwise it binds immediately. The server's metadata map is authoritative once a full state has arrived, so the client never waits for a seed that is not coming.
+`handleState` applies the state with origin `"socket"`, sends back anything the server's copy lacks (see [Reconnects and lost updates](#reconnects-and-lost-updates)), marks `stateAppliedRef`, calls `tryConnectCollab` and then publishes the tab's own awareness. `tryConnectCollab` reads `metadata.initialContent`; when present it deletes the key and passes the Markdown to `connectCollab` as a template, otherwise it binds immediately. The server's metadata map is authoritative once a full state has arrived, so the client never waits for a seed that is not coming.
 
 ## Editing
 
@@ -190,7 +190,7 @@ stateDiagram-v2
 
 ### What the window means
 
-A crash or restart of the API process loses, from the server's copy, the edits of the last debounce window (up to five seconds) for documents open at the time. Editors still connected hold those changes in their own `Y.Doc`, but nothing re-sends them after the reconnect, and because later edits depend on them, the affected tabs' further edits stay pending on the server too. See [Reconnects and lost updates](#reconnects-and-lost-updates). Lowering the debounce narrows the window at the cost of more writes; it does not close the gap.
+A crash or restart of the API process loses, from the server's copy, the edits of the last debounce window (up to five seconds) for documents open at the time. Editors still open hold those changes in their own `Y.Doc` and send them back when they rejoin the restarted process (see [Reconnects and lost updates](#reconnects-and-lost-updates)), so the loss is permanent only for documents no open tab rejoins.
 
 ## The AI seed
 
@@ -219,14 +219,14 @@ The column is deliberately **not** cleared at join time. A client that unmounted
 
 Socket.IO reconnects automatically after a network drop or an API restart, and the server sees the reconnect as a **new socket** that belongs to no rooms (the server does not enable connection-state recovery). `MarkdownEditor` handles this by re-emitting `doc:join` from its `connect` listener, receiving a fresh `doc:state` and merging it. Because `doc:state` is a full Yjs update, merging it again is idempotent.
 
-What that does **not** do is send the server anything the tab has and the server lacks. Two everyday situations create such a gap:
+Rejoining alone does not send the server anything the tab has and the server lacks. Two everyday situations create such a gap:
 
 | Situation | What the server misses |
 | --- | --- |
 | The user types while the connection is down | socket.io-client buffers emits while disconnected and flushes them on reconnect **before** the `connect` listeners run (in socket.io-client 4.8.3, `onconnect` calls `emitBuffered()` before `emitReserved("connect")`). The buffered `doc:update`s therefore reach the new socket before its `doc:join` and are rejected with "Not joined to document". |
 | The API restarts (a deploy) | Updates the old process applied in memory but had not snapshotted, up to the 5 s debounce. The new process hydrates from the older row. |
 
-Because a client's items must be applied in clock order, every **later** update from that tab depends on the missing range. The server stores those later updates as pending instead of applying them, relays them to peers who do the same, and persists them, still pending, inside the snapshot:
+Because a client's items must be applied in clock order, every **later** update from that tab depends on the missing range. Without a resync, the server stores those later updates as pending instead of applying them, relays them to peers who do the same, and persists them, still pending, inside the snapshot:
 
 ```mermaid
 sequenceDiagram
@@ -247,9 +247,17 @@ sequenceDiagram
   Note over S,P: Ana's further edits stay invisible to others and missing from search and export
 ```
 
-This was reproduced directly against Yjs 13.6.30: after a skipped update the server's text stays at the last applied content, a snapshot reloaded from the database still holds the rest as pending, and the text is complete as soon as the client sends `Y.encodeStateAsUpdate(doc, serverStateVector)`. In practice the affected user's own tab looks fine (it has all its items) while collaborators stop seeing their edits. Reloading that tab creates a new client id and abandons the stuck range.
+The affected user's own tab would look fine (it has all its items) while collaborators stopped seeing their edits.
 
-The fix belongs in `handleState`: after applying a `doc:state`, derive the server's state vector from it (`Y.encodeStateVectorFromUpdate`) and send the difference back as one `doc:update`. Until that exists, this is the main correctness limit of markdown sync. Canvases fail differently: their buffered updates are rejected the same way, but the replayed `canvas:state` then overwrites the tab's scene, so the offline strokes are lost and nothing stays stuck ([Canvas sync](canvas-sync.md#reconnects-erase-offline-strokes)).
+`handleState` closes the gap. After applying a `doc:state`, it calls `missingFromServer` in [docResync.ts](../../apps/web/lib/docResync.ts), which reads the server's state vector from that update (`Y.encodeStateVectorFromUpdate`) and returns `Y.encodeStateAsUpdate(doc, serverStateVector)`, the tab's items the server lacks; the editor sends it as one `doc:update`. Since the rejoin's `doc:state` only arrives once the socket is back in the room, the server accepts it.
+
+| Detail | Why |
+| --- | --- |
+| The state vector comes from the update, not from a separate request | `encodeStateVectorFromUpdate` stops counting a client at its first gap, so a server already holding pending items asks for the missing range again, and a stuck document heals on the next rejoin. |
+| Nothing is sent when nothing is missing | The difference always carries the tab's whole delete set. `missingFromServer` applies it to a scratch copy of the server's state and returns `null` when that changes nothing, because the server relays and re-saves every `doc:update` it receives. |
+| A first join sends nothing | The tab's doc is empty before its first `doc:state`, so the difference is empty. |
+
+[docResync.test.ts](../../apps/web/tests/unit/lib/docResync.test.ts) covers offline inserts and deletes, a restarted server and a server stuck on pending items; [MarkdownEditor.test.tsx](../../apps/web/tests/components/MarkdownEditor.test.tsx) covers the editor sending the difference after a rejoin, and staying quiet when there is none. What remains is a tab closed before it reconnects: its offline edits were never anywhere else. Canvases fail differently: their buffered updates are rejected the same way, but the replayed `canvas:state` then overwrites the tab's scene, so the offline strokes are lost and nothing stays stuck ([Canvas sync](canvas-sync.md#reconnects-erase-offline-strokes)).
 
 ## Awareness: live cursors
 
@@ -398,7 +406,7 @@ None of them covers a reconnect with buffered updates, which is how the gap abov
 - **Full state on join, deltas afterwards.** `doc:state` is the whole encoded document every time. That is simple and idempotent (a rejoin merges cleanly) but grows with the document's history; there is no state-vector exchange to send only what the client lacks.
 - **Five-second debounce.** Few writes, a bounded loss window on a crash, and exports that flush on demand.
 - **Room membership as the write gate.** One `Set.has` per keystroke instead of a query. Sound only because member removal evicts sockets from rooms, and only fully for sockets on the same replica.
-- **No resync after a reconnect.** A tab re-joins and merges the server's state but never sends back what the server is missing, so an update lost to a disconnect or a restart stalls every later edit from that tab for everyone else ([Reconnects and lost updates](#reconnects-and-lost-updates)). A state-vector exchange on join would close it.
+- **Resync is one-directional and client-driven.** On every join the tab sends back what the server lacks ([Reconnects and lost updates](#reconnects-and-lost-updates)), which heals a disconnect or a restart as long as a tab holding the edits rejoins. Edits made in a tab that is closed while offline were never anywhere else and are lost.
 - **Process-local documents.** Two API replicas would each hydrate their own `Y.Doc` for the same document and persist over each other. Today's single-container deployment avoids this; scaling needs sticky routing or a shared Yjs store.
 - **Awareness is best effort.** A dropped awareness update only means a stale cursor until the next one. A newcomer on another replica is replayed only the cursors its own replica holds.
 - **The seed is Markdown, not Yjs.** Seeding needs a live editor, which is why the column survives until a snapshot proves it was consumed. A document whose first opener never stays long enough is re-seeded on the next open, by design, but exporting it in that state returns an empty file.

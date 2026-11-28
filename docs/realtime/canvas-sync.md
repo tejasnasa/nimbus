@@ -174,7 +174,7 @@ sequenceDiagram
   T->>T: updateScene replaces the scene, the stroke is gone
 ```
 
-`handleState` replaces the scene wholesale, and it also sets `lastSignatureRef` to the server's array, so there is no later diff that would notice the missing stroke. Unlike [the markdown case](markdown-sync.md#reconnects-and-lost-updates), nothing stays stuck afterwards: the next edit sends a complete array and the room is healthy again. The cost is exactly the strokes drawn while offline (and any that were inside the 300 ms debounce when the connection dropped).
+`handleState` replaces the scene wholesale, and it also sets `lastSignatureRef` to the server's array, so there is no later diff that would notice the missing stroke. Markdown documents send the missing items back on rejoin ([Reconnects and lost updates](markdown-sync.md#reconnects-and-lost-updates)); canvases have no equivalent, but nothing stays stuck afterwards either: the next edit sends a complete array and the room is healthy again. The cost is exactly the strokes drawn while offline (and any that were inside the 300 ms debounce when the connection dropped).
 
 The same shape applies to an **API restart**: the new process hydrates from the last snapshot, so up to 3 s of edits the old process had applied but not saved come back missing in every tab's `canvas:state`. Here the edits disappear for everyone, not only for the tab that made them.
 

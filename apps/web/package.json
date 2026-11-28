@@ -35,6 +35,7 @@
     "github-slugger": "^2.0.0",
     "livekit-client": "2.23.0",
     "mermaid": "^12.3.0",
+    "minisearch": "7.2.0",
     "nanoid": "^3.3.11",
     "next": "16.1.5",
     "postcss": "^8.4.31",

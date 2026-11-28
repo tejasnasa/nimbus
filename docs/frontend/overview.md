@@ -115,7 +115,9 @@ The socket is **not** in a context. [`lib/socket.ts`](../../apps/web/lib/socket.
 | File | Role |
 | --- | --- |
 | [`lib/docs.ts`](../../apps/web/lib/docs.ts) | Walks `docs/` (pages live in topic folders), reads titles, summaries and `h2` headings, orders the sidebar from `DOC_SECTIONS`, and resolves relative links from the linking page's folder: another page becomes `/docs/<path>`, any other repo file a GitHub URL |
-| [`app/docs/layout.tsx`](../../apps/web/app/docs/layout.tsx) | Site navbar plus the grouped sidebar (`DocsNav`) |
+| [`app/docs/layout.tsx`](../../apps/web/app/docs/layout.tsx) | Site navbar, the search button and the grouped sidebar (`DocsNav`) |
+| [`lib/docsSearch.ts`](../../apps/web/lib/docsSearch.ts) and [`app/docs/search.json/route.ts`](../../apps/web/app/docs/search.json/route.ts) | The search index, built at build time: every page cut at its `##` and `###` headings into sections (page, heading, link to that heading, prose without code or diagrams), served statically as `/docs/search.json` |
+| [`lib/docsSearchClient.ts`](../../apps/web/lib/docsSearchClient.ts) and [`components/docs/DocsSearch.tsx`](../../apps/web/components/docs/DocsSearch.tsx) | The search dialog (Ctrl K, Cmd K or `/`): fetches the index on first open, searches it in the browser with MiniSearch (page titles outrank headings, which outrank text; prefix matches, typo tolerance on words of five letters or more, all words first and any word as a fallback) and lists results grouped by page with the matches highlighted |
 | [`app/docs/page.tsx`](../../apps/web/app/docs/page.tsx) | `/docs`, rendered from `docs/README.md` |
 | [`app/docs/[...slug]/page.tsx`](../../apps/web/app/docs/[...slug]/page.tsx) | Every other page, statically generated with `dynamicParams = false`; a folder path, or a page name from the earlier flat tree, permanently redirects to the page that now holds it |
 | [`components/docs/*`](../../apps/web/components/docs) | Markdown rendering (GFM, heading anchors, Shiki highlighting at build time), the "On this page" outline, previous and next links, and Mermaid diagrams rendered client-side with zoom and pan |
@@ -130,6 +132,7 @@ Because the pages must still read well on GitHub, they use plain relative `.md` 
 - **Collaborative editors are wired in components**, not hooks, because their lifecycles (Yjs providers, Excalidraw's imperative API) are tightly bound to mount and unmount. It makes the editors long files.
 - **One dark palette.** The tokens support only the dark theme today; light mode exists only for the docs' code highlighting and diagrams.
 - **The docs are read at build time**, so a docs change needs a web rebuild (the `build` task lists `docs/**` as an input).
+- **Docs search runs in the browser.** There is no search server and no query leaves the page, at the cost of downloading the whole index (about half a megabyte of JSON, less once compressed) on the first search. It matches words, not meaning, and code blocks are not indexed.
 
 ## Related documentation
 

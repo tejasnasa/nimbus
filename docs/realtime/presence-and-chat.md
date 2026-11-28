@@ -90,7 +90,7 @@ flowchart TD
     Men -->|no| Done["done"]
 ```
 
-The message is stored **before** it is broadcast, so a client never shows a message that a reload would lose. History comes from REST: `GET /api/messages/:wsid` returns the latest 50, oldest first ([REST API](../reference/rest-api.md)).
+The message is stored **before** it is broadcast, so a client never shows a message that a reload would lose. History comes from REST: `GET /api/messages/:wsid` returns the latest 50, oldest first ([REST API](../reference/rest-api.md)). Messages that share a `createdAt` millisecond (a reply and the bot's answer can) are ordered by their cuid, so they keep creation order.
 
 ### Images
 

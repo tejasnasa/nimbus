@@ -42,7 +42,7 @@ export default function ChatImage({
       target="_blank"
       rel="noopener noreferrer"
       data-testid="chat-image-link"
-      className={`block mb-1 w-fit max-w-full overflow-hidden rounded-xl border border-(--line-3) ${alignEnd ? "ml-auto" : ""}`}
+      className={`block mb-1 w-fit max-w-full overflow-hidden rounded-(--r) border border-(--rule-strong) ${alignEnd ? "ml-auto" : ""}`}
     >
       <img
         src={chatImageThumbnailUrl(url)}

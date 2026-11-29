@@ -35,16 +35,16 @@ export default function AvatarGroup({
         >
           <img
             src={user.image}
-            className="h-9 w-9 rounded-full border-2 border-(--background) object-cover"
+            className="h-9 w-9 rounded-full border-2 border-(--sheet) object-cover"
           />
           {user.online && (
-            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-(--chart-2) border-2 border-(--background)" />
+            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-(--chart-2) border-2 border-(--sheet)" />
           )}
         </div>
       ))}
 
       {remaining > 0 && (
-        <div className="h-9 w-9 rounded-full flex items-center justify-center text-xs font-medium bg-(--muted) text-(--muted-foreground) border-2 border-(--background) -ml-3">
+        <div className="h-9 w-9 rounded-full flex items-center justify-center text-xs font-medium bg-(--ink-soft) text-(--sheet) border-2 border-(--sheet) -ml-3">
           +{remaining}
         </div>
       )}

@@ -70,8 +70,8 @@ describe("OptionMenu", () => {
   it("tints destructive rows differently from normal ones", () => {
     const { trigger, items } = setup();
     click(trigger);
-    expect(items()[2]!.className).toContain("text-(--destructive)");
-    expect(items()[1]!.className).not.toContain("text-(--destructive)");
+    expect(items()[2]!.className).toContain("text-(--red-pen)");
+    expect(items()[1]!.className).not.toContain("text-(--red-pen)");
   });
 
   it("applies the direction and caller classes to the panel", () => {

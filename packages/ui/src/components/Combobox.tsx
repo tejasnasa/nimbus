@@ -251,11 +251,11 @@ export default function Combobox({
             setActiveIndex(0);
           }}
           onKeyDown={handleKeyDown}
-          className={`w-full h-11 rounded-[11px] pl-4 pr-10 text-sm text-left border bg-(--panel) text-(--foreground) placeholder:text-(--text-dim) focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-(--violet)/20 focus-visible:border-(--violet) transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${invalid ? "border-(--destructive)/60" : "border-(--line-3)"}`}
+          className={`w-full h-11 rounded-(--r) pl-3 pr-10 text-sm text-left border bg-(--field) text-(--ink) placeholder:text-(--faint) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) focus-visible:border-(--ink) transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${invalid ? "border-(--red-pen)" : "border-(--rule-strong)"}`}
         />
 
         <CaretDown
-          className={`pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-(--muted-foreground) transition-transform duration-200 w-4 h-4 ${open ? "rotate-180" : ""}`}
+          className={`pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-(--pencil) transition-transform duration-200 w-4 h-4 ${open ? "rotate-180" : ""}`}
         />
 
         {open && (
@@ -263,14 +263,14 @@ export default function Combobox({
             role="listbox"
             id={listboxId}
             aria-labelledby={labelId}
-            className="absolute z-50 left-0 right-0 mt-1 max-h-72 overflow-y-auto rounded-xl border border-(--line-3) bg-(--surface-1) shadow-xl shadow-black/40 p-1.5 backdrop-blur-xl"
+            className="absolute z-50 left-0 right-0 mt-1 max-h-72 overflow-y-auto rounded-(--r) border border-(--rule-strong) bg-(--sheet) shadow-[0_18px_40px_-20px_#4a3a1066] p-1"
             style={{ animation: "scale-in 0.15s ease-out" }}
           >
             {visible.length === 0 && (
               <li
                 role="presentation"
                 data-testid={`${id}-empty`}
-                className="px-3 py-2 text-sm text-(--muted-foreground)"
+                className="px-3 py-2 text-sm text-(--pencil)"
               >
                 {emptyText}
               </li>
@@ -293,7 +293,7 @@ export default function Combobox({
                     if (!option.disabled) setActiveIndex(index);
                   }}
                   onClick={() => choose(index)}
-                  className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-sm cursor-pointer transition-all duration-150 text-(--foreground) ${isActive ? "bg-(--surface-4) text-(--violet-soft)" : "hover:bg-(--surface-3)"} ${option.disabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                  className={`flex w-full items-center justify-between gap-2.5 rounded-(--r) px-3 py-2 text-sm cursor-pointer transition-colors duration-150 text-(--ink) ${isActive ? "bg-(--sheet-under) text-(--ink)" : "hover:bg-(--sheet-under)"} ${option.disabled ? "opacity-40 cursor-not-allowed" : ""}`}
                 >
                   <span className="min-w-0 flex-1">
                     {renderOption ? (
@@ -302,7 +302,7 @@ export default function Combobox({
                       <>
                         <span className="block truncate">{option.label}</span>
                         {option.description && (
-                          <span className="block truncate text-xs text-(--muted-foreground)">
+                          <span className="block truncate text-xs text-(--pencil)">
                             {option.description}
                           </span>
                         )}
@@ -311,7 +311,7 @@ export default function Combobox({
                   </span>
                   {isSelected && (
                     <Check
-                      className={`shrink-0 w-3.5 h-3.5 ${isActive ? "text-(--primary)" : "text-(--muted-foreground)"}`}
+                      className={`shrink-0 w-3.5 h-3.5 ${isActive ? "text-(--primary)" : "text-(--pencil)"}`}
                     />
                   )}
                 </li>
@@ -327,7 +327,7 @@ export default function Combobox({
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(visible.length)}
                 onClick={() => choose(visible.length)}
-                className={`mt-1 border-t border-(--line-2) rounded-lg px-3 py-2 text-sm cursor-pointer text-(--foreground) ${activeIndex === visible.length ? "bg-(--surface-4) text-(--violet-soft)" : "hover:bg-(--surface-3)"}`}
+                className={`mt-1 border-t border-(--rule) rounded-(--r) px-3 py-2 text-sm cursor-pointer text-(--ink) ${activeIndex === visible.length ? "bg-(--sheet-under) text-(--ink)" : "hover:bg-(--sheet-under)"}`}
               >
                 {footerAction.label}
               </li>

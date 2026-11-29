@@ -53,7 +53,7 @@ const rowOrder = (container: HTMLElement) =>
 const activeRow = (container: HTMLElement) =>
   rows(container)
     .find((row) =>
-      row.className.includes("border-(--line-3) bg-(--surface-3) text-(--foreground)"),
+      row.className.includes("border-(--rule-strong) bg-(--sheet-under) text-(--ink)"),
     )
     ?.querySelector("span.truncate")?.textContent ?? null;
 

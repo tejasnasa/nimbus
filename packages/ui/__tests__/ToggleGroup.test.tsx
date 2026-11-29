@@ -3,7 +3,7 @@ import ToggleGroup from "../src/components/ToggleGroup";
 import { cleanupDom, click, queryAll, render } from "./testUtils";
 
 const ACTIVE = "bg-(--primary)";
-const INACTIVE = "text-(--muted-foreground)";
+const INACTIVE = "text-(--pencil)";
 
 afterEach(cleanupDom);
 

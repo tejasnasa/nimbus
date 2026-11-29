@@ -105,7 +105,7 @@ describe("Select", () => {
   it("uses the muted placeholder colour for the trigger text when no value is selected", () => {
     const { trigger } = setup({ placeholder: "Pick one" });
     const textSpan = trigger.querySelector("span")!;
-    expect(textSpan.className).toContain("text-(--muted-foreground)");
+    expect(textSpan.className).toContain("text-(--pencil)");
   });
 
   it("opens on trigger click and renders every option", () => {
@@ -342,7 +342,7 @@ describe("Select", () => {
 
   it("applies a destructive border and aria-invalid when `invalid` is set", () => {
     const { trigger } = setup({ invalid: true });
-    expect(trigger.className).toContain("border-(--destructive)");
+    expect(trigger.className).toContain("border-(--red-pen)");
     expect(trigger.getAttribute("aria-invalid")).toBe("true");
   });
 

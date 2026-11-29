@@ -12,7 +12,7 @@ export function Skeleton({
 }) {
   return (
     <div
-      className={`bg-linear-to-r from-(--muted)/40 via-(--muted)/70 to-(--muted)/40 animate-shimmer rounded-xl ${className}`}
+      className={`bg-linear-to-r from-(--sheet-under) via-(--rule) to-(--sheet-under) animate-shimmer rounded-(--r) ${className}`}
       style={{ backgroundSize: "200% 100%", ...style }}
     />
   );

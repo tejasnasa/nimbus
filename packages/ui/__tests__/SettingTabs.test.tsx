@@ -35,12 +35,11 @@ describe("SettingTabs", () => {
     expect(container.textContent).not.toContain("general-panel");
 
     const buttons = queryAll<HTMLButtonElement>(container, "button");
-    expect(buttons[1]!.className).toContain("bg-(--surface-4)");
-    expect(buttons[1]!.className).toContain("font-semibold");
+    expect(buttons[1]!.className).toContain("bg-(--ink)");
     expect(buttons[1]!.getAttribute("aria-current")).toBe("page");
-    expect(buttons[0]!.className).not.toContain("bg-(--surface-4)");
+    expect(buttons[0]!.className).not.toContain("bg-(--ink)");
     expect(buttons[0]!.getAttribute("aria-current")).toBeNull();
-    expect(buttons[0]!.className).toContain("text-(--muted-foreground)");
+    expect(buttons[0]!.className).toContain("text-(--ink-soft)");
   });
 
   it("opens on the tab named by defaultTab", () => {

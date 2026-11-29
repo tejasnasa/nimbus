@@ -26,8 +26,8 @@ interface DocTabsProps<T extends { id: string; label: string; type?: string }> {
 
 /** Chip text and colour per document type; other types show no chip. */
 const KIND_CHIP: Record<string, { code: string; color: string }> = {
-  MARKDOWN: { code: "DOC", color: "text-(--violet)" },
-  CANVAS: { code: "BRD", color: "text-(--lime)" },
+  MARKDOWN: { code: "DOC", color: "text-(--ink)" },
+  CANVAS: { code: "BRD", color: "text-(--green-pen)" },
 };
 
 /**
@@ -79,7 +79,7 @@ export default function DocTabs<
   };
 
   return (
-    <div className="w-full select-none border-b border-(--line-1)">
+    <div className="w-full select-none border-b border-(--rule)">
       <div className="flex items-center justify-between gap-3 px-4 py-2.5">
         <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-x-auto scrollbar-none">
           {tabs.map((tab, i) => {
@@ -102,23 +102,23 @@ export default function DocTabs<
                   dragIndex.current = null;
                 }}
                 onClick={() => setActive(i)}
-                className={`group relative flex min-h-8.5 min-w-30 max-w-52 shrink-0 cursor-pointer items-center gap-2 rounded-[9px] border py-1 pl-3 pr-8 text-[13px] transition-colors duration-200 ${
+                className={`group relative flex min-h-8.5 min-w-30 max-w-52 shrink-0 cursor-pointer items-center gap-2 rounded-(--r) border py-1 pl-3 pr-8 text-[13px] transition-colors duration-200 ${
                   dragOver === i
-                    ? "border-(--violet) opacity-50"
+                    ? "border-(--ink) opacity-50"
                     : active === i
-                      ? "border-(--line-3) bg-(--surface-3) text-(--foreground)"
-                      : "border-transparent text-(--muted-foreground) hover:text-(--foreground)"
+                      ? "border-(--rule-strong) bg-(--sheet-under) text-(--ink)"
+                      : "border-transparent text-(--pencil) hover:text-(--ink)"
                 } ${highlightTabId === tab.id ? "animate-border-glow" : ""}`}
               >
                 {isGenerating && (
                   <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-(--violet) opacity-75 animate-ping motion-reduce:animate-none"></span>
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-(--violet)"></span>
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-(--ink) opacity-75 animate-ping motion-reduce:animate-none"></span>
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-(--ink)"></span>
                   </span>
                 )}
                 {!isGenerating && chip && (
                   <span
-                    className={`shrink-0 rounded-sm bg-(--surface-4) px-1.25 py-0.5 font-mono text-[9px] font-bold ${chip.color}`}
+                    className={`shrink-0 rounded-sm bg-(--sheet-under) px-1.25 py-0.5 font-mono text-[9px] font-bold ${chip.color}`}
                   >
                     {chip.code}
                   </span>
@@ -131,7 +131,7 @@ export default function DocTabs<
                       e.stopPropagation();
                       onCloseTab(tab.id);
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-(--muted-foreground) opacity-0 transition-all hover:cursor-pointer hover:bg-(--surface-4) hover:text-(--foreground) focus-visible:opacity-100 group-hover:opacity-100"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-(--pencil) opacity-0 transition-all hover:cursor-pointer hover:bg-(--sheet-under) hover:text-(--ink) focus-visible:opacity-100 group-hover:opacity-100"
                     title="Close tab"
                   >
                     <svg
@@ -158,7 +158,7 @@ export default function DocTabs<
               aria-label="New document"
               title="New document"
               onClick={onAddTab}
-              className="grid size-8 shrink-0 place-items-center rounded-lg border border-dashed border-(--line-3) text-base text-(--muted-foreground) transition-colors hover:cursor-pointer hover:border-(--violet) hover:text-(--foreground)"
+              className="grid size-8 shrink-0 place-items-center rounded-(--r) border border-dashed border-(--rule-strong) text-base text-(--pencil) transition-colors hover:cursor-pointer hover:border-(--ink) hover:text-(--ink)"
             >
               +
             </button>

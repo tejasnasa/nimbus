@@ -48,16 +48,16 @@ export default function Navbar({
   backLink?: { href: string; label: string };
 }) {
   const linkClass =
-    "text-sm text-(--text-body) transition-colors hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--violet)";
+    "text-sm text-(--ink-soft) transition-colors hover:text-(--ink) hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--ink)";
 
   return (
-    <header className="border-b border-(--line-1)">
+    <header className="border-b border-(--rule) bg-(--paper)/90">
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-10">
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-10">
         <Link
           href="/"
-          className="w-fit text-(--foreground) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--violet)"
+          className="w-fit text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--ink)"
         >
           <Logo size={28} />
         </Link>
@@ -73,13 +73,13 @@ export default function Navbar({
           )}
           <OptionMenu
             trigger={
-              <div className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-full border border-(--line-2) bg-(--surface-1) py-1 pr-3 pl-1 transition-colors hover:border-(--line-3)">
+              <div className="flex h-9.5 cursor-pointer items-center gap-2 rounded-(--r) border border-(--rule-strong) bg-(--field) pr-2.5 pl-1 text-[13.5px] transition-colors hover:border-(--ink)">
                 <Avatar
                   user={{
                     name: name,
                     image: avatar || getAvatarForUser(id),
                   }}
-                  classname="h-8 w-8"
+                  classname="h-7 w-7 [&>img]:rounded-[1px] [&>img]:border-0"
                 />
                 <span className="hidden max-w-40 truncate text-sm sm:block">
                   {name}
@@ -89,7 +89,7 @@ export default function Navbar({
                   height="14"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="var(--muted-foreground)"
+                  stroke="var(--pencil)"
                   strokeWidth="2"
                   strokeLinecap="round"
                   aria-hidden="true"

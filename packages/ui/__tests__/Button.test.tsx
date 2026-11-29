@@ -79,8 +79,8 @@ describe("Button", () => {
     const button = query<HTMLButtonElement>(container, "button");
     expect(button.disabled).toBe(true);
     const spinner = query<SVGSVGElement>(container, "svg");
-    expect(spinner.getAttribute("class")).toContain("animate-spin");
-    expect(spinner.getAttribute("class")).toContain("h-4 w-4");
+    expect(spinner.getAttribute("width")).toBe("16");
+    expect(button.getAttribute("aria-busy")).toBe("true");
     click(button);
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -91,7 +91,7 @@ describe("Button", () => {
         Save
       </Button>,
     );
-    expect(query(container, "svg").getAttribute("class")).toContain("h-5 w-5");
+    expect(query(container, "svg").getAttribute("width")).toBe("20");
   });
 
   it("stays disabled when disabled is passed without loading", () => {

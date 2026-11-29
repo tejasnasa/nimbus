@@ -1,7 +1,7 @@
 /**
  * @module ui/components/Textarea
- * @description Multi-line input matching the Input component's panel/violet focus-ring
- * styling. The height is fixed per `size` and the field is not resizable, so
+ * @description Multi-line input in the paper boxed style: a cream fill, a ruled
+ * border and the shared ink focus outline. The height is fixed per `size` and the field is not resizable, so
  * `size` decides how much of a long answer is visible while it is being
  * written.
  */
@@ -35,7 +35,7 @@ export default function Textarea({ className, size = "sm", ...props }: Props) {
   return (
     <textarea
       {...props}
-      className={`bg-(--panel) ${heights[size]} rounded-[11px] px-4 py-3 text-sm border border-(--line-3) focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-(--violet)/20 focus-visible:border-(--violet) transition-all duration-200 resize-none placeholder:text-(--text-dim) ${className ?? ""}`}
+      className={`bg-(--field) ${heights[size]} rounded-(--r) px-3 py-2.5 text-[15px] leading-normal text-(--ink) border border-(--rule-strong) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) focus-visible:border-(--ink) transition-colors duration-200 resize-none placeholder:text-(--faint) ${className ?? ""}`}
     ></textarea>
   );
 }

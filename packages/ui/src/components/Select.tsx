@@ -4,9 +4,9 @@
  * popup honors the app's tokens. The list a native `<select>` opens is drawn
  * by the operating system, not the page, and cannot be reached from CSS at
  * all -- not by a `bg-*` class, and not by `color-scheme` on the document,
- * which the platform is free to ignore. On a dark-only interface that means
- * a light popup no amount of styling fixes. Drawing the panel ourselves is
- * the only path that matches the surrounding form.
+ * which the platform is free to ignore. That means a popup in the system's
+ * colours that no amount of styling fixes. Drawing the panel ourselves is the
+ * only path that matches the surrounding paper form.
  *
  * The cost of leaving the native element behind is that its behaviour has to
  * be rebuilt. This is a `combobox`/`listbox` pair rather than a menu: the
@@ -240,11 +240,11 @@ export default function Select({
           }}
           onKeyDown={handleKeyDown}
           data-testid={id}
-          className={`w-full h-11 rounded-[11px] pl-4 pr-10 text-sm text-left border bg-(--panel) cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-(--violet)/20 focus-visible:border-(--violet) transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${invalid ? "border-(--destructive)/60" : "border-(--line-3)"} ${triggerClassName}`}
+          className={`w-full h-11 rounded-(--r) pl-3 pr-10 text-sm text-left border bg-(--field) cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) focus-visible:border-(--ink) transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${invalid ? "border-(--red-pen)" : "border-(--rule-strong)"} ${triggerClassName}`}
         >
           <span
             className={
-              selected ? "text-(--foreground)" : "text-(--muted-foreground)/50"
+              selected ? "text-(--ink)" : "text-(--pencil)"
             }
           >
             {selected?.label ?? placeholder}
@@ -252,7 +252,7 @@ export default function Select({
         </button>
 
         <CaretDown
-          className={`pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-(--muted-foreground) transition-transform duration-200 w-4 h-4 ${open ? "rotate-180" : ""}`}
+          className={`pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-(--pencil) transition-transform duration-200 w-4 h-4 ${open ? "rotate-180" : ""}`}
         />
 
         {/*
@@ -268,7 +268,7 @@ export default function Select({
             role="listbox"
             id={listboxId}
             aria-labelledby={labelId}
-            className="absolute z-50 left-0 right-0 mt-1 rounded-xl border border-(--line-3) bg-(--surface-1) shadow-xl shadow-black/40 p-1.5 backdrop-blur-xl"
+            className="absolute z-50 left-0 right-0 mt-1 rounded-(--r) border border-(--rule-strong) bg-(--sheet) shadow-[0_18px_40px_-20px_#4a3a1066] p-1"
             style={{ animation: "scale-in 0.15s ease-out" }}
           >
             {options.map((option, index) => {
@@ -285,12 +285,12 @@ export default function Select({
                     if (!option.disabled) setActiveIndex(index);
                   }}
                   onClick={() => choose(option.value, option.disabled)}
-                  className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-sm cursor-pointer transition-all duration-150 text-(--foreground) ${isActive ? "bg-(--surface-4) text-(--violet-soft)" : "hover:bg-(--surface-3)"} ${option.disabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                  className={`flex w-full items-center justify-between gap-2.5 rounded-(--r) px-3 py-2 text-sm cursor-pointer transition-colors duration-150 text-(--ink) ${isActive ? "bg-(--sheet-under) text-(--ink)" : "hover:bg-(--sheet-under)"} ${option.disabled ? "opacity-40 cursor-not-allowed" : ""}`}
                 >
                   <span className="min-w-0 truncate">{option.label}</span>
                   {isSelected && (
                     <Check
-                      className={`shrink-0 w-3.5 h-3.5 ${isActive ? "text-(--primary)" : "text-(--muted-foreground)"}`}
+                      className={`shrink-0 w-3.5 h-3.5 ${isActive ? "text-(--primary)" : "text-(--pencil)"}`}
                     />
                   )}
                 </li>

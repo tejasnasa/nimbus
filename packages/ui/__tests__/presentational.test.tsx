@@ -118,12 +118,32 @@ describe("ChatMsgA", () => {
     // change without the bot name losing its highlight.
     const bot = render(<ChatMsgA {...base} isBot />);
     expect(query(bot.container, '[data-testid="chat-msg-name"]').className)
-      .toContain("text-(--lime)");
+      .toContain("text-(--ink)");
 
     const human = render(<ChatMsgA {...base} />);
     expect(
       query(human.container, '[data-testid="chat-msg-name"]').className,
-    ).not.toContain("text-(--lime)");
+    ).not.toContain("text-(--ink)");
+  });
+
+  it("badges bot messages as an agent", () => {
+    const { container } = render(<ChatMsgA {...base} isBot />);
+    expect(container.textContent).toContain("agent");
+    expect(container.textContent).not.toContain("bot");
+  });
+
+  it("drops the header and avatar for a grouped follow-up", () => {
+    const { container } = render(<ChatMsgA {...base} isBot grouped />);
+    expect(queryAll(container, '[data-testid="chat-msg-name"]')).toHaveLength(0);
+    expect(queryAll(container, "img")).toHaveLength(0);
+    expect(container.textContent).not.toContain("agent");
+    expect(container.textContent).not.toContain("Nimbus");
+    expect(query(container, "[data-testid=chat-msg-text]").textContent).toBe(
+      "hello",
+    );
+    expect(query(container, '[data-grouped="true"]').getAttribute("title")).toBe(
+      "12:00",
+    );
   });
 
   it("passes the online flag through to the avatar", () => {
@@ -152,6 +172,21 @@ describe("ChatMsgB", () => {
     expect(container.textContent).toContain("12:01");
   });
 
+  it("drops the header and avatar for a grouped follow-up", () => {
+    const { container } = render(
+      <ChatMsgB name="Ada" image="/ada.png" message="again" time="12:03" grouped />,
+    );
+    expect(queryAll(container, "img")).toHaveLength(0);
+    expect(container.textContent).not.toContain("Ada");
+    expect(container.textContent).not.toContain("12:03");
+    expect(query(container, "[data-testid=chat-msg-text]").textContent).toBe(
+      "again",
+    );
+    expect(query(container, '[data-grouped="true"]').getAttribute("title")).toBe(
+      "12:03",
+    );
+  });
+
   it("highlights a bot mention inside the outgoing message", () => {
     const { container } = render(
       <ChatMsgB
@@ -163,7 +198,7 @@ describe("ChatMsgB", () => {
     );
 
     const mention = queryAll<HTMLSpanElement>(container, "span").find((span) =>
-      span.className.includes("text-(--violet-soft)"),
+      span.className.includes("text-(--ink)"),
     );
     expect(mention?.textContent).toBe("@nimbus");
   });
@@ -174,7 +209,7 @@ describe("ChatMsgB", () => {
         <ChatMsgB name="Ada" image="/ada.png" message={message} time="12:02" />,
       );
       return queryAll<HTMLSpanElement>(container, "span")
-        .filter((span) => span.className.includes("text-(--violet-soft)"))
+        .filter((span) => span.className.includes("text-(--ink)"))
         .map((span) => span.textContent);
     };
 

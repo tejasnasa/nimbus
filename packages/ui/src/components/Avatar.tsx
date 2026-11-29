@@ -26,10 +26,10 @@ export default function Avatar({ user, classname }: AvatarProps) {
       <img
         src={user.image}
         alt={user.name}
-        className={`w-full h-full rounded-full border-2 border-(--background) object-cover transition-all duration-200 hover:cursor-pointer hover:opacity-90`}
+        className={`w-full h-full rounded-full border-2 border-(--sheet) object-cover transition-all duration-200 hover:cursor-pointer hover:opacity-90`}
       />
       {user.isOnline && (
-        <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-(--chart-2) border-2 border-(--background)" />
+        <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-(--chart-2) border-2 border-(--sheet)" />
       )}
     </div>
   );

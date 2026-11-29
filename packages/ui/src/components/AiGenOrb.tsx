@@ -1,8 +1,8 @@
 /**
  * @module ui/components/AiGenOrb
  * @description Purely decorative AI-generation indicator: layered ambient
- * glow, counter-rotating rings, morphing gradient core with specular
- * highlight, and dashed SVG orbit arcs. Fixed 120px box; no props or state.
+ * highlighter glow, counter-rotating ink rings, morphing ink-to-highlighter
+ * core with a specular spot, and dashed SVG orbit arcs. Fixed 120px box; no props or state.
  */
 
 /** Animated orb shown while Nimbus generates docs or canvas content. */
@@ -18,7 +18,7 @@ export function AIGenOrb() {
         style={{
           inset: -24,
           background:
-            "radial-gradient(circle, color-mix(in oklch, var(--primary) 12%, transparent) 0%, transparent 65%)",
+            "radial-gradient(circle, color-mix(in oklch, var(--hl) 40%, transparent) 0%, transparent 65%)",
         }}
       />
 
@@ -59,9 +59,9 @@ export function AIGenOrb() {
           height: 68,
           borderRadius: "50%",
           background:
-            "radial-gradient(ellipse at 38% 32%, color-mix(in oklch, var(--sidebar-primary) 90%, white), color-mix(in oklch, var(--primary) 75%, transparent) 55%, var(--card) 100%)",
+            "radial-gradient(ellipse at 38% 32%, var(--hl), color-mix(in oklch, var(--primary) 85%, transparent) 62%, var(--primary) 100%)",
           boxShadow:
-            "inset 0 0 20px color-mix(in oklch, var(--sidebar-primary) 20%, transparent), 0 0 32px color-mix(in oklch, var(--primary) 35%, transparent)",
+            "inset 0 0 20px color-mix(in oklch, var(--hl) 30%, transparent), 0 8px 20px -8px color-mix(in oklch, var(--primary) 55%, transparent)",
         }}
       >
         {/* Specular highlight */}
@@ -73,7 +73,7 @@ export function AIGenOrb() {
             top: 14,
             left: 16,
             background:
-              "color-mix(in oklch, var(--foreground) 20%, transparent)",
+              "color-mix(in oklch, var(--sheet) 55%, transparent)",
             borderRadius: "50%",
             filter: "blur(3px)",
             transform: "rotate(-25deg)",

@@ -1,9 +1,12 @@
 /**
  * @module ui/components/Button
  * @description Primary button with size variants, optional aspect-ratio lock,
- * and a loading state that swaps in a spinner and disables interaction.
+ * and a loading state that swaps in a spinner and disables interaction. It is
+ * an ink-filled paper button: a 1px ink border, two-pixel corners and a hard
+ * highlighter offset shadow on hover. Callers restyle it into the outlined,
+ * ghost or danger forms through `className`.
  */
-import { Spinner } from "./icons/Spinner";
+import Spinner from "./Spinner";
 
 /** Props extending the native button attributes with Nimbus variants. */
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -22,12 +25,8 @@ const sizes = {
   lg: "h-12 px-6 text-base",
 };
 
-const iconSizes = {
-  xs: "h-2.5 w-2.5",
-  sm: "h-3 w-3",
-  md: "h-4 w-4",
-  lg: "h-5 w-5",
-};
+/** Pixel size of the pending mark for each size preset. */
+const spinnerSizes = { xs: 10, sm: 12, md: 16, lg: 20 };
 
 /**
  * Primary action button.
@@ -55,9 +54,10 @@ export default function Button({
         ...(ratio && { aspectRatio: ratio }),
       }}
       disabled={loading || props.disabled}
-      className={`bg-(--primary) text-(--primary-foreground) hover:bg-(--primary)/90 rounded-xl transition-all duration-200 active:translate-y-0.5 inline-flex items-center justify-center gap-2 font-medium disabled:bg-(--primary)/40 disabled:cursor-default ${base} ${ratio ? "px-0" : ""} ${className}`}
+      aria-busy={loading || undefined}
+      className={`bg-(--primary) text-(--primary-foreground) border border-(--ink) hover:shadow-[3px_3px_0_var(--hl)] rounded-(--r) transition-all duration-200 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap disabled:opacity-50 disabled:shadow-none disabled:cursor-default ${base} ${ratio ? "px-0" : ""} ${className}`}
     >
-      {loading && <Spinner className={iconSizes[size]} />}
+      {loading && <Spinner size={spinnerSizes[size]} />}
       {props.children}
     </button>
   );

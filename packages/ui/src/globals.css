@@ -1,85 +1,158 @@
 /* ═══ Nimbus UI Design Tokens ═══
- * Shared OKLCH theme variables consumed by `@nimbus/ui` components and the
+ * Paper-and-ink theme variables consumed by `@nimbus/ui` components and the
  * web app (imported via `@import "@nimbus/ui/globals.css"` in
- * `apps/web/app/globals.css`). Single dark-theme set only — light-mode
- * overrides are intentionally not defined here.
+ * `apps/web/app/globals.css`). The palette is light only: beige paper, one
+ * blue-black ink, a highlighter and red/green pens; people are the only other
+ * colour. There is no dark variant to define.
  */
+
+/* ═══ Paper Palette ═══ */
+:root {
+  --desk: #e0d1b6;
+  --paper: #e9dcc4;
+  --sheet: #f4ebdb;
+  --sheet-under: #e5d7be;
+  --ink: #1b2747;
+  --ink-soft: #3c4663;
+  --pencil: #6b7284;
+  --faint: #9aa0ad;
+  --rule: #d8c8ab;
+  --rule-strong: #c0ab89;
+  --pencil-line: #aebbc9;
+  --hl: #ffd13d;
+  --red-pen: #a3261c;
+  --green-pen: #2f7a45;
+
+  /* People: the only hues besides ink, used for avatars, cursors, captions. */
+  --priya: #b03a6c;
+  --marco: #1f6e9c;
+  --aiko: #9a5b12;
+  --sam: #2f7a45;
+
+  /* Fill used inside inputs, chips and select boxes. */
+  --field: #fffaf0;
+
+  --r: 2px;
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
 /* ═══ Base Elements ═══ */
 body {
-  color: var(--foreground);
-  background: var(--background);
+  color: var(--ink);
+  background: var(--grain), var(--paper);
+  background-size: 220px 220px, auto;
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ═══ Theme Tokens — Surfaces, Brand, Feedback, Charts & Sidebar ═══ */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ═══ Component Token Aliases ═══
+ * The names below are the older component vocabulary. They are aliases onto
+ * the paper palette so a component written against either set renders the
+ * same ink-on-paper result.
+ */
 :root {
-  --background: oklch(14.128% 0.00657 285.502);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.212 0.019 322.12);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.212 0.019 322.12);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.438 0.218 303.724);
-  --primary-foreground: oklch(0.977 0.014 308.299);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.263 0.024 320.12);
-  --muted-foreground: oklch(0.711 0.019 323.02);
-  --accent: oklch(0.263 0.024 320.12);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.542 0.034 322.5);
-  --chart-1: oklch(0.897 0.196 126.665);
-  --chart-2: oklch(0.768 0.233 130.85);
-  --chart-3: oklch(0.648 0.2 131.684);
-  --chart-4: oklch(0.532 0.157 131.589);
-  --chart-5: oklch(0.453 0.124 130.933);
-  --sidebar: oklch(0.212 0.019 322.12);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.627 0.265 303.9);
-  --sidebar-primary-foreground: oklch(0.977 0.014 308.299);
-  --sidebar-accent: oklch(0.263 0.024 320.12);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.542 0.034 322.5);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--sheet);
+  --secondary: var(--sheet-under);
+  --secondary-foreground: var(--ink);
+  --muted: var(--sheet-under);
+  --muted-foreground: var(--pencil);
+  --accent: var(--sheet-under);
+  --accent-foreground: var(--ink);
+  --destructive: var(--red-pen);
+  --border: var(--rule);
+  --input: var(--rule-strong);
+  --ring: var(--ink);
+  --chart-1: var(--ink);
+  --chart-2: var(--green-pen);
+  --chart-3: var(--marco);
+  --chart-4: var(--priya);
+  --chart-5: var(--aiko);
+  --sidebar: var(--sheet);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--sheet);
+  --sidebar-accent: var(--sheet-under);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--ink);
 
-  /* Refreshed surface ramp, hairlines, and brand accents. */
-  --surface-1: #131116;
-  --surface-2: #16131a;
-  --surface-3: #1a1620;
-  --panel: #0f0d12;
-  --line-1: #221e26;
-  --line-2: #2a2530;
-  --line-3: #2f2936;
-  --text-soft: #d8d1db;
-  --text-dim: #6f6676;
-  --violet: #b48bf0;
-  --violet-soft: #c9a6f5;
-  --brand: #7c3aed;
-  --lime: #7ccf00;
-  --violet-pale: #e4d2fb;
-  --text-body: #c9c2cc;
-  --text-strong: #e7e1ea;
-  --surface-4: #1f1b24;
-  --grid-line: #17141b;
-  --ink: #0c0b0f;
+  --surface-1: var(--sheet);
+  --surface-2: var(--sheet);
+  --surface-3: var(--sheet-under);
+  --surface-4: #dccdb1;
+  --panel: var(--field);
+  --line-1: var(--rule);
+  --line-2: var(--rule);
+  --line-3: var(--rule-strong);
+  --text-soft: var(--ink);
+  --text-body: var(--ink-soft);
+  --text-strong: var(--ink);
+  --text-dim: var(--pencil);
+  --violet: var(--ink);
+  --violet-soft: var(--ink-soft);
+  --violet-pale: var(--sheet-under);
+  --brand: var(--ink);
+  --lime: var(--green-pen);
+  --grid-line: var(--rule);
 
-  /* Per-person colours used for cursors, captions and avatars. */
-  --pink: #f0a6ca;
-  --sky: #7dd3fc;
-  --amber: #fdba74;
-  --lilac: #c4b5fd;
+  --pink: var(--priya);
+  --sky: var(--marco);
+  --amber: var(--aiko);
+  --lilac: var(--ink-soft);
 }
 
-/* ═══ Font Families ═══
+/* ═══ Font Families, Palette & Radius for Tailwind ═══
  * The `--font-*` source variables are set on `<html>` by `next/font` in the
  * app's root layout; these aliases make them available as `font-sans`,
- * `font-display` and `font-mono` utilities.
+ * `font-display`, `font-serif`, `font-mono` and `font-hand` utilities. The
+ * colours become `bg-sheet`, `text-ink`, `border-rule` and so on. Corner
+ * radii collapse to the paper corner; `rounded-full` is unaffected.
  */
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), "Segoe Print", cursive;
+
+  --color-desk: var(--desk);
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-sheet-under: var(--sheet-under);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-pencil: var(--pencil);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-pencil-line: var(--pencil-line);
+  --color-hl: var(--hl);
+  --color-red-pen: var(--red-pen);
+  --color-green-pen: var(--green-pen);
+  --color-field: var(--field);
+  --color-priya: var(--priya);
+  --color-marco: var(--marco);
+  --color-aiko: var(--aiko);
+  --color-sam: var(--sam);
+
+  --radius-xs: var(--r);
+  --radius-sm: var(--r);
+  --radius-md: var(--r);
+  --radius-lg: var(--r);
+  --radius-xl: var(--r);
+  --radius-2xl: var(--r);
+  --radius-3xl: var(--r);
 }

@@ -60,7 +60,7 @@ export default function OptionMenu({
 
       {open && (
         <div
-          className={`absolute z-50 mt-1 rounded-xl border border-(--line-3) bg-(--surface-1) shadow-xl shadow-black/40 p-1.5 backdrop-blur-xl ${direction === "left" ? "right-0" : "left-0"} ${className || ""}`}
+          className={`absolute z-50 mt-1 rounded-(--r) border border-(--rule-strong) bg-(--sheet) shadow-[0_18px_40px_-20px_#4a3a1066] p-1 ${direction === "left" ? "right-0" : "left-0"} ${className || ""}`}
           style={{ animation: "scale-in 0.15s ease-out" }}
         >
           {items.map((item, i) => (
@@ -71,13 +71,13 @@ export default function OptionMenu({
                 item.onClick?.();
                 setOpen(false);
               }}
-              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-40 hover:cursor-pointer
+              className={`flex w-full items-center gap-2.5 rounded-(--r) px-3 py-2 transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 hover:cursor-pointer
                 ${size === "sm" && "text-xs"}
                 ${size === "lg" && "text-sm"}
                 ${
                   item.destructive
-                    ? "text-(--destructive) hover:bg-(--destructive)/10"
-                    : "text-(--foreground) hover:bg-(--surface-3)"
+                    ? "text-(--red-pen) hover:bg-(--red-pen)/10"
+                    : "text-(--ink) hover:bg-(--sheet-under)"
                 }`}
             >
               {item.icon && (

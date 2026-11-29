@@ -1,7 +1,8 @@
 /**
  * @module ui/components/Input
- * @description Styled single-line text input with panel background, hairline border,
- * and focus-ring treatment shared by all auth and workspace forms.
+ * @description Styled single-line text input in the paper underline style: no
+ * box, a 1.5px ink rule underneath, and the shared 2px ink focus outline.
+ * Callers add a fill, a full border and padding for the boxed variant.
  */
 import { InputHTMLAttributes } from "react";
 
@@ -18,7 +19,7 @@ export default function Input({
   return (
     <input
       {...props}
-      className={`bg-(--panel) h-11 rounded-[11px] px-4 py-3 text-sm border border-(--line-3) focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-(--violet)/20 focus-visible:border-(--violet) transition-all duration-200 placeholder:text-(--text-dim) ${className}`}
+      className={`h-11 rounded-none border-0 border-b-[1.5px] border-(--ink) bg-transparent px-0.5 text-[15.5px] text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) transition-colors duration-200 placeholder:text-(--faint) disabled:opacity-60 ${className}`}
     />
   );
 }

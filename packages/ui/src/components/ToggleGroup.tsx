@@ -31,17 +31,17 @@ export default function ToggleGroup({ options, onChange }: ToggleGroupProps) {
   }
 
   return (
-    <div className="flex items-center gap-1 p-1 rounded-xl bg-(--card)/40 backdrop-blur-sm border border-(--border) w-fit">
+    <div className="flex items-center w-fit rounded-(--r) border border-(--ink)">
       {options.map((option) => (
         <button
           key={option}
           type="button"
           onClick={() => toggle(option)}
-          className={`px-5 py-2 text-sm font-medium rounded-lg transition-all duration-300 cursor-pointer
+          className={`px-3.5 py-1.75 text-[13.5px] rounded-(--r) transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)
             ${
               active === option
-                ? "bg-(--primary) text-(--primary-foreground) shadow-md shadow-(--primary)/20"
-                : "hover:bg-(--muted) text-(--muted-foreground) hover:text-(--foreground)"
+                ? "bg-(--primary) text-(--primary-foreground)"
+                : "hover:bg-(--muted) text-(--pencil) hover:text-(--ink)"
             }`}
         >
           {option}

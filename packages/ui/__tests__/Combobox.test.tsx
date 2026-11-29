@@ -448,7 +448,7 @@ describe("Combobox: remaining branches", () => {
 
     hover(rows(container)[1]!);
     expect(selected.querySelector("svg")!.getAttribute("class")).toContain(
-      "text-(--muted-foreground)",
+      "text-(--pencil)",
     );
   });
 });

@@ -1,11 +1,11 @@
 /**
  * @module ui/components/LogoSpinner
- * @description Loading indicator built from the Nimbus mark: the two squares
- * turn slowly while the lime centre stays put. The label is announced to
+ * @description Loading indicator built from the Nimbus mark: the small stamp
+ * turns slowly in ink. The label is announced to
  * screen readers through `role="status"` and is visually hidden unless
  * `showLabel` is set. `centered` turns it into a block that sits in the middle
  * of its container, for a panel that has nothing else to show yet.
- * @important Under `prefers-reduced-motion` the mark pulses instead of turning.
+ * @important Under `prefers-reduced-motion` the stamp pulses instead of turning.
  */
 
 /** Props for {@link LogoSpinner}. */
@@ -23,7 +23,7 @@ type Props = {
 };
 
 /**
- * Renders the spinning Nimbus mark as a status region.
+ * Renders the turning stamp as a status region.
  *
  * @param props.label - Accessible description of what is loading.
  * @param props.size - Mark size in pixels.
@@ -41,43 +41,32 @@ export default function LogoSpinner({
   return (
     <span
       role="status"
-      className={`items-center gap-2.5 text-sm text-(--muted-foreground) ${
+      className={`items-center gap-2.5 text-sm text-(--ink) ${
         centered ? "flex w-full justify-center py-8" : "inline-flex"
       } ${className}`}
     >
       <svg
         width={size}
         height={size}
-        viewBox="0 0 120 120"
+        viewBox="0 0 64 64"
         aria-hidden="true"
         className="shrink-0 overflow-visible"
       >
-        <g className="origin-center animate-[spin_1.4s_cubic-bezier(0.6,0.1,0.4,0.9)_infinite] motion-reduce:animate-pulse">
-          <rect
-            x="22"
-            y="22"
-            width="52"
-            height="52"
-            rx="14"
+        <g className="origin-center animate-[spin_9s_linear_infinite] motion-reduce:animate-pulse">
+          <g
             fill="none"
-            stroke="var(--violet)"
-            strokeWidth="11"
-          />
-          <rect
-            x="46"
-            y="46"
-            width="52"
-            height="52"
-            rx="14"
-            fill="none"
-            stroke="var(--violet)"
-            strokeWidth="11"
-          />
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="32" cy="32" r="27" strokeWidth="5" />
+            <path
+              strokeWidth="5"
+              d="M15 32 C 17 21, 19 21, 21.5 32 S 26 43, 28.5 32 S 33 25, 35.5 32 C 37.5 36, 39 34, 41 32 L 46 32"
+            />
+          </g>
+          <circle fill="currentColor" cx="48" cy="32" r="3.2" />
         </g>
-        <path
-          d="M60 46 H74 V60 A14 14 0 0 1 60 74 H46 V60 A14 14 0 0 1 60 46 Z"
-          fill="var(--lime)"
-        />
       </svg>
       <span className={showLabel ? "" : "sr-only"}>{label}</span>
     </span>

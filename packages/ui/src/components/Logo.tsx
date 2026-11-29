@@ -1,8 +1,9 @@
 /**
  * @module ui/components/Logo
- * @description The Nimbus mark: two overlapping rounded squares with a lime
- * centre, optionally followed by the lowercase wordmark. Colours come from the
- * `--violet` and `--lime` tokens in `globals.css`.
+ * @description The Nimbus mark: the small stamp (an ink ring around a voice
+ * line that settles into a written line, ending in a full stop) optionally
+ * followed by the italic serif wordmark "nimbus". Everything is drawn in
+ * `currentColor`, so the logo takes the colour of the text around it.
  */
 
 /** Props for {@link Logo}. */
@@ -29,43 +30,34 @@ export default function Logo({
   className = "",
 }: Props) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+    // A block-level flex box: an inline one sits on the text baseline and its
+    // line box adds descender space underneath, pushing the mark off-centre.
+    <span className={`flex w-fit items-center gap-2.25 ${className}`}>
       <svg
         width={size}
         height={size}
-        viewBox="0 0 120 120"
+        viewBox="0 0 64 64"
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect
-          x="22"
-          y="22"
-          width="52"
-          height="52"
-          rx="14"
+        <g
           fill="none"
-          stroke="var(--violet)"
-          strokeWidth="11"
-        />
-        <rect
-          x="46"
-          y="46"
-          width="52"
-          height="52"
-          rx="14"
-          fill="none"
-          stroke="var(--violet)"
-          strokeWidth="11"
-        />
-        <path
-          d="M60 46 H74 V60 A14 14 0 0 1 60 74 H46 V60 A14 14 0 0 1 60 46 Z"
-          fill="var(--lime)"
-        />
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="32" cy="32" r="27" strokeWidth="5" />
+          <path
+            strokeWidth="5"
+            d="M15 32 C 17 21, 19 21, 21.5 32 S 26 43, 28.5 32 S 33 25, 35.5 32 C 37.5 36, 39 34, 41 32 L 46 32"
+          />
+        </g>
+        <circle fill="currentColor" cx="48" cy="32" r="3.2" />
       </svg>
       {wordmark && (
         <span
-          className="font-mono font-bold tracking-[-0.03em]"
-          style={{ fontSize: Math.round(size * 0.63) }}
+          className="font-serif font-medium italic tracking-[-0.02em] leading-none"
+          style={{ fontSize: Math.round(size * 0.86) }}
         >
           nimbus
         </span>

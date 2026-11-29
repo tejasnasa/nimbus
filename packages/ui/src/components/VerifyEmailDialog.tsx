@@ -46,19 +46,19 @@ export default function VerifyEmailDialog({ open, email, onClose }: Props) {
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
-        className="absolute inset-0 bg-(--background)/60 backdrop-blur-md"
+        className="absolute inset-0 bg-[#1b274740] backdrop-blur-[2px]"
         onClick={onClose}
         style={{ animation: "fade-in 0.2s ease-out" }}
       />
       <div
-        className="relative z-[51] w-full max-w-md mx-4 bg-(--background) border border-(--border) rounded-2xl p-6 flex flex-col gap-4"
+        className="relative z-[51] w-full max-w-md mx-4 sheet p-7 flex flex-col gap-4"
         style={{ animation: "scale-in 0.3s ease-out" }}
       >
         <div className="flex flex-col gap-1">
-          <h2 className=" mb-4 font-semibold text-2xl">Check your email</h2>
-          <p className="text-sm text-(--muted-foreground)">
+          <h2 className=" mb-4 font-serif font-normal text-2xl tracking-[-0.015em]">Check your email</h2>
+          <p className="text-sm text-(--pencil)">
             We sent a verification link to{" "}
-            <span className="text-(--foreground) font-medium">{email}</span>.
+            <span className="text-(--ink) font-medium">{email}</span>.
             Please verify before logging in.
           </p>
         </div>

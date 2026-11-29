@@ -15,6 +15,8 @@ A real-time collaborative workspace that unifies Markdown documents, infinite ca
 
 </div>
 
+https://github.com/user-attachments/assets/0bb9b2f9-7f3e-488a-8ea1-4b5115becb95
+
 ---
 
 ## 🌟 Why Nimbus?

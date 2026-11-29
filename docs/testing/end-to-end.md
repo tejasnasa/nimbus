@@ -77,7 +77,8 @@ Identity comes from fixtures in [`fixtures.ts`](../../apps/web/e2e/fixtures.ts) 
 | `image-canvas.spec.ts` | An attached picture becoming a canvas; the upload signature scoped to the workspace |
 | `ai-settings.spec.ts` | An owner adding and removing a key, the spend cap, a member's read-only view |
 | `settings.spec.ts` | Renaming, the active sessions list, changing the password |
-| `voice.spec.ts` | Two people joining a call through the local LiveKit server and seeing each other's mute state |
+| `voice.spec.ts` | Two people joining a call through the local LiveKit server, seeing each other's mute state, and the owner receiving the member's audio (a live, playing remote stream carrying the fake microphone's beep) |
+| `presence.spec.ts` | A member's named caret in the owner's Markdown editor, and the member's canvas pointer showing them in the owner's "Also editing" avatars |
 | `assistant.spec.ts` | Starting the assistant, captions for everyone on the call, stopping |
 | `meeting-notes.spec.ts` | Ending a meeting writes notes, a notes tab and action items |
 

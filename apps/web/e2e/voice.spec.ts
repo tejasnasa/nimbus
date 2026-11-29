@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect, e2eState } from "./fixtures";
 import { resolve } from "node:path";
 
@@ -17,6 +18,42 @@ const room = `/workspace/${e2eState.workspace.slugId}`;
 
 /** The call card's entry button: Start meeting when the call is empty, Join meeting once someone is on it. */
 const ENTER_CALL = /^(Start|Join) meeting$/;
+
+/**
+ * Inspects the `<audio>` elements the call renders for remote tracks.
+ *
+ * `audible` samples the stream through an analyser and is true once any sample
+ * is non-silent; the fake microphone beeps, so a stream that is attached but
+ * carrying nothing never satisfies it.
+ */
+const remoteAudioState = (page: Page) =>
+  page.evaluate(async () => {
+    const elements = [...document.querySelectorAll("audio")].filter(
+      (el) => el.srcObject instanceof MediaStream,
+    );
+    const live = elements.some((el) =>
+      (el.srcObject as MediaStream)
+        .getAudioTracks()
+        .some((t) => t.enabled && !t.muted && t.readyState === "live"),
+    );
+    const playing = elements.some((el) => !el.paused && !el.muted);
+
+    let audible = false;
+    const stream = elements[0]?.srcObject as MediaStream | undefined;
+    if (stream) {
+      const ctx = new AudioContext();
+      const analyser = ctx.createAnalyser();
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const samples = new Float32Array(analyser.fftSize);
+      for (let i = 0; i < 20 && !audible; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        analyser.getFloatTimeDomainData(samples);
+        audible = samples.some((s) => Math.abs(s) > 0.001);
+      }
+      await ctx.close();
+    }
+    return { count: elements.length, live, playing, audible };
+  });
 
 test.use({
   launchOptions: {
@@ -91,6 +128,12 @@ test.describe("voice call", () => {
           '[data-testid="call-participant"][data-muted="false"]',
         ),
       ).toHaveCount(1);
+
+      // The member's microphone is the fake device's beep, so the owner's page
+      // must hold a live remote audio stream that is playing and carrying sound.
+      await expect
+        .poll(() => remoteAudioState(owner.page), { timeout: 30_000 })
+        .toMatchObject({ live: true, playing: true, audible: true });
 
       // And back.
       await member.page

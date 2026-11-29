@@ -64,7 +64,7 @@ export default function ActionItemsView({
       <div
         role="group"
         aria-label="Filter action items"
-        className="inline-flex rounded-xl border border-(--line-2) p-0.5"
+        className="inline-flex rounded-(--r) border border-(--rule) p-0.5"
       >
         {SCOPES.map((option) => (
           <button
@@ -72,10 +72,10 @@ export default function ActionItemsView({
             type="button"
             aria-pressed={scope === option.value}
             onClick={() => setScope(option.value)}
-            className={`rounded-lg px-3 py-1 text-xs font-medium hover:cursor-pointer ${
+            className={`rounded-(--r) px-3 py-1 text-xs font-medium hover:cursor-pointer ${
               scope === option.value
-                ? "bg-(--violet)/15 text-(--violet-soft)"
-                : "text-(--muted-foreground) hover:text-(--foreground)"
+                ? "bg-(--ink)/15 text-(--ink)"
+                : "text-(--pencil) hover:text-(--ink)"
             }`}
           >
             {option.label}
@@ -92,7 +92,7 @@ export default function ActionItemsView({
       {(list.error || editor.error) && (
         <p
           role="alert"
-          className="text-xs text-(--destructive)"
+          className="text-xs text-(--red-pen)"
           data-testid="action-items-error"
         >
           {list.error ?? editor.error}
@@ -103,7 +103,7 @@ export default function ActionItemsView({
         <LogoSpinner label="Loading action items…" centered />
       ) : list.items.length === 0 ? (
         <p
-          className="text-sm text-(--muted-foreground)"
+          className="text-sm text-(--pencil)"
           data-testid="action-items-empty"
         >
           {EMPTY_COPY[scope]}

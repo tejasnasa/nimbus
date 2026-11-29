@@ -345,7 +345,7 @@ export default function AiModelPicker({
                   setCustomId("");
                   probe.reset();
                 }}
-                className="shrink-0 bg-transparent border border-(--line-2) text-(--foreground) hover:bg-(--surface-3) hover:cursor-pointer"
+                className="shrink-0 bg-transparent border border-(--rule) text-(--ink) hover:bg-(--sheet-under) hover:cursor-pointer"
               >
                 Cancel
               </Button>
@@ -402,17 +402,17 @@ export default function AiModelPicker({
       {customOpen && (probe.result || probe.error) && (
         <div
           data-testid={`${feature}-probe-result`}
-          className="space-y-1.5 rounded-xl border border-(--line-2) bg-(--panel) px-3 py-2"
+          className="space-y-1.5 rounded-(--r) border border-(--rule) bg-(--field) px-3 py-2"
         >
           {probe.error && (
-            <p role="alert" className="text-xs text-(--destructive)">
+            <p role="alert" className="text-xs text-(--red-pen)">
               {probe.error}
             </p>
           )}
           {probe.result && (
             <>
               <CapabilityChips capabilities={probe.result.capabilities} />
-              <p className="text-xs text-(--muted-foreground)">
+              <p className="text-xs text-(--pencil)">
                 {probe.result.servesFeatures.length > 0
                   ? `Can serve: ${probe.result.servesFeatures.join(", ")}.`
                   : "This model cannot serve any feature."}
@@ -421,7 +421,7 @@ export default function AiModelPicker({
                 <p
                   role="alert"
                   data-testid={`${feature}-custom-refused`}
-                  className="text-xs text-(--destructive)"
+                  className="text-xs text-(--red-pen)"
                 >
                   Not saved: this model lacks {formatCapabilities(missing)}, which{" "}
                   {feature} needs.
@@ -444,7 +444,7 @@ export default function AiModelPicker({
         <p
           role="note"
           data-testid={`${feature}-catalog-error`}
-          className="text-[11px] text-(--muted-foreground)"
+          className="text-[11px] text-(--pencil)"
         >
           {catalog.error} The curated models are still available.
         </p>
@@ -459,7 +459,7 @@ export default function AiModelPicker({
         <p
           role="alert"
           data-testid={`${feature}-picker-error`}
-          className="text-xs text-(--destructive)"
+          className="text-xs text-(--red-pen)"
         >
           {error}
         </p>
@@ -482,7 +482,7 @@ function ModelRow({
   return (
     <span className="flex flex-col gap-0.5">
       <span className="truncate">{entry.label}</span>
-      <span className="truncate text-xs text-(--muted-foreground) font-mono">
+      <span className="truncate text-xs text-(--pencil) font-mono">
         {entry.id}
       </span>
       <span className="flex flex-wrap items-center gap-1.5">
@@ -490,7 +490,7 @@ function ModelRow({
         {entry.prices && (
           <span
             data-testid={`price-${entry.id}`}
-            className="text-[10px] text-(--muted-foreground)"
+            className="text-[10px] text-(--pencil)"
           >
             {formatPrice(entry.prices.input)} in / {formatPrice(entry.prices.output)}{" "}
             out per 1M
@@ -499,7 +499,7 @@ function ModelRow({
         {entry.audioPrice && (
           <span
             data-testid={`price-${entry.id}`}
-            className="text-[10px] text-(--muted-foreground)"
+            className="text-[10px] text-(--pencil)"
           >
             {entry.audioPrice}
           </span>
@@ -523,7 +523,7 @@ function CapabilityChips({
         <span
           key={chip.capability}
           data-testid={`chip-${chip.capability}`}
-          className="rounded-md border border-(--line-2) bg-(--surface-3) px-1.5 py-0.5 text-[10px] text-(--muted-foreground)"
+          className="rounded-(--r) border border-(--rule) bg-(--sheet-under) px-1.5 py-0.5 text-[10px] text-(--pencil)"
         >
           {chip.label}
         </span>
@@ -556,7 +556,7 @@ function MissingRequiredNote({
       <p
         role="note"
         data-testid={`${feature}-picker-missing`}
-        className="text-[11px] text-(--muted-foreground) leading-relaxed"
+        className="text-[11px] text-(--pencil) leading-relaxed"
       >
         {provider.label} has no {AI_FEATURE_KIND[feature]} model. Add a key for
         another provider or pick a different one.
@@ -572,7 +572,7 @@ function MissingRequiredNote({
     <p
       role="note"
       data-testid={`${feature}-picker-missing`}
-      className="text-[11px] text-(--muted-foreground) leading-relaxed"
+      className="text-[11px] text-(--pencil) leading-relaxed"
     >
       {provider.label} has no model that supports {formatCapabilities(required)}{" "}
       for {feature}. Add a key for another provider or pick a different one.
@@ -600,7 +600,7 @@ function RecommendedNote({
     <p
       role="note"
       data-testid={`${feature}-picker-recommended`}
-      className="text-[11px] text-(--muted-foreground) leading-relaxed"
+      className="text-[11px] text-(--pencil) leading-relaxed"
     >
       This model lacks {formatCapabilities(lacking)}, which {feature} works
       better with. It will still run.

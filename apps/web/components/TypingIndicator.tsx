@@ -37,7 +37,7 @@ export default function TypingIndicator({ names }: { names: string[] }) {
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className="h-5 px-1 flex items-center gap-2 text-xs text-(--muted-foreground)"
+      className="h-5 px-1 flex items-center gap-2 font-mono text-[11.5px] tracking-[0.04em] text-(--pencil)"
     >
       {count > 0 && (
         <div className="flex items-end gap-0.75" aria-hidden="true">

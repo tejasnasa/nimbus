@@ -228,7 +228,7 @@ describe("CaptionsBar", () => {
     expect(screen.getByTestId("captions").className).toContain("text-lg");
     expect(screen.getAllByTestId("caption-line")).toHaveLength(6);
     expect(screen.getByTestId("captions").parentElement!.className).toContain(
-      "bg-black",
+      "bg-(--sheet)",
     );
     expect(
       screen.queryByRole("button", { name: "Caption settings" }),

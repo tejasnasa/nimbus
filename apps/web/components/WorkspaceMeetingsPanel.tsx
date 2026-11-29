@@ -23,6 +23,7 @@
  *            every action.
  */
 import LogoSpinner from "@nimbus/ui/LogoSpinner";
+import Spinner from "@nimbus/ui/Spinner";
 import type { Member, MeetingSummaryDTO } from "@nimbus/types";
 import { useEffect, useState } from "react";
 import { useMeetingSearch } from "../hooks/useMeetingSearch";
@@ -56,7 +57,7 @@ function MeetingRow({
   return (
     <li
       data-testid={`meeting-row-${meeting.id}`}
-      className="rounded-xl border border-(--line-2) bg-(--panel)"
+      className="rounded-(--r) border border-(--rule) bg-(--field)"
     >
       <button
         type="button"
@@ -67,7 +68,7 @@ function MeetingRow({
           <p className="truncate text-sm font-medium">
             {meetingTitle(meeting)}
           </p>
-          <p className="text-xs text-(--muted-foreground)">
+          <p className="text-xs text-(--pencil)">
             {new Date(meeting.startedAt).toLocaleString()}
             {` · ${describeDuration(meeting)}`}
             {meeting.startedByName
@@ -157,7 +158,7 @@ export default function WorkspaceMeetingsPanel({
       <div
         role="group"
         aria-label="Meetings view"
-        className="inline-flex rounded-xl border border-(--line-2) p-0.5"
+        className="seg"
       >
         {(
           [
@@ -170,11 +171,7 @@ export default function WorkspaceMeetingsPanel({
             type="button"
             aria-pressed={view === value}
             onClick={() => setView(value)}
-            className={`rounded-lg px-3 py-1 text-xs font-medium hover:cursor-pointer ${
-              view === value
-                ? "bg-(--violet)/15 text-(--violet-soft)"
-                : "text-(--muted-foreground) hover:text-(--foreground)"
-            }`}
+            className="hover:cursor-pointer"
           >
             {label}
           </button>
@@ -185,7 +182,7 @@ export default function WorkspaceMeetingsPanel({
         <p
           role="status"
           data-testid="meetings-notice"
-          className="rounded-lg border border-(--line-2) bg-(--panel) px-3 py-2 text-xs text-(--muted-foreground)"
+          className="rounded-(--r) border border-(--rule) bg-(--field) px-3 py-2 text-xs text-(--pencil)"
         >
           {notice}
         </p>
@@ -201,7 +198,7 @@ export default function WorkspaceMeetingsPanel({
         />
       ) : (
         <>
-          <p className="text-sm text-(--muted-foreground)">
+          <p className="text-sm text-(--pencil)">
             Calls Nimbus joined in this workspace, with the notes it wrote. Open
             one to read the notes and the transcript.
           </p>
@@ -224,12 +221,12 @@ export default function WorkspaceMeetingsPanel({
               placeholder="Search every transcript"
               aria-label="Search transcripts"
               maxLength={200}
-              className="h-9 min-w-0 flex-1 rounded-xl border border-(--line-2) bg-(--surface-3) px-3 text-sm"
+              className="input boxed !h-9 min-w-0 flex-1 text-sm"
             />
             <button
               type="submit"
               disabled={!query.trim()}
-              className="rounded-xl bg-(--brand) px-4 text-xs font-semibold text-white hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn sm primary"
             >
               Search
             </button>
@@ -238,17 +235,19 @@ export default function WorkspaceMeetingsPanel({
           {searching ? (
             <div data-testid="meeting-search-results" className="space-y-2">
               {search.state.kind === "loading" && (
-                <LogoSpinner label="Searching…" size={20} centered />
+                <div className="flex justify-center py-3">
+          <Spinner label="Searching…" size={20} />
+        </div>
               )}
               {search.state.kind === "error" && (
-                <p role="alert" className="text-xs text-(--destructive)">
+                <p role="alert" className="text-xs text-(--red-pen)">
                   {search.state.message}
                 </p>
               )}
               {search.state.kind === "done" && (
                 <>
                   <div className="flex items-center justify-between">
-                    <p className="text-xs text-(--muted-foreground)">
+                    <p className="text-xs text-(--pencil)">
                       {search.state.hits.length === 0
                         ? `No transcript mentions "${search.state.query}".`
                         : `${search.state.hits.length} ${search.state.hits.length === 1 ? "match" : "matches"} for "${search.state.query}"`}
@@ -259,7 +258,7 @@ export default function WorkspaceMeetingsPanel({
                         setQuery("");
                         search.clear();
                       }}
-                      className="text-xs font-medium text-(--violet-soft) hover:cursor-pointer hover:underline"
+                      className="text-xs font-medium text-(--ink) underline hover:cursor-pointer"
                     >
                       Clear search
                     </button>
@@ -271,14 +270,14 @@ export default function WorkspaceMeetingsPanel({
                           type="button"
                           data-testid={`search-hit-${hit.segmentId}`}
                           onClick={() => open(hit.meetingId, hit.seq)}
-                          className="block w-full rounded-xl border border-(--line-2) bg-(--panel) px-4 py-2 text-left hover:cursor-pointer hover:bg-(--surface-3)"
+                          className="block w-full rounded-(--r) border border-(--rule) bg-(--field) px-4 py-2 text-left hover:cursor-pointer hover:bg-(--sheet-under)"
                         >
                           <span className="block text-xs font-medium">
                             {meetingTitle({
                               title: hit.meetingTitle,
                               startedAt: hit.meetingStartedAt,
                             })}
-                            <span className="font-normal text-(--muted-foreground)">
+                            <span className="font-normal text-(--pencil)">
                               {` · ${hit.speakerName} at ${clock(hit.startMs)}`}
                             </span>
                           </span>
@@ -295,7 +294,7 @@ export default function WorkspaceMeetingsPanel({
               {meetings.error && (
                 <p
                   role="alert"
-                  className="text-xs text-(--destructive)"
+                  className="text-xs text-(--red-pen)"
                   data-testid="meetings-error"
                 >
                   {meetings.error}
@@ -306,7 +305,7 @@ export default function WorkspaceMeetingsPanel({
                 <LogoSpinner label="Loading meetings…" centered />
               ) : meetings.meetings.length === 0 ? (
                 <p
-                  className="text-sm text-(--muted-foreground)"
+                  className="text-sm text-(--pencil)"
                   data-testid="meetings-empty"
                 >
                   No meetings yet. Start Nimbus in a call to record one.

@@ -1,6 +1,6 @@
 /**
  * @module web/hooks/useCaptionPrefs
- * @description How a viewer wants live captions to look (text size, contrast,
+ * @description How a viewer wants live captions to look (text size, contrast (ink on paper, or paper on ink),
  * number of lines), which language they want to read them in, and whether they
  * hear the assistant's voice, remembered per user in the browser. Edited from the workspace settings Captions tab and
  * read by the captions bar over the call and by the Meetings tab.
@@ -50,6 +50,18 @@ export const CAPTION_SIZE_CLASS: Record<CaptionSize, string> = {
   m: "text-sm",
   l: "text-lg",
 };
+
+/**
+ * Surface of the captions bar: ink with paper text, or, in high contrast, a
+ * paper card with ink text and a heavy ink border.
+ *
+ * @param highContrast - The viewer's high-contrast choice.
+ */
+export function captionSurfaceClass(highContrast: boolean): string {
+  return highContrast
+    ? "bg-(--sheet) text-(--ink) border-2 border-(--ink)"
+    : "bg-(--ink) text-(--sheet) border border-(--ink)";
+}
 
 /** Same-tab broadcast; `storage` only fires in other tabs. */
 const CHANGE_EVENT = "nimbus:caption-prefs";

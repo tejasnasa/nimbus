@@ -24,6 +24,7 @@
  */
 import LogoSpinner from "@nimbus/ui/LogoSpinner";
 import Button from "@nimbus/ui/Button";
+import Spinner from "@nimbus/ui/Spinner";
 import Input from "@nimbus/ui/Input";
 import Delete from "@nimbus/ui/icons/Delete";
 import Error from "@nimbus/ui/icons/Error";
@@ -97,7 +98,7 @@ export default function WorkspaceAiPanel({ workspaceId, status }: Props) {
     return (
       <p
         role="alert"
-        className="text-sm text-(--destructive)"
+        className="text-sm text-(--red-pen)"
         data-testid="ai-error"
       >
         {status.state.message}
@@ -136,7 +137,7 @@ function MemberView({ status }: { status: AiWorkspaceStatusDTO }) {
 
   return (
     <div className="space-y-6" data-testid="ai-member-summary">
-      <p className="text-sm text-(--muted-foreground)">
+      <p className="text-sm text-(--pencil)">
         AI features in this workspace use keys that workspace admins manage.
         Keys are managed by workspace admins, so ask one if something below is
         not available.
@@ -146,18 +147,18 @@ function MemberView({ status }: { status: AiWorkspaceStatusDTO }) {
           <li
             key={row.label}
             data-testid={`ai-summary-${row.label}`}
-            className="flex items-center justify-between gap-3 rounded-xl border border-(--line-2) bg-(--panel) px-3 py-2"
+            className="flex items-center justify-between gap-3 rounded-(--r) border border-(--rule) bg-(--field) px-3 py-2"
           >
             <span className="text-sm">{row.label}</span>
             <span
-              className={`text-xs ${row.on ? "text-(--violet-soft)" : "text-(--muted-foreground)"}`}
+              className={`text-xs ${row.on ? "text-(--ink)" : "text-(--pencil)"}`}
             >
               {row.on ? "Works here" : humanReason(row.reason)}
             </span>
           </li>
         ))}
       </ul>
-      <p className="text-xs text-(--muted-foreground)">
+      <p className="text-xs text-(--pencil)">
         Your free allowance: {status.free.docsRemaining} of{" "}
         {status.free.docsLimit} document generations and{" "}
         {Math.floor(status.free.voiceSecondsRemaining / 60)} of{" "}
@@ -310,7 +311,7 @@ function AdminView({
       aria-label="workspace-ai-panel"
       data-testid="workspace-ai-panel"
     >
-      <p className="text-sm text-(--muted-foreground)">
+      <p className="text-sm text-(--pencil)">
         Everyone in this workspace spends the keys below when they use AI here.
         Without a key, Nimbus uses the operator&apos;s free tier, charged to the
         person asking ({status.free.docsLimit} document generations per
@@ -319,7 +320,7 @@ function AdminView({
 
       <section className="space-y-3">
         <header className="flex items-center justify-between">
-          <h2 className="font-display text-base font-semibold">API keys</h2>
+          <h2 className="label caps">API keys</h2>
           <Button
             size="xs"
             data-testid="ai-add-key"
@@ -327,7 +328,7 @@ function AdminView({
               setDialogInitialProvider(undefined);
               setDialogOpen(true);
             }}
-            className="rounded-lg hover:cursor-pointer"
+            className="rounded-(--r) hover:cursor-pointer"
           >
             <Plus className="w-3 h-3 mr-1" />
             Add key
@@ -335,13 +336,13 @@ function AdminView({
         </header>
 
         {credentialsState.kind === "error" && (
-          <p role="alert" className="text-xs text-(--destructive)">
+          <p role="alert" className="text-xs text-(--red-pen)">
             {credentialsState.message}
           </p>
         )}
 
         {credentials.length === 0 ? (
-          <p className="text-xs text-(--muted-foreground)">
+          <p className="text-xs text-(--pencil)">
             No API keys saved. Add one to choose your own provider and model.
           </p>
         ) : (
@@ -367,7 +368,7 @@ function AdminView({
           <div
             role="status"
             data-testid="ai-save-warnings"
-            className="rounded-lg border border-(--line-2) bg-(--panel) px-3 py-2 text-xs text-(--muted-foreground)"
+            className="note !px-3 !py-2 !text-xs"
           >
             <p>Saved. Some model kinds could not be verified:</p>
             <ul className="list-disc pl-4">
@@ -379,16 +380,16 @@ function AdminView({
         )}
 
         {panelError && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-(--destructive)/10 border border-(--destructive)/20">
-            <Error className="w-4 h-4 text-(--destructive) shrink-0" />
-            <span className="text-xs text-(--destructive)">{panelError}</span>
+          <div role="alert" className="warn flex items-center gap-2 !px-3 !py-2">
+            <Error className="w-4 h-4 text-(--red-pen) shrink-0" />
+            <span className="text-xs">{panelError}</span>
           </div>
         )}
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-base font-semibold">Models</h2>
-        <p className="text-xs text-(--muted-foreground)">
+        <h2 className="label caps">Models</h2>
+        <p className="text-xs text-(--pencil)">
           Changes save automatically. Models without the required capabilities
           for a feature are hidden, and a custom text model id is checked before
           it is saved. Voice models come from the curated list.
@@ -396,8 +397,9 @@ function AdminView({
 
         {FEATURES.map(({ feature, label }) => (
           <div key={feature} className="space-y-2">
-            <h3 className="text-xs font-medium uppercase text-(--muted-foreground)">
+            <h3 className="flex items-center gap-2 text-xs font-medium uppercase text-(--pencil)">
               {label}
+              {pending === feature && <Spinner size={12} label="Saving…" />}
             </h3>
             <AiModelPicker
               workspaceId={workspaceId}
@@ -467,7 +469,7 @@ function AssistantSection({
   const [error, setError] = useState<string | null>(null);
   if (settings.state.kind !== "ready") {
     return settings.state.kind === "error" ? (
-      <p role="alert" className="text-xs text-(--destructive)">
+      <p role="alert" className="text-xs text-(--red-pen)">
         {settings.state.message}
       </p>
     ) : null;
@@ -485,16 +487,19 @@ function AssistantSection({
 
   return (
     <section className="space-y-3" data-testid="ai-assistant-section">
-      <h2 className="font-display text-sm font-semibold">Assistant</h2>
+      <h2 className="label caps">Assistant</h2>
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
           data-testid="ai-assistant-enabled"
           checked={current.assistantEnabled}
           disabled={settings.saving}
+          aria-busy={settings.saving || undefined}
           onChange={(e) => void flip({ assistantEnabled: e.target.checked })}
+          className="accent-(--ink)"
         />
         Allow the in-call assistant
+        {settings.saving && <Spinner size={12} label="Saving…" />}
       </label>
       <label className="flex items-center gap-2 text-sm">
         <input
@@ -503,11 +508,12 @@ function AssistantSection({
           checked={current.assistantSpeaks}
           disabled={settings.saving || !current.assistantEnabled}
           onChange={(e) => void flip({ assistantSpeaks: e.target.checked })}
+          className="accent-(--ink)"
         />
         Let the assistant speak (otherwise it answers in chat)
       </label>
       {error && (
-        <p role="alert" className="text-xs text-(--destructive)">
+        <p role="alert" className="text-xs text-(--red-pen)">
           {error}
         </p>
       )}
@@ -554,7 +560,7 @@ function SpendCapSection({
 
   return (
     <section className="space-y-3" data-testid="ai-spend-section">
-      <h2 className="font-display text-sm font-semibold">Monthly spend cap</h2>
+      <h2 className="label caps">Monthly spend cap</h2>
       <div className="flex items-end gap-3">
         <div className="flex flex-col gap-1">
           <label htmlFor="ai-spend-cap" className="text-xs font-medium">
@@ -578,24 +584,24 @@ function SpendCapSection({
           loading={settings.saving}
           disabled={draft === null}
           onClick={submit}
-          className="rounded-lg hover:cursor-pointer"
+          className="rounded-(--r) hover:cursor-pointer"
         >
           Save cap
         </Button>
         <p
-          className="text-xs text-(--muted-foreground)"
+          className="text-xs text-(--pencil)"
           data-testid="ai-month-to-date"
         >
           This month so far: ${current.monthToDateCostUsd.toFixed(4)}
         </p>
       </div>
-      <p className="text-xs text-(--muted-foreground)">
+      <p className="text-xs text-(--pencil)">
         An estimate from list prices. Calls to a model with no known price count
         as zero, and free-tier calls are not counted. A call already running
         when the cap is reached finishes.
       </p>
       {error && (
-        <p role="alert" className="text-xs text-(--destructive)">
+        <p role="alert" className="text-xs text-(--red-pen)">
           {error}
         </p>
       )}
@@ -618,13 +624,13 @@ function CredentialRow({
   return (
     <li
       data-testid={`ai-credential-row-${credential.providerId}`}
-      className="flex items-center justify-between gap-3 rounded-xl border border-(--line-2) bg-(--panel) px-3 py-2"
+      className="flex items-center justify-between gap-3 rounded-(--r) border border-(--rule) bg-(--field) px-3 py-2"
     >
       <div className="flex flex-col min-w-0 gap-1">
         <span className="text-sm font-medium truncate">
           {credential.label ?? credential.providerId}
         </span>
-        <span className="text-xs text-(--muted-foreground) truncate font-mono">
+        <span className="text-xs text-(--pencil) truncate font-mono">
           {credential.maskedPreview}
         </span>
         <span className="flex flex-wrap gap-1">
@@ -632,7 +638,7 @@ function CredentialRow({
             <span
               key={kind}
               data-testid={`ai-kind-${credential.providerId}-${kind}`}
-              className="rounded-md border border-(--line-2) bg-(--surface-3) px-1.5 py-0.5 text-[10px] text-(--muted-foreground)"
+              className="rounded-(--r) border border-(--rule) bg-(--sheet-under) px-1.5 py-0.5 text-[10px] text-(--pencil)"
             >
               {KIND_LABEL[kind]}
             </span>
@@ -644,8 +650,9 @@ function CredentialRow({
           size="xs"
           onClick={onReplace}
           disabled={disabled}
+          aria-busy={disabled || undefined}
           data-testid={`ai-replace-credential-${credential.providerId}`}
-          className="rounded-lg hover:cursor-pointer bg-transparent border border-(--line-2) text-(--foreground) hover:bg-(--surface-3)"
+          className="rounded-(--r) hover:cursor-pointer !bg-transparent border border-(--rule-strong) !text-(--ink) hover:!bg-(--sheet-under) hover:!shadow-none"
         >
           Replace
         </Button>
@@ -653,11 +660,12 @@ function CredentialRow({
           size="xs"
           onClick={onRemove}
           disabled={disabled}
+          aria-busy={disabled || undefined}
           data-testid={`ai-remove-credential-${credential.providerId}`}
-          className="rounded-lg hover:cursor-pointer bg-transparent border border-(--destructive)/40 text-(--destructive) hover:bg-(--destructive)/10"
+          className="rounded-(--r) hover:cursor-pointer !bg-transparent !border-(--red-pen) !text-(--red-pen) hover:bg-(--red-pen)/10 hover:!shadow-none"
           aria-label={`Remove API key for ${credential.providerId}`}
         >
-          <Delete className="w-3 h-3" />
+          {disabled ? <Spinner size={12} /> : <Delete className="w-3 h-3" />}
         </Button>
       </div>
     </li>

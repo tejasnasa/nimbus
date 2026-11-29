@@ -38,16 +38,16 @@ describe("AiGenOverlay", () => {
     renderOverlay();
 
     expect(
-      screen.getByRole("heading", { name: 'Creating "Sprint Notes"' }),
+      screen.getByRole("heading", { name: "Sprint Notes" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Writing your document...")).toBeInTheDocument();
-    expect(screen.getByText("Rich Text Document")).toBeInTheDocument();
+    expect(screen.getByText("Nimbus is writing")).toBeInTheDocument();
   });
 
   it("describes the canvas variant for CANVAS generations", () => {
     renderOverlay({ type: "CANVAS", status: "Generating your canvas..." });
 
-    expect(screen.getByText("Canvas")).toBeInTheDocument();
+    expect(screen.getByText("Nimbus is drawing")).toBeInTheDocument();
     expect(screen.getByText("Generating your canvas...")).toBeInTheDocument();
   });
 
@@ -55,7 +55,7 @@ describe("AiGenOverlay", () => {
     renderOverlay({ stage: "complete" });
 
     expect(
-      screen.getByRole("heading", { name: 'Created "Sprint Notes"' }),
+      screen.getByRole("heading", { name: /Sprint Notes.*is ready/ }),
     ).toBeInTheDocument();
   });
 
@@ -67,7 +67,7 @@ describe("AiGenOverlay", () => {
     });
 
     expect(
-      screen.getByRole("heading", { name: 'Couldn\'t finish "Sprint Notes"' }),
+      screen.getByRole("heading", { name: /Couldn.t write.*Sprint Notes/ }),
     ).toBeInTheDocument();
     expect(screen.getByText("Groq timed out")).toBeInTheDocument();
 
@@ -79,13 +79,13 @@ describe("AiGenOverlay", () => {
   it("hides the reasoning log for markdown until tokens arrive", () => {
     renderOverlay({ stage: "thinking", thinkingTokens: "" });
 
-    expect(screen.queryByText("Reasoning log")).not.toBeInTheDocument();
+    expect(screen.queryByText("Working notes")).not.toBeInTheDocument();
   });
 
   it("streams markdown reasoning tokens into the log", () => {
     renderOverlay({ stage: "thinking", thinkingTokens: "Let me plan" });
 
-    expect(screen.getByText("Reasoning log")).toBeInTheDocument();
+    expect(screen.getByText("Working notes")).toBeInTheDocument();
     expect(screen.getByText(/Let me plan/)).toBeInTheDocument();
   });
 
@@ -96,7 +96,7 @@ describe("AiGenOverlay", () => {
       thinkingTokens: "",
     });
 
-    expect(screen.getByText("Generation log")).toBeInTheDocument();
+    expect(screen.getByText("Working notes")).toBeInTheDocument();
     expect(screen.getByText("Waiting for reasoning…")).toBeInTheDocument();
   });
 
@@ -107,7 +107,7 @@ describe("AiGenOverlay", () => {
       errorMessage: "Model refused",
     });
 
-    expect(screen.queryByText("Generation log")).not.toBeInTheDocument();
+    expect(screen.queryByText("Working notes")).not.toBeInTheDocument();
     expect(screen.getByText("Model refused")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeNull();
   });
@@ -116,5 +116,36 @@ describe("AiGenOverlay", () => {
     renderOverlay({ stage: "starting", status: "" });
 
     expect(screen.getByText("Preparing generation...")).toBeInTheDocument();
+  });
+
+  it("marks the step that stopped and says nothing was added", () => {
+    renderOverlay({
+      stage: "error",
+      failedStage: "thinking",
+      errorMessage: "The model took too long to answer.",
+    });
+
+    const steps = screen.getAllByRole("listitem");
+    expect(steps.map((step) => step.textContent)).toEqual([
+      "Reading",
+      "Reasoning",
+      "Writing",
+    ]);
+    expect(steps[1]!.className).toContain("text-(--red-pen)");
+    expect(steps[0]!.className).toContain("text-(--ink)");
+    expect(screen.getByText("What happened")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Nothing was added to the workspace/),
+    ).toBeInTheDocument();
+  });
+
+  it("marks the current step while Nimbus works", () => {
+    renderOverlay({ stage: "thinking", thinkingTokens: "plan" });
+
+    const current = screen
+      .getAllByRole("listitem")
+      .find((step) => step.getAttribute("aria-current") === "step");
+    expect(current).toHaveTextContent("Reasoning");
+    expect(screen.getByText("Working notes")).toBeInTheDocument();
   });
 });

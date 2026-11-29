@@ -2,11 +2,11 @@
  * @module web/components/meeting/CaptionsBar
  * @description Live captions over the call: the latest few lines of the
  * meeting's transcript with the speaker's name, and a "Name is speaking..."
- * line for whoever the assistant hears right now. Text size, contrast and the
+ * line for whoever the assistant hears right now. Text size, contrast (ink on paper in high contrast) and the
  * number of lines follow the viewer's choice in the workspace settings Captions
  * tab, and restyle live when that choice changes mid-call.
  *
- * Lines the assistant spoke are set apart: tinted, italic and marked with
+ * Lines the assistant spoke are set apart: italic, highlighter-underlined and marked with
  * `data-from-assistant`, so a spoken answer never reads as a person's words.
  * Every line but the newest is dimmed, so the eye lands on what was just said.
  *
@@ -34,6 +34,7 @@ import { useState } from "react";
 import { useCaptionLanguage } from "../../hooks/useCaptionLanguage";
 import {
   CAPTION_SIZE_CLASS,
+  captionSurfaceClass,
   useCaptionPrefs,
 } from "../../hooks/useCaptionPrefs";
 import { translationKey } from "../../hooks/useMeeting";
@@ -56,11 +57,13 @@ function CaptionLine({
 }) {
   const [showOriginal, setShowOriginal] = useState(false);
   const fromAssistant = segment.fromAssistant === true;
-  const voice = `${fromAssistant ? "italic text-(--lime)" : ""} ${
+  const voice = `${fromAssistant ? "italic underline decoration-(--hl) decoration-2 underline-offset-4" : ""} ${
     dimmed ? "opacity-60" : ""
   } transition-opacity`;
   const speaker = (
-    <span className="font-bold opacity-85">{segment.speakerName}: </span>
+    <span className="font-mono text-[0.75em] font-medium uppercase tracking-[0.08em] opacity-70">
+      {segment.speakerName}:{" "}
+    </span>
   );
 
   if (!translation) {
@@ -116,15 +119,13 @@ export default function CaptionsBar() {
     .map((id) => participants.find((p) => p.userId === id)?.name)
     .filter((name): name is string => Boolean(name));
 
-  const surface = prefs.highContrast
-    ? "bg-black text-white border-white"
-    : "bg-(--ink)/92 text-(--text-strong) border-(--line-2)";
+  const surface = captionSurfaceClass(prefs.highContrast);
 
   return (
     <div className="absolute bottom-20 left-1/2 z-50 w-[min(42rem,calc(100%-2rem))] -translate-x-1/2">
       <CatchUpCard />
       <div
-        className={`rounded-[14px] border px-4.5 py-3 font-sans shadow-xl backdrop-blur-md ${surface}`}
+        className={`rounded-(--r) px-5 py-3.5 font-serif ${surface}`}
       >
         <div
           data-testid="captions"

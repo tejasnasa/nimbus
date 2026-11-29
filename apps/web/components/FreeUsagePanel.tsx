@@ -15,7 +15,7 @@ import type { AiFreeState, AiFreeUsageDTO } from "@nimbus/types";
 import { useAiFreeUsage } from "../hooks/useAiFreeUsage";
 
 const cardClass =
-  "flex flex-col gap-5 rounded-[18px] border border-(--line-2) bg-(--surface-1) p-6.5";
+  "flex flex-col gap-5 rounded-(--r) border border-(--rule) bg-(--sheet) p-6.5";
 
 /** One allowance meter: remaining of limit, or why there is none. */
 function Allowance({
@@ -39,33 +39,33 @@ function Allowance({
   return (
     <div
       data-testid={testId}
-      className="flex flex-col gap-3 rounded-[14px] border border-(--line-1) bg-(--panel) p-4.5"
+      className="flex flex-col gap-3 rounded-(--r) border border-(--rule) bg-(--field) p-4.5"
     >
-      <h3 className="text-[13px] font-normal text-(--muted-foreground)">
+      <h3 className="text-[13px] font-normal text-(--pencil)">
         {label}
       </h3>
       {state === "unconfigured" ? (
-        <p className="text-sm text-(--muted-foreground)">
+        <p className="text-sm text-(--pencil)">
           Not configured on this deployment.
         </p>
       ) : state === "exhausted" ? (
-        <p className="text-sm text-(--muted-foreground)">
+        <p className="text-sm text-(--pencil)">
           Used up: all {limit} spent. A workspace key lifts the limit.
         </p>
       ) : (
         <>
           <p className="font-display text-[30px] leading-tight font-semibold">
             <span>{remaining}</span>{" "}
-            <span className="text-[15px] font-medium text-(--muted-foreground)">
+            <span className="text-[15px] font-medium text-(--pencil)">
               of {limit} remaining
             </span>
           </p>
           <div
             aria-hidden="true"
-            className="h-1.5 overflow-hidden rounded-[3px] bg-(--line-1)"
+            className="h-1.5 overflow-hidden rounded-(--r) bg-(--rule)"
           >
             <div
-              className={`h-full rounded-[3px] ${barClass}`}
+              className={`h-full rounded-(--r) ${barClass}`}
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -88,7 +88,7 @@ export default function FreeUsagePanel({ initial }: { initial: AiFreeUsageDTO })
       <div className={cardClass}>
         <div className="flex flex-col gap-1">
           <h2 className="font-display text-[22px] font-semibold">Free usage</h2>
-          <p className="text-sm text-(--muted-foreground)">
+          <p className="text-sm text-(--pencil)">
             Without a workspace key, Nimbus uses the operator&apos;s free tier.
             The allowance is yours alone, however many workspaces you are in.
           </p>
@@ -101,7 +101,7 @@ export default function FreeUsagePanel({ initial }: { initial: AiFreeUsageDTO })
             remaining={String(usage.docsRemaining)}
             limit={String(usage.docsLimit)}
             fraction={ratio(usage.docsRemaining, usage.docsLimit)}
-            barClass="bg-(--violet)"
+            barClass="bg-(--ink)"
             testId="free-docs"
           />
           <Allowance
@@ -110,13 +110,13 @@ export default function FreeUsagePanel({ initial }: { initial: AiFreeUsageDTO })
             remaining={minutes(usage.voiceSecondsRemaining)}
             limit={minutes(usage.voiceSecondsLimit)}
             fraction={ratio(usage.voiceSecondsRemaining, usage.voiceSecondsLimit)}
-            barClass="bg-(--lime)"
+            barClass="bg-(--green-pen)"
             testId="free-voice"
           />
         </div>
 
         {error && (
-          <p role="alert" className="text-xs text-(--destructive)">
+          <p role="alert" className="text-xs text-(--red-pen)">
             {error}
           </p>
         )}
@@ -127,14 +127,14 @@ export default function FreeUsagePanel({ initial }: { initial: AiFreeUsageDTO })
           <h2 className="font-display text-lg font-semibold">
             Workspaces you administer
           </h2>
-          <p className="text-sm text-(--muted-foreground)">
+          <p className="text-sm text-(--pencil)">
             Keys belong to workspaces. Add one to a workspace you manage and
             nobody there needs the free tier.
           </p>
         </div>
         {usage.adminWorkspaces.length === 0 ? (
           <p
-            className="text-[13px] text-(--muted-foreground)"
+            className="text-[13px] text-(--pencil)"
             data-testid="free-no-workspaces"
           >
             You do not administer any workspace. Ask an admin to add a provider
@@ -145,13 +145,13 @@ export default function FreeUsagePanel({ initial }: { initial: AiFreeUsageDTO })
             {usage.adminWorkspaces.map((w) => (
               <li
                 key={w.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-(--line-1) bg-(--panel) px-3.5 py-3"
+                className="flex items-center justify-between gap-3 rounded-(--r) border border-(--rule) bg-(--field) px-3.5 py-3"
               >
                 <span className="text-sm">{w.name}</span>
                 <Link
                   href={`/workspace/${w.slugId}`}
                   data-testid={`free-workspace-link-${w.slugId}`}
-                  className="text-[13px] text-(--violet-soft) hover:underline focus-visible:outline-2 focus-visible:outline-(--violet)"
+                  className="text-[13px] text-(--ink) hover:underline focus-visible:outline-2 focus-visible:outline-(--ink)"
                 >
                   Open, then Settings → AI
                 </Link>

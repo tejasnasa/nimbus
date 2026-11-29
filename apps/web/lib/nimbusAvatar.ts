@@ -2,10 +2,11 @@
  * @module web/lib/nimbusAvatar
  * @description The picture used wherever Nimbus itself appears as a person:
  * NimbusBot's chat messages and member row, and the voice assistant in the
- * call. It is the Nimbus mark on a dark square, served from `public/`.
- * @important The file hardcodes the `--violet`, `--lime` and `--surface-3`
- *            colours, because CSS variables do not reach an image; change it
- *            with the tokens.
+ * call. It is the small stamp in paper tones on an ink square, served from
+ * `public/`.
+ * @important The file hardcodes the `--ink`, `--sheet` and `--hl` colours,
+ *            because CSS variables do not reach an image; change it with the
+ *            tokens.
  */
 import { getAvatarForUser } from "@nimbus/ui/utils/getAvatarForUser";
 

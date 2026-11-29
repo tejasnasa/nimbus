@@ -9,9 +9,11 @@ import Error from "@nimbus/ui/icons/Error";
 import Input from "@nimbus/ui/Input";
 import OptionMenu from "@nimbus/ui/OptionsMenu";
 import SettingTabs from "@nimbus/ui/SettingTabs";
+import Spinner from "@nimbus/ui/Spinner";
 import Textarea from "@nimbus/ui/Textarea";
 import { avatarFor } from "../lib/nimbusAvatar";
-import type { ReactNode } from "react";
+import { BOXED_INPUT } from "../lib/boxedField";
+import { useState, type ReactNode } from "react";
 import { ClientDocument } from "../api/document";
 import { useUpdateWorkspaceSettingsForm } from "../hooks/useUpdateWorkspaceSettingsForm";
 import { useLiveDocuments } from "../hooks/useLiveDocuments";
@@ -21,21 +23,30 @@ import { useWorkspaceMembers } from "../hooks/useWorkspaceMembers";
 import { useWorkspacePermissions } from "../hooks/useWorkspacePermissions";
 /**
  * @module web/components/WorkspaceSettings
- * @description Workspace settings modal: a full-height navigation column
+ * @description Workspace settings modal: a paper rail of tabs
  * (`SettingTabs`) beside a content column with the active tab's title and a
- * close button. Tabs: General (rename form, dirty-gated save), Members
- * (role OptionMenu + remove confirmations), Documents (a keyword search box,
- * the `NewDocumentDialog` button, and per-doc rename, download and delete; the
- * list follows `document:*` events live), AI (workspace provider keys,
- * models, assistant switches and spend cap for admins; a read-only summary for
- * members), Usage (admins only: the AI call log), Meetings (every member:
- * the calls Nimbus joined with their notes, action items and transcripts,
- * searchable, in the viewer's caption language where translations are stored;
- * `initialTab="Meetings"` lands here from the call card), Captions (the viewer's own live caption look and
- * language, when a user is given), and Permissions (invite
- * copy/regenerate, leaving or handing on ownership, and danger-zone delete).
+ * close button. Tabs: General (rename form, dirty-gated save, the invite code
+ * with copy and regenerate, and the owner-only delete in a dashed danger
+ * panel), Members (a table with a role OptionMenu and remove confirmations,
+ * then the viewer's own membership card), Documents (an All, Documents,
+ * Whiteboards filter, a keyword search box, the `NewDocumentDialog` button,
+ * and per-doc rename, download and delete; the list follows `document:*`
+ * events live), AI (workspace provider keys, models, assistant switches and
+ * spend cap for admins; a read-only summary for members), Usage (admins only:
+ * the AI call log, nested under AI), Meetings (every member: the calls Nimbus
+ * joined with their notes, action items and transcripts, searchable, in the
+ * viewer's caption language where translations are stored;
+ * `initialTab="Meetings"` lands here from the call card), Captions (its own
+ * tab: the viewer's live caption look and language, when a user is given) and
+ * Permissions (a read-only table of who may do what, taken from the rules the
+ * API enforces).
  * New docs, and any doc clicked in the Documents list, open via the
  * `DocEditorRefContext` add-tab bridge, which also reopens a closed tab.
+ *
+ * @important The Permissions tab states rules; it cannot change them. Each
+ *            row mirrors a check in the API controllers (role gates on
+ *            documents, invite codes, members, AI keys, ownership), so a row
+ *            here must change with the controller that enforces it.
  */
 import CaptionSettingsPanel from "./CaptionSettingsPanel";
 import { useDocEditorRef } from "./DocEditorRefContext";
@@ -47,13 +58,52 @@ import WorkspaceMeetingsPanel from "./WorkspaceMeetingsPanel";
 import WorkspaceMembershipControls from "./WorkspaceMembershipControls";
 import WorkspaceUsagePanel from "./WorkspaceUsagePanel";
 
-const FIELD_LABEL = "text-[13px] font-medium text-(--text-soft)";
-const ROW =
-  "group flex items-center justify-between gap-3.5 rounded-[13px] border border-(--line-1) bg-(--panel) px-3.5 py-3 transition-colors hover:bg-(--grid-line)";
-const SECONDARY_BUTTON =
-  "min-h-10 rounded-[10px] border border-(--line-3) bg-transparent px-3.5 text-sm text-(--foreground) transition-colors hover:cursor-pointer hover:bg-(--surface-3) disabled:cursor-default disabled:opacity-60";
-const DANGER_BUTTON =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-[10px] bg-red-600 px-3.5 text-sm font-semibold text-white transition-colors hover:cursor-pointer hover:bg-red-600/85 disabled:cursor-default disabled:opacity-60";
+/** Which kinds of document the Documents list shows. */
+type DocFilter = "ALL" | "MARKDOWN" | "CANVAS";
+
+/** Who may do what, as the API enforces it. */
+const PERMISSION_RULES: { action: string; note: string; who: string }[] = [
+  {
+    action: "Chat, write, draw and join the call",
+    note: "Includes creating documents and whiteboards, and asking @nimbus.",
+    who: "Every member",
+  },
+  {
+    action: "Start the meeting assistant",
+    note: "Uses the workspace key or the person's free minutes.",
+    who: "Every member",
+  },
+  {
+    action: "Delete documents",
+    note: "Removed documents cannot be brought back.",
+    who: "Admins and the owner",
+  },
+  {
+    action: "Rename the workspace",
+    note: "Name and description.",
+    who: "Admins and the owner",
+  },
+  {
+    action: "Rotate the invite code",
+    note: "A new code stops the old one working.",
+    who: "Admins and the owner",
+  },
+  {
+    action: "Change roles and remove members",
+    note: "Only the owner can make someone an admin.",
+    who: "Admins and the owner",
+  },
+  {
+    action: "Manage AI keys and the spend cap",
+    note: "Add, remove, choose models.",
+    who: "Admins and the owner",
+  },
+  {
+    action: "Transfer ownership or delete the workspace",
+    note: "The previous owner becomes an admin.",
+    who: "Owner only",
+  },
+];
 
 /**
  * @param props.workspace - Workspace under edit (seeds the rename form).
@@ -96,6 +146,7 @@ export default function WorkspaceSettings({
 
   const addTabRef = useDocEditorRef();
   const liveDocuments = useLiveDocuments(documents);
+  const [docFilter, setDocFilter] = useState<DocFilter>("ALL");
 
   const onDocumentCreated = (doc: ClientDocument) => {
     liveDocuments.add(doc);
@@ -125,20 +176,27 @@ export default function WorkspaceSettings({
     notice: permissionNotice,
   } = useWorkspacePermissions(workspace.id);
 
+  const markdownCount = liveDocuments.documents.filter(
+    (doc) => doc.type === "MARKDOWN",
+  ).length;
+  const canvasCount = liveDocuments.documents.length - markdownCount;
+  const shownDocuments = liveDocuments.documents.filter(
+    (doc) => docFilter === "ALL" || doc.type === docFilter,
+  );
+
   return (
     <div
       role="dialog"
       aria-label="Workspace settings"
-      className="relative z-50 flex h-[min(720px,calc(100vh-64px))] w-[min(1040px,calc(100vw-48px))] overflow-hidden rounded-[22px] border border-(--line-3) bg-(--surface-1) font-sans text-(--foreground) shadow-[0_50px_120px_rgba(0,0,0,0.65)]"
+      className="sheet relative z-50 flex h-[min(720px,calc(100vh-64px))] w-[min(1040px,calc(100vw-32px))] overflow-hidden font-sans text-(--ink)"
     >
       <SettingTabs
         defaultTab={initialTab}
+        eyebrow="Workspace settings"
         heading={
-          <div className="flex flex-col gap-0.5">
-            <span className="truncate font-display text-lg font-semibold">
-              {workspace.name}
-            </span>
-            <h1 className="text-xs text-(--muted-foreground)">Settings</h1>
+          <div className="flex flex-col gap-1">
+            <span className="label caps truncate">{workspace.name}</span>
+            <h1 className="text-xs text-(--pencil)">Settings</h1>
           </div>
         }
         headerAction={
@@ -146,166 +204,280 @@ export default function WorkspaceSettings({
             type="button"
             aria-label="Close settings"
             data-alert-dialog-close
-            className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-(--surface-4) text-lg text-(--text-body) transition-colors hover:cursor-pointer hover:text-(--foreground)"
+            className="icon-btn"
           >
-            ×
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         }
         tabs={[
           {
             label: "General",
-            description: "Name and description.",
+            description: "Name, description and the invite code.",
             content: (
-              <form
-                onSubmit={onSubmit}
-                className="flex flex-col gap-4.5"
-              >
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="title" className={FIELD_LABEL}>
-                    Title
-                  </label>
-                  <Input
-                    placeholder="Tejas's Workspace"
-                    id="title"
-                    className="w-full"
-                    {...register("name")}
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="description" className={FIELD_LABEL}>
-                    Description
-                  </label>
-                  <Textarea
-                    placeholder="Describe your workspace..."
-                    id="description"
-                    className="w-full"
-                    {...register("description")}
-                  />
-                </div>
-
-                {firstError && (
-                  <div className="flex items-center gap-2 rounded-lg border border-(--destructive)/20 bg-(--destructive)/10 px-3 py-2">
-                    <Error className="size-4 shrink-0 text-(--destructive)" />
-                    <span className="text-xs text-(--destructive)">
-                      {firstError}
-                    </span>
+              <div className="flex flex-col gap-6">
+                <form
+                  onSubmit={onSubmit}
+                  aria-busy={isSubmitting || undefined}
+                  className="flex max-w-130 flex-col gap-4.5"
+                >
+                  <div className="field">
+                    <label htmlFor="title">Workspace name</label>
+                    <Input
+                      placeholder="Tejas's Workspace"
+                      id="title"
+                      className={BOXED_INPUT}
+                      {...register("name")}
+                    />
                   </div>
-                )}
+                  <div className="field">
+                    <label htmlFor="description">Description</label>
+                    <Textarea
+                      placeholder="Describe your workspace..."
+                      id="description"
+                      className="w-full"
+                      {...register("description")}
+                    />
+                  </div>
 
-                <div className="flex justify-end">
-                  <Button
-                    size="sm"
-                    className="min-h-10.5 rounded-[11px] px-4.5 font-semibold hover:cursor-pointer"
-                    disabled={!isDirty || isSubmitting}
-                    loading={isSubmitting}
-                  >
-                    Save Changes
-                  </Button>
+                  {firstError && (
+                    <div role="alert" className="warn flex items-center gap-2">
+                      <Error className="size-4 shrink-0 text-(--red-pen)" />
+                      <span className="text-xs">{firstError}</span>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end">
+                    <Button
+                      size="sm"
+                      className="!h-10.5 px-4.5 font-medium hover:cursor-pointer"
+                      disabled={!isDirty || isSubmitting}
+                      loading={isSubmitting}
+                    >
+                      Save Changes
+                    </Button>
+                  </div>
+                </form>
+
+                <hr className="hair border-0 border-t border-(--rule)" />
+
+                <div className="flex flex-col gap-3">
+                  <InlineMessages
+                    scope="permissions"
+                    error={permissionError}
+                    notice={permissionNotice}
+                  />
+                  <div>
+                    <div className="label caps mb-2.5">Invite code</div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span
+                        data-testid="invite-code"
+                        className="rounded-(--r) border-[1.5px] border-dashed border-(--ink) bg-(--field) px-4 py-2.5 font-mono text-[20px] tracking-[0.14em] select-all"
+                      >
+                        {workspace.inviteCode}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn sm"
+                        onClick={() =>
+                          handleCopyInviteCode(workspace.inviteCode)
+                        }
+                      >
+                        Copy Invite Code
+                      </button>
+                      <button
+                        type="button"
+                        className="btn sm ghost"
+                        onClick={handleRegenerateInviteCode}
+                        disabled={permissionLoading === "regenerate"}
+                        aria-busy={permissionLoading === "regenerate" || undefined}
+                      >
+                        {permissionLoading === "regenerate" && (
+                          <Spinner size={13} />
+                        )}
+                        Regenerate
+                      </button>
+                    </div>
+                    <p className="mt-2 text-[13px] text-(--pencil)">
+                      Anyone with the code can join as a member. A new code
+                      stops the old one working.
+                    </p>
+                  </div>
                 </div>
-              </form>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-(--r) border border-dashed border-(--red-pen) px-5 py-4.5">
+                  <div>
+                    <div className="font-semibold text-(--red-pen)">
+                      Delete workspace
+                    </div>
+                    <div className="text-sm text-(--ink-soft)">
+                      Every document, message and meeting note goes with it.
+                      Owner only.
+                    </div>
+                  </div>
+                  <ConfirmDialog
+                    trigger={
+                      <button type="button" className="btn danger">
+                        <Delete className="size-4" />
+                        Delete Workspace
+                      </button>
+                    }
+                    eyebrow="Owner only"
+                    title="Delete workspace"
+                    description="All messages, documents, meeting notes and member data will be permanently removed for everyone. This action cannot be undone."
+                    confirmLabel="Delete Forever"
+                    confirmText={workspace.name}
+                    loading={permissionLoading === "delete"}
+                    onConfirm={handleDeleteWorkspace}
+                  />
+                </div>
+              </div>
             ),
           },
           {
             label: "Members",
-            description: `Who is in ${workspace.name} and what they can do.`,
+            description: `Who is in ${workspace.name} and what they can do. Owners and admins can change roles; only the owner can make someone an admin.`,
             content: (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-5">
                 <InlineMessages
                   scope="members"
                   error={memberError}
                   notice={memberNotice}
                 />
-                {workspace.members.map((member) => (
-                  <div key={member.id} className={ROW}>
-                    <div className="flex min-w-0 items-center gap-3.5">
-                      <Avatar
-                        user={{
-                          image: avatarFor(member.id, member.image),
-                          name: member.name,
-                        }}
-                        classname="size-9.5 shrink-0 [&>img]:rounded-[11px]"
-                      />
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold">
-                          {member.name}
-                        </div>
-                        <div className="text-xs text-(--muted-foreground)">
-                          {member.role}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <OptionMenu
-                        trigger={
-                          <Button
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th>Person</th>
+                      <th>Role</th>
+                      <th>
+                        <span className="sr-only">Actions</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {workspace.members.map((member) => (
+                      <tr key={member.id}>
+                        <td>
+                          <div className="flex min-w-0 items-center gap-3">
+                            <Avatar
+                              user={{
+                                image: avatarFor(member.id, member.image),
+                                name: member.name,
+                              }}
+                              classname="size-9.5 shrink-0 [&>img]:rounded-full"
+                            />
+                            <div className="min-w-0">
+                              <div className="truncate font-medium">
+                                {member.name}
+                                {member.id === userId && (
+                                  <span className="label ml-1.5">(you)</span>
+                                )}
+                              </div>
+                              <div className="text-xs text-(--pencil)">
+                                {member.role}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <OptionMenu
+                            trigger={
+                              <Button
+                                size="sm"
+                                className="!border-(--rule-strong) !bg-(--field) !text-[11px] uppercase !text-(--ink) hover:!shadow-none"
+                                loading={memberLoading === member.id}
+                              >
+                                {member.role}
+                              </Button>
+                            }
                             size="sm"
-                            className="rounded-[9px] border border-(--line-3) bg-(--surface-3) text-[11px] uppercase text-(--foreground) hover:bg-(--surface-4)"
+                            direction="left"
+                            items={[
+                              {
+                                label: "Owner",
+                                onClick: () =>
+                                  handleUpdateRole(member.id, "OWNER"),
+                              },
+                              {
+                                label: "Admin",
+                                onClick: () =>
+                                  handleUpdateRole(member.id, "ADMIN"),
+                              },
+                              {
+                                label: "Member",
+                                onClick: () =>
+                                  handleUpdateRole(member.id, "MEMBER"),
+                              },
+                            ]}
+                          />
+                        </td>
+                        <td className="text-right">
+                          <ConfirmDialog
+                            trigger={
+                              <button
+                                aria-label={`Remove ${member.name}`}
+                                className="icon-btn"
+                              >
+                                <Delete className="size-4 text-(--red-pen)" />
+                              </button>
+                            }
+                            eyebrow="Members"
+                            title={`Remove ${member.name}?`}
+                            description="They leave the call right away and lose access to this workspace. Their messages and edits stay."
+                            confirmLabel="Remove"
                             loading={memberLoading === member.id}
-                          >
-                            {member.role}
-                          </Button>
-                        }
-                        size="sm"
-                        direction="left"
-                        items={[
-                          {
-                            label: "Owner",
-                            onClick: () => handleUpdateRole(member.id, "OWNER"),
-                          },
-                          {
-                            label: "Admin",
-                            onClick: () => handleUpdateRole(member.id, "ADMIN"),
-                          },
-                          {
-                            label: "Member",
-                            onClick: () =>
-                              handleUpdateRole(member.id, "MEMBER"),
-                          },
-                        ]}
-                      />
-                      <ConfirmDialog
-                        trigger={
-                          <button
-                            aria-label={`Remove ${member.name}`}
-                            className="grid size-9 place-items-center rounded-[9px] transition-colors hover:cursor-pointer hover:bg-(--destructive)/10"
-                          >
-                            <Delete className="size-4 text-(--destructive)" />
-                          </button>
-                        }
-                        title="Remove Member"
-                        description="Are you sure you want to remove this member? They will lose access to this workspace."
-                        confirmLabel="Remove"
-                        loading={memberLoading === member.id}
-                        onConfirm={() => handleRemoveMember(member.id)}
-                      />
-                    </div>
-                  </div>
-                ))}
+                            onConfirm={() => handleRemoveMember(member.id)}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <WorkspaceMembershipControls
+                  workspace={workspace}
+                  userId={userId}
+                />
               </div>
             ),
           },
           {
             label: "Documents",
-            description: "Every doc and board in the workspace.",
+            description: `Every document and whiteboard in ${workspace.name}.`,
             content: (
-              <div className="flex flex-col gap-3.5">
+              <div className="flex flex-col gap-4">
                 <InlineMessages
                   scope="documents"
                   error={docDeleteError}
                   notice={docDeleteNotice}
                 />
-                <div className="flex flex-wrap items-start gap-2.5">
-                  <div className="min-w-65 flex-1">
-                    <DocumentSearch workspaceId={workspace.id} />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div role="group" aria-label="Show" className="seg">
+                    {(
+                      [
+                        ["ALL", `All · ${liveDocuments.documents.length}`],
+                        ["MARKDOWN", `Documents · ${markdownCount}`],
+                        ["CANVAS", `Whiteboards · ${canvasCount}`],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={docFilter === value}
+                        onClick={() => setDocFilter(value)}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
                   <NewDocumentDialog
                     workspaceId={workspace.id}
                     onCreated={onDocumentCreated}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
-                  {liveDocuments.documents.map((document) => (
+                <DocumentSearch workspaceId={workspace.id} />
+                <div className="flex flex-col">
+                  {shownDocuments.map((document) => (
                     <DocumentRow
                       key={document.id}
                       document={document}
@@ -323,13 +495,14 @@ export default function WorkspaceSettings({
                           <button
                             type="button"
                             aria-label={`Delete "${document.label}"`}
-                            className="rounded-lg p-1.5 opacity-0 transition-colors hover:cursor-pointer hover:bg-(--destructive)/10 focus-visible:opacity-100 group-hover:opacity-100"
+                            className="icon-btn !size-8 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
                           >
-                            <Delete className="size-4 text-(--destructive)" />
+                            <Delete className="size-4 text-(--red-pen)" />
                           </button>
                         }
-                        title="Delete Document"
-                        description="Are you sure you want to delete this document? This action cannot be undone."
+                        eyebrow="Documents"
+                        title={`Delete “${document.label}”?`}
+                        description="It closes for everyone who has it open. This cannot be undone."
                         confirmLabel="Delete"
                         loading={docLoading === document.id}
                         onConfirm={() => handleDeleteDocument(document.id)}
@@ -342,7 +515,8 @@ export default function WorkspaceSettings({
           },
           {
             label: "AI",
-            description: "Keys, models and the spend cap.",
+            description:
+              "Free tier for everyone, or bring your own key. Keys are sealed per workspace and checked when you save them.",
             content: (
               <WorkspaceAiPanel workspaceId={workspace.id} status={aiStatus} />
             ),
@@ -359,7 +533,8 @@ export default function WorkspaceSettings({
             : []),
           {
             label: "Meetings",
-            description: "Calls Nimbus was in, newest first.",
+            description:
+              "Every call with the assistant, its notes, and what people said they would do.",
             content: (
               <WorkspaceMeetingsPanel
                 workspaceId={workspace.id}
@@ -373,78 +548,46 @@ export default function WorkspaceSettings({
                 {
                   label: "Captions",
                   description: "How live captions look for you.",
-                  nested: true,
                   content: <CaptionSettingsPanel userId={userId} />,
                 },
               ]
             : []),
           {
             label: "Permissions",
-            description: "Invites and ownership.",
+            description: `Who can do what in ${workspace.name}. The owner can always do everything.`,
             content: (
-              <div className="flex flex-col gap-4.5">
-                <InlineMessages
-                  scope="permissions"
-                  error={permissionError}
-                  notice={permissionNotice}
-                />
-                <div className="flex flex-col gap-3 rounded-[14px] border border-(--line-1) bg-(--panel) p-4.5">
-                  <div>
-                    <div className="font-display text-base font-semibold">
-                      Invite Code
+              <div className="flex flex-col gap-6">
+                <div data-testid="permission-rules">
+                  {PERMISSION_RULES.map((rule) => (
+                    <div key={rule.action} className="row">
+                      <div>
+                        <div className="k">{rule.action}</div>
+                        <div className="v">{rule.note}</div>
+                      </div>
+                      <span className="chip shrink-0">{rule.who}</span>
                     </div>
-                    <div className="mt-0.5 text-[13px] text-(--muted-foreground)">
-                      Share this code to invite members. A new code stops the
-                      old one working.
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className={`${SECONDARY_BUTTON} min-h-11 flex-1 rounded-[11px]`}
-                      onClick={() => handleCopyInviteCode(workspace.inviteCode)}
-                    >
-                      Copy Invite Code
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[11px] bg-(--surface-4) px-3.5 text-sm text-(--foreground) transition-colors hover:cursor-pointer hover:bg-(--surface-4)/80 disabled:opacity-60"
-                      onClick={handleRegenerateInviteCode}
-                      disabled={permissionLoading === "regenerate"}
-                    >
-                      Regenerate
-                    </button>
-                  </div>
+                  ))}
                 </div>
-
-                <WorkspaceMembershipControls
-                  workspace={workspace}
-                  userId={userId}
-                />
-
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-[#4a2a2e] bg-(--destructive)/5 p-4.5">
-                  <div className="flex flex-col gap-0.75">
-                    <span className="font-semibold text-red-200">
-                      Danger Zone
-                    </span>
-                    <span className="text-[13px] text-(--muted-foreground)">
-                      Only the owner can delete the workspace. Docs, boards,
-                      chat and meetings go with it.
-                    </span>
+                <div className="grid gap-3.5 sm:grid-cols-3">
+                  <div className="sheet !shadow-none px-4 py-3.5">
+                    <span className="badge">Owner</span>
+                    <p className="mt-2.5 text-[13px] text-(--ink-soft)">
+                      Exactly one. Deletes the workspace, transfers ownership.
+                    </p>
                   </div>
-                  <ConfirmDialog
-                    trigger={
-                      <button type="button" className={DANGER_BUTTON}>
-                        <Delete className="size-4" />
-                        Delete Workspace
-                      </button>
-                    }
-                    title="Delete Workspace"
-                    description="Are you sure you want to delete this workspace? All messages, documents, and member data will be permanently removed. This action cannot be undone."
-                    confirmLabel="Delete Forever"
-                    loading={permissionLoading === "delete"}
-                    onConfirm={handleDeleteWorkspace}
-                  />
+                  <div className="sheet !shadow-none px-4 py-3.5">
+                    <span className="badge text-(--marco)">Admin</span>
+                    <p className="mt-2.5 text-[13px] text-(--ink-soft)">
+                      Renames, rotates the code, manages members, documents and
+                      AI keys.
+                    </p>
+                  </div>
+                  <div className="sheet !shadow-none px-4 py-3.5">
+                    <span className="badge text-(--pencil)">Member</span>
+                    <p className="mt-2.5 text-[13px] text-(--ink-soft)">
+                      Writes, draws, talks, and can leave any time.
+                    </p>
+                  </div>
                 </div>
               </div>
             ),
@@ -456,61 +599,114 @@ export default function WorkspaceSettings({
 }
 
 /**
+ * Splits a sentence so its last word is set in italics, as every dialog title
+ * does.
+ *
+ * @param title - The dialog title.
+ */
+function TitleWithEmphasis({ title }: { title: string }) {
+  const cut = title.lastIndexOf(" ");
+  if (cut < 0) return <em>{title}</em>;
+  return (
+    <>
+      {title.slice(0, cut + 1)}
+      <em>{title.slice(cut + 1)}</em>
+    </>
+  );
+}
+
+/**
  * A confirmation dialog for a destructive action: a trigger, a title and
  * explanation, Cancel, and a red confirm button. Confirming and cancelling both
- * close the dialog.
+ * close the dialog. With `confirmText` the red button stays disabled until that
+ * text has been typed exactly.
  *
  * @param props.trigger - Element that opens the dialog.
+ * @param props.eyebrow - Small line above the title.
  * @param props.title - Dialog heading.
  * @param props.description - What will happen.
  * @param props.confirmLabel - Text of the destructive button.
+ * @param props.confirmText - Text the user must type before confirming.
  * @param props.loading - Shows a spinner on the destructive button.
  * @param props.onConfirm - Runs the action.
  */
 function ConfirmDialog({
   trigger,
+  eyebrow,
   title,
   description,
   confirmLabel,
+  confirmText,
   loading,
   onConfirm,
 }: {
   trigger: ReactNode;
+  eyebrow?: string;
   title: string;
   description: string;
   confirmLabel: string;
+  confirmText?: string;
   loading: boolean;
   onConfirm: () => void;
 }) {
+  const [typed, setTyped] = useState("");
+  const locked = confirmText !== undefined && typed !== confirmText;
+
   return (
     <AlertDialog trigger={trigger}>
-      <div className="relative z-50 w-[min(440px,calc(100vw-40px))] rounded-[20px] border border-(--line-3) bg-(--surface-1) p-6 font-sans shadow-[0_50px_120px_rgba(0,0,0,0.65)]">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--destructive)/15">
-            <Delete className="size-5 text-(--destructive)" />
+      <div className="dialog sheet relative z-50 w-[min(480px,calc(100vw-32px))]">
+        <div className="dialog-head">
+          <div>
+            {eyebrow && <p className="label caps">{eyebrow}</p>}
+            <h3 className="h3">
+              <TitleWithEmphasis title={title} />
+            </h3>
           </div>
-          <h3 className="font-display text-lg font-semibold">{title}</h3>
+          <button
+            type="button"
+            aria-label="Close"
+            data-alert-dialog-close
+            className="icon-btn"
+          >
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         </div>
-        <p className="mb-6 text-sm text-(--muted-foreground)">{description}</p>
-        <div className="flex justify-end gap-2.5">
-          <Button
-            type="button"
-            size="sm"
-            data-alert-dialog-close
-            className="min-h-10 rounded-[10px] border border-(--line-3) bg-transparent text-(--foreground) hover:bg-(--surface-3)"
-          >
+        <p className="text-sm text-(--ink-soft)">{description}</p>
+        {confirmText !== undefined && (
+          <div className="field">
+            <label htmlFor="confirm-text">
+              Type{" "}
+              <span className="mono bg-(--sheet-under) px-1.5">
+                {confirmText}
+              </span>{" "}
+              to confirm
+            </label>
+            <input
+              id="confirm-text"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              autoComplete="off"
+              className="input boxed"
+            />
+          </div>
+        )}
+        <div className="dialog-foot">
+          <button type="button" data-alert-dialog-close className="btn">
             Cancel
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
-            size="sm"
             onClick={onConfirm}
-            loading={loading}
+            disabled={loading || locked}
+            aria-busy={loading || undefined}
             data-alert-dialog-close
-            className="min-h-10 rounded-[10px] bg-red-600 font-semibold text-white hover:bg-red-600/85"
+            className="btn danger solid"
           >
+            {loading && <Spinner size={14} />}
             {confirmLabel}
-          </Button>
+          </button>
         </div>
       </div>
     </AlertDialog>
@@ -518,7 +714,7 @@ function ConfirmDialog({
 }
 
 /**
- * Inline result line for a settings tab: an error in the destructive tone, or a
+ * Inline result line for a settings tab: an error in the red-pen tone, or a
  * neutral confirmation. Renders nothing when there is neither. Rendered inline
  * because this app has no toast and does not use `alert()`.
  */
@@ -536,20 +732,16 @@ function InlineMessages({
       <div
         role="alert"
         data-testid={`${scope}-error`}
-        className="flex items-center gap-2 px-3 py-2 mb-3 rounded-lg bg-(--destructive)/10 border border-(--destructive)/20"
+        className="warn flex items-center gap-2"
       >
-        <Error className="w-4 h-4 text-(--destructive) shrink-0" />
-        <span className="text-xs text-(--destructive)">{error}</span>
+        <Error className="size-4 shrink-0 text-(--red-pen)" />
+        <span className="text-xs">{error}</span>
       </div>
     );
   }
   if (notice) {
     return (
-      <p
-        role="status"
-        data-testid={`${scope}-notice`}
-        className="px-3 py-2 mb-3 rounded-lg bg-(--panel) border border-(--line-2) text-xs text-(--muted-foreground)"
-      >
+      <p role="status" data-testid={`${scope}-notice`} className="note !text-xs">
         {notice}
       </p>
     );

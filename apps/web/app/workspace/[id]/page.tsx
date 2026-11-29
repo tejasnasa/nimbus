@@ -18,7 +18,7 @@ import { authClient } from "../../../lib/auth-client";
  * @module web/app/workspace/[id]/page
  * @description Workspace room (server component): loads workspace, messages,
  * and documents in parallel-by-await, then composes the two-pane layout —
- * Chat sidebar (logo, workspace name, settings gear, messages) beside `DocEditor` — inside
+ * Chat sidebar (one header row with the logo mark, the workspace name and the settings gear, then the description and messages) beside `DocEditor` — inside
  * `VoiceProvider` (call room + identity) + `MeetingProvider` (assistant meeting) + `DocEditorRefProvider` (add-tab
  * bridge) + `WorkspaceSettingsProvider` (the one settings dialog, openable on any tab from the gear, the chat banner and the call card), with a global `VoiceOverlay` and the floating `VoiceDock` call card. AI status is fetched alongside so the
  * chat composer renders in the right enabled/disabled state on first paint.
@@ -63,31 +63,33 @@ export default async function Workspace({
             initialAiStatus={initialAiStatus}
             userId={session!.user.id}
           >
-            <main className="h-dvh flex bg-(--background) font-sans text-(--foreground) overflow-hidden relative">
+            <main className="h-dvh flex bg-(--paper) font-sans text-(--ink) overflow-hidden relative">
               <VoiceOverlay />
               <VoiceDock />
               <section
                 aria-label="Chat"
-                className="flex w-90 shrink-0 flex-col min-h-0 overflow-hidden border-r border-(--line-1) bg-(--panel) font-sans"
+                className="flex w-85 shrink-0 flex-col min-h-0 overflow-hidden border-r border-(--rule) bg-(--sheet-under)/60 font-sans"
               >
-                <div className="flex justify-between items-center gap-2.5 px-4 pt-4 pb-1.5">
-                  <div className="flex min-w-0 items-center gap-2.5">
+                <div className="border-b border-(--rule) py-4 pr-4 pl-4.5">
+                  <div className="flex items-center gap-2.5">
                     <Link
                       href="/"
                       aria-label="All workspaces"
-                      className="flex shrink-0 transition-transform duration-300 hover:scale-110"
+                      className="flex shrink-0"
                     >
-                      <Logo size={30} wordmark={false} />
+                      <Logo size={28} wordmark={false} />
                     </Link>
-                    <h1 className="truncate font-display text-[22px] font-semibold tracking-[-0.02em]">
+                    <h1 className="h3 min-w-0 flex-1 truncate text-[21px] leading-none">
                       {workspaceData.name}
                     </h1>
+                    <WorkspaceSettingsButton />
                   </div>
-                  <WorkspaceSettingsButton />
+                  {workspaceData.description && (
+                    <p className="mt-2 text-[13px] leading-normal text-(--pencil)">
+                      {workspaceData.description}
+                    </p>
+                  )}
                 </div>
-                <p className="px-4 pb-3.5 text-[13px] leading-normal text-(--muted-foreground)">
-                  {workspaceData.description}
-                </p>
                 <div className="flex-1 min-h-0">
                   <Chat
                     userId={session!.user?.id}

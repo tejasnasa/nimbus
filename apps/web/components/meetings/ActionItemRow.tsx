@@ -29,6 +29,7 @@ import {
 import Delete from "@nimbus/ui/icons/Delete";
 import Edit from "@nimbus/ui/icons/Edit";
 import Select from "@nimbus/ui/Select";
+import Spinner from "@nimbus/ui/Spinner";
 import { useState } from "react";
 import type { ActionItemChange } from "../../lib/meetingApi";
 
@@ -43,7 +44,7 @@ function today(): string {
 const CHIP =
   "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs";
 const ICON_BUTTON =
-  "grid size-7 shrink-0 place-items-center rounded-lg text-(--muted-foreground) transition-colors hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50";
+  "grid size-7 shrink-0 place-items-center rounded-(--r) text-(--pencil) transition-colors hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
  * @param props.item - The action item.
@@ -84,10 +85,11 @@ export default function ActionItemRow({
     <li
       data-testid={`action-item-${item.id}`}
       data-status={item.status}
-      className={`group rounded-[14px] border bg-(--panel) px-4 py-3.5 transition-colors ${
+      aria-busy={pending || undefined}
+      className={`group rounded-(--r) border bg-(--field) px-4 py-3.5 transition-colors ${
         overdue
-          ? "border-(--destructive)/30"
-          : "border-(--line-2) hover:border-(--line-3)"
+          ? "border-(--red-pen)/30"
+          : "border-(--rule) hover:border-(--rule-strong)"
       }`}
     >
       <div className="flex items-start gap-3">
@@ -100,12 +102,12 @@ export default function ActionItemRow({
             onChange={() =>
               onChange(item.id, { status: done ? "OPEN" : "DONE" })
             }
-            className="peer size-5 appearance-none rounded-md border-[1.5px] border-(--line-3) bg-(--surface-1) transition-colors checked:border-(--lime) checked:bg-(--lime) hover:cursor-pointer hover:border-(--violet) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--violet) disabled:cursor-not-allowed disabled:opacity-60"
+            className="peer size-5 appearance-none rounded-(--r) border-[1.5px] border-(--rule-strong) bg-(--sheet) transition-colors checked:border-(--green-pen) checked:bg-(--green-pen) hover:cursor-pointer hover:border-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) disabled:cursor-not-allowed disabled:opacity-60"
           />
           <svg
             viewBox="0 0 24 24"
             aria-hidden="true"
-            className="pointer-events-none absolute size-3.5 text-(--ink) opacity-0 peer-checked:opacity-100"
+            className="pointer-events-none absolute size-3.5 text-(--sheet) opacity-0 peer-checked:opacity-100"
             fill="none"
             stroke="currentColor"
             strokeWidth="3.2"
@@ -134,19 +136,19 @@ export default function ActionItemRow({
                 onKeyDown={(e) => {
                   if (e.key === "Escape") setDraft(null);
                 }}
-                className="h-9 min-w-0 flex-1 rounded-[10px] border border-(--violet)/50 bg-(--surface-1) px-3 text-sm outline-none focus:border-(--violet)"
+                className="h-9 min-w-0 flex-1 rounded-(--r) border border-(--ink)/50 bg-(--sheet) px-3 text-sm outline-none focus:border-(--ink)"
               />
               <button
                 type="submit"
                 disabled={!draft.trim()}
-                className="h-9 rounded-[10px] bg-(--primary) px-3.5 text-xs font-semibold text-white hover:cursor-pointer hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-9 rounded-(--r) bg-(--primary) px-3.5 text-xs font-semibold text-(--sheet) hover:cursor-pointer hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Save
               </button>
               <button
                 type="button"
                 onClick={() => setDraft(null)}
-                className="h-9 rounded-[10px] px-3 text-xs text-(--muted-foreground) hover:cursor-pointer hover:bg-(--surface-3)"
+                className="h-9 rounded-(--r) px-3 text-xs text-(--pencil) hover:cursor-pointer hover:bg-(--sheet-under)"
               >
                 Cancel
               </button>
@@ -155,11 +157,12 @@ export default function ActionItemRow({
             <div className="flex items-start gap-2">
               <p
                 className={`min-w-0 flex-1 text-[15px] font-medium leading-snug ${
-                  done ? "text-(--muted-foreground) line-through" : ""
+                  done ? "text-(--pencil) line-through" : ""
                 }`}
               >
                 {item.text}
               </p>
+              {pending && <Spinner size={13} label="Saving…" className="mt-1" />}
               <div className="-mt-0.5 flex shrink-0 items-center gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                 <button
                   type="button"
@@ -167,7 +170,7 @@ export default function ActionItemRow({
                   aria-label={`Edit "${item.text}"`}
                   title="Edit"
                   onClick={() => setDraft(item.text)}
-                  className={`${ICON_BUTTON} hover:bg-(--surface-3) hover:text-(--foreground)`}
+                  className={`${ICON_BUTTON} hover:bg-(--sheet-under) hover:text-(--ink)`}
                 >
                   <Edit className="size-3.5" />
                 </button>
@@ -178,7 +181,7 @@ export default function ActionItemRow({
                     aria-label={`Delete "${item.text}"`}
                     title="Delete"
                     onClick={() => setConfirmingDelete(true)}
-                    className={`${ICON_BUTTON} hover:bg-(--destructive)/10 hover:text-(--destructive)`}
+                    className={`${ICON_BUTTON} hover:bg-(--red-pen)/10 hover:text-(--red-pen)`}
                   >
                     <Delete className="size-3.5" />
                   </button>
@@ -191,15 +194,15 @@ export default function ActionItemRow({
             <div
               role="group"
               aria-label="Confirm delete"
-              className="mt-2.5 flex flex-wrap items-center gap-2 rounded-[10px] border border-(--destructive)/25 bg-(--destructive)/8 px-3 py-2 text-xs"
+              className="mt-2.5 flex flex-wrap items-center gap-2 rounded-(--r) border border-(--red-pen)/25 bg-(--red-pen)/8 px-3 py-2 text-xs"
             >
-              <span className="mr-auto text-(--text-body)">
+              <span className="mr-auto text-(--ink-soft)">
                 Delete this action item?
               </span>
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(false)}
-                className="rounded-lg px-2.5 py-1 text-(--muted-foreground) hover:cursor-pointer hover:bg-(--surface-3)"
+                className="rounded-(--r) px-2.5 py-1 text-(--pencil) hover:cursor-pointer hover:bg-(--sheet-under)"
               >
                 Keep it
               </button>
@@ -210,7 +213,7 @@ export default function ActionItemRow({
                   setConfirmingDelete(false);
                   onDelete(item.id);
                 }}
-                className="rounded-lg bg-red-600 px-2.5 py-1 font-semibold text-white hover:cursor-pointer hover:bg-red-600/85 disabled:cursor-not-allowed"
+                className="rounded-(--r) bg-(--red-pen) px-2.5 py-1 font-semibold text-(--sheet) hover:cursor-pointer hover:opacity-90 disabled:cursor-not-allowed"
               >
                 Delete
               </button>
@@ -234,14 +237,14 @@ export default function ActionItemRow({
                 })),
               ]}
               className="w-40 gap-0! [&>span:first-child]:sr-only"
-              triggerClassName="h-8! rounded-full! border-(--line-2)! bg-(--surface-3)! pl-3! pr-8! text-xs!"
+              triggerClassName="h-8! rounded-full! border-(--rule)! bg-(--sheet-under)! pl-3! pr-8! text-xs!"
             />
 
             <div
               className={`${CHIP} ${
                 overdue
-                  ? "border-(--destructive)/40 bg-(--destructive)/10 text-red-300"
-                  : "border-(--line-2) bg-(--surface-3)"
+                  ? "border-(--red-pen)/40 bg-(--red-pen)/10 text-(--red-pen)"
+                  : "border-(--rule) bg-(--sheet-under)"
               }`}
             >
               <label htmlFor={`due-${item.id}`} className="sr-only">
@@ -255,12 +258,12 @@ export default function ActionItemRow({
                 onChange={(e) =>
                   onChange(item.id, { dueDate: e.target.value || null })
                 }
-                className={`bg-transparent text-xs scheme-dark outline-none hover:cursor-pointer disabled:cursor-not-allowed ${
-                  item.dueDate ? "" : "text-(--muted-foreground)"
+                className={`bg-transparent text-xs scheme-light outline-none hover:cursor-pointer disabled:cursor-not-allowed ${
+                  item.dueDate ? "" : "text-(--pencil)"
                 }`}
               />
               {overdue && (
-                <span className="rounded-full bg-(--destructive)/20 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide">
+                <span className="rounded-full bg-(--red-pen)/20 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide">
                   Overdue
                 </span>
               )}
@@ -271,7 +274,7 @@ export default function ActionItemRow({
                   aria-label={`Clear due date for "${item.text}"`}
                   title="Clear due date"
                   onClick={() => onChange(item.id, { dueDate: null })}
-                  className="-mr-1 grid size-5 place-items-center rounded-full text-sm leading-none opacity-70 hover:cursor-pointer hover:bg-(--surface-4) hover:opacity-100 disabled:cursor-not-allowed"
+                  className="-mr-1 grid size-5 place-items-center rounded-full text-sm leading-none opacity-70 hover:cursor-pointer hover:bg-(--sheet-under) hover:opacity-100 disabled:cursor-not-allowed"
                 >
                   ×
                 </button>
@@ -280,7 +283,7 @@ export default function ActionItemRow({
 
             {unmatchedName && (
               <span
-                className={`${CHIP} border-dashed border-(--line-3) text-(--muted-foreground)`}
+                className={`${CHIP} border-dashed border-(--rule-strong) text-(--pencil)`}
               >
                 Said: {unmatchedName}
               </span>
@@ -290,7 +293,7 @@ export default function ActionItemRow({
               <button
                 type="button"
                 onClick={() => onOpenMeeting(item.meetingId!)}
-                className={`${CHIP} min-w-0 max-w-full border-(--violet)/25 bg-(--violet)/10 text-(--violet-soft) hover:cursor-pointer hover:bg-(--violet)/20`}
+                className={`${CHIP} min-w-0 max-w-full border-(--ink)/25 bg-(--ink)/10 text-(--ink) hover:cursor-pointer hover:bg-(--ink)/20`}
               >
                 <span className="truncate">
                   From {item.meetingTitle ?? "an untitled meeting"}

@@ -1,6 +1,6 @@
 /**
  * @module web/components/VoiceOverlay
- * @description Floating speaking-indicator badges (top-right, below the
+ * @description Floating speaking-indicator chips (top-right, below the
  * canvas controls): avatars appear when a participant starts speaking and
  * linger 1.5s after they stop (swept on a 100ms interval), so brief pauses
  * don't flicker the UI. Participants come
@@ -118,7 +118,7 @@ export default function VoiceOverlay() {
           return (
             <div
               key={speaker.userId}
-              className="flex items-center gap-2 rounded-full border border-(--line-3) bg-(--surface-1)/90 py-1.25 pr-2.5 pl-1.25 font-sans animate-fade-in backdrop-blur-md"
+              className={`flex items-center gap-2 rounded-full border bg-(--field) py-1.25 pr-3 pl-1.25 font-sans text-[13.5px] animate-fade-in ${isAgent ? "border-(--ink)" : "border-(--rule-strong)"}`}
             >
               {/* `unoptimized`: avatars come from arbitrary hosts, so none can be
                   pre-registered for the image optimiser. */}
@@ -128,13 +128,13 @@ export default function VoiceOverlay() {
                 width={26}
                 height={26}
                 unoptimized
-                className="size-6.5 rounded-full object-cover ring-2 ring-(--lime)"
+                className="size-6.5 rounded-full object-cover ring-2 ring-(--ink)"
               />
-              <span className="text-xs text-(--foreground)">{name}</span>
+              <span className="text-(--ink)">{name}</span>
               {isAgent && (
                 <span
                   data-testid="agent-badge"
-                  className="rounded-[5px] bg-(--lime)/15 px-1.5 py-px font-mono text-[10px] text-lime-400"
+                  className="badge !h-4.5 !text-[13px]"
                 >
                   Agent
                 </span>

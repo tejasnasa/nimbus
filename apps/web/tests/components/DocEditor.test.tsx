@@ -148,7 +148,7 @@ describe("DocEditor", () => {
     serverEvent("doc:ai:start", { type: "MARKDOWN", label: "Sprint Notes" });
 
     expect(
-      screen.getByRole("heading", { name: 'Creating "Sprint Notes"' }),
+      screen.getByRole("heading", { name: "Sprint Notes" }),
     ).toBeInTheDocument();
   });
 
@@ -204,7 +204,7 @@ describe("DocEditor", () => {
 
     serverEvent("doc:ai:start", { type: "MARKDOWN", label: "Sprint Notes" });
     expect(
-      screen.getByRole("heading", { name: 'Creating "Sprint Notes"' }),
+      screen.getByRole("heading", { name: "Sprint Notes" }),
     ).toBeInTheDocument();
 
     // The generating tab is appended last.
@@ -213,7 +213,7 @@ describe("DocEditor", () => {
     );
 
     expect(
-      screen.queryByRole("heading", { name: 'Creating "Sprint Notes"' }),
+      screen.queryByRole("heading", { name: "Sprint Notes" }),
     ).not.toBeInTheDocument();
   });
 });

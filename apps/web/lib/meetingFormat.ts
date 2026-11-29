@@ -62,13 +62,13 @@ export function statusLabel(status: MeetingStatus): string {
 export function statusTone(status: MeetingStatus): string {
   switch (status) {
     case "LIVE":
-      return "bg-(--chart-2)/15 text-(--chart-2)";
+      return "border border-(--red-pen) text-(--red-pen)";
     case "ENDED":
-      return "bg-(--muted) text-(--muted-foreground)";
+      return "border border-(--rule-strong) bg-(--field) text-(--ink-soft)";
     case "SUMMARIZED":
-      return "bg-(--primary)/15 text-(--primary)";
+      return "border border-(--ink) bg-(--ink) text-(--sheet)";
     case "FAILED":
-      return "bg-(--destructive)/10 text-(--destructive)";
+      return "border border-(--red-pen) bg-(--red-pen)/10 text-(--red-pen)";
   }
 }
 
@@ -76,7 +76,7 @@ export function statusTone(status: MeetingStatus): string {
 export function speakerColor(name: string): string {
   let hash = 0;
   for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) % 360;
-  return `hsl(${hash}, 65%, 62%)`;
+  return `hsl(${hash}, 55%, 32%)`;
 }
 
 /** A run of a search snippet. */

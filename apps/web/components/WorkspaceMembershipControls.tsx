@@ -1,6 +1,6 @@
 /**
  * @module web/components/WorkspaceMembershipControls
- * @description The viewer's own place in a workspace, in the Permissions tab:
+ * @description The viewer's own place in a workspace, in the Members tab:
  * the owner picks a member to hand ownership to, and anyone else can leave.
  * Both ask for confirmation in a dialog first.
  *
@@ -12,13 +12,10 @@
 
 import type { Workspace } from "@nimbus/types";
 import AlertDialog from "@nimbus/ui/AlertDialog";
-import Button from "@nimbus/ui/Button";
 import Select from "@nimbus/ui/Select";
+import Spinner from "@nimbus/ui/Spinner";
 import { useState } from "react";
 import { useWorkspaceMembership } from "../hooks/useWorkspaceMembership";
-
-const CANCEL_CLASS =
-  "bg-transparent border border-(--line-2) text-(--foreground) hover:bg-(--surface-3) rounded-xl";
 
 /**
  * @param props.workspace - The workspace and its members.
@@ -45,32 +42,31 @@ export default function WorkspaceMembershipControls({
 
   return (
     <div
-      className="p-4 rounded-xl border border-(--line-2) bg-(--panel) space-y-3"
+      className="sheet flex flex-wrap items-center justify-between gap-4 !shadow-none px-5 py-4.5"
       data-testid="membership-controls"
     >
-      <div>
-        <div className="text-sm font-medium">Your membership</div>
-        <div className="text-xs text-(--muted-foreground)">
+      <div className="min-w-0 flex-1 basis-72">
+        <div className="font-semibold">Your membership</div>
+        <div className="small muted text-sm text-(--ink-soft)">
           {isOwner
             ? "You own this workspace. To leave it, first hand ownership to another member; you will stay on as an admin."
             : "Leaving removes your access to this workspace's chat, documents and meetings. You can rejoin with an invite code."}
         </div>
+        {membership.error && (
+          <p role="alert" className="mt-2 text-xs text-(--red-pen)">
+            {membership.error}
+          </p>
+        )}
+        {membership.notice && (
+          <p role="status" className="mt-2 text-xs text-(--pencil)">
+            {membership.notice}
+          </p>
+        )}
       </div>
-
-      {membership.error && (
-        <p role="alert" className="text-xs text-(--destructive)">
-          {membership.error}
-        </p>
-      )}
-      {membership.notice && (
-        <p role="status" className="text-xs text-(--muted-foreground)">
-          {membership.notice}
-        </p>
-      )}
 
       {isOwner ? (
         candidates.length === 0 ? (
-          <p className="text-xs text-(--muted-foreground)">
+          <p className="text-xs text-(--pencil)">
             Invite someone first: there is nobody to hand ownership to yet.
           </p>
         ) : (
@@ -88,48 +84,56 @@ export default function WorkspaceMembershipControls({
                 })),
               ]}
               className="w-56"
-              triggerClassName="h-8 rounded-lg text-xs"
+              triggerClassName="h-9 text-xs"
             />
             <AlertDialog
               trigger={
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={!newOwner}
-                  className="hover:cursor-pointer rounded-xl"
-                >
+                <button type="button" disabled={!newOwner} className="btn sm">
                   Transfer ownership
-                </Button>
+                </button>
               }
             >
-              <div className="relative z-50 w-110 rounded-2xl border border-(--line-2) bg-(--surface-1) shadow-2xl p-6">
-                <h3 className="font-display font-semibold mb-4">Transfer ownership</h3>
-                <p className="text-sm text-(--muted-foreground) mb-6">
+              <div className="dialog sheet relative z-50 w-[min(500px,calc(100vw-32px))]">
+                <div className="dialog-head">
+                  <div>
+                    <p className="label caps">Your membership</p>
+                    <h3 className="h3">
+                      Transfer <em>ownership</em>
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close"
+                    data-alert-dialog-close
+                    className="icon-btn"
+                  >
+                    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                </div>
+                <p className="text-sm text-(--ink-soft)">
                   Make {newOwner?.name ?? "this member"} the owner of{" "}
                   {workspace.name}? You will become an admin, and only the new
                   owner can give it back.
                 </p>
-                <div className="flex justify-end gap-3">
-                  <Button
-                    type="button"
-                    size="sm"
-                    data-alert-dialog-close
-                    className={CANCEL_CLASS}
-                  >
+                <div className="dialog-foot">
+                  <button type="button" data-alert-dialog-close className="btn">
                     Cancel
-                  </Button>
-                  <Button
+                  </button>
+                  <button
                     type="button"
-                    size="sm"
                     data-alert-dialog-close
-                    loading={membership.loading === "transfer"}
+                    aria-busy={membership.loading === "transfer" || undefined}
+                    disabled={membership.loading === "transfer"}
                     onClick={() => {
                       if (newOwner) void membership.handleTransfer(newOwner.id);
                     }}
-                    className="rounded-xl"
+                    className="btn primary"
                   >
+                    {membership.loading === "transfer" && <Spinner size={14} />}
                     Transfer
-                  </Button>
+                  </button>
                 </div>
               </div>
             </AlertDialog>
@@ -138,40 +142,49 @@ export default function WorkspaceMembershipControls({
       ) : (
         <AlertDialog
           trigger={
-            <Button
-              type="button"
-              size="sm"
-              className="hover:cursor-pointer rounded-xl bg-(--destructive) hover:bg-(--destructive)/80"
-            >
+            <button type="button" className="btn sm danger">
               Leave Workspace
-            </Button>
+            </button>
           }
         >
-          <div className="relative z-50 w-110 rounded-2xl border border-(--line-2) bg-(--surface-1) shadow-2xl p-6">
-            <h3 className="font-display font-semibold mb-4">Leave Workspace</h3>
-            <p className="text-sm text-(--muted-foreground) mb-6">
+          <div className="dialog sheet relative z-50 w-[min(440px,calc(100vw-32px))]">
+            <div className="dialog-head">
+              <div>
+                <p className="label caps">Your membership</p>
+                <h3 className="h3">
+                  Leave <em>workspace?</em>
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Close"
+                data-alert-dialog-close
+                className="icon-btn"
+              >
+                <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+            <p className="text-sm text-(--ink-soft)">
               Leave {workspace.name}? You will lose access until someone shares
               an invite code with you again.
             </p>
-            <div className="flex justify-end gap-3">
-              <Button
-                type="button"
-                size="sm"
-                data-alert-dialog-close
-                className={CANCEL_CLASS}
-              >
+            <div className="dialog-foot">
+              <button type="button" data-alert-dialog-close className="btn">
                 Cancel
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
-                size="sm"
                 data-alert-dialog-close
-                loading={membership.loading === "leave"}
+                aria-busy={membership.loading === "leave" || undefined}
+                disabled={membership.loading === "leave"}
                 onClick={() => void membership.handleLeave()}
-                className="bg-(--destructive) hover:bg-(--destructive)/80 rounded-xl"
+                className="btn danger solid"
               >
+                {membership.loading === "leave" && <Spinner size={14} />}
                 Leave
-              </Button>
+              </button>
             </div>
           </div>
         </AlertDialog>

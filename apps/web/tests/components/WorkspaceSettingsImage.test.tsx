@@ -69,7 +69,7 @@ async function openDialog() {
     </DocEditorRefProvider>,
   );
   await user.click(screen.getByRole("button", { name: "Documents" }));
-  await user.click(screen.getByRole("button", { name: "+ New document" }));
+  await user.click(screen.getByRole("button", { name: "New document" }));
   await user.click(screen.getByRole("tab", { name: /From an image/ }));
   return user;
 }

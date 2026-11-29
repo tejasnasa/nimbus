@@ -263,10 +263,10 @@ describe("VoiceControls: in the call", () => {
     renderControls();
 
     expect(screen.getByRole("img", { name: "Grace Hopper" })).toHaveClass(
-      "ring-(--lime)",
+      "ring-(--ink)",
     );
     expect(screen.getByRole("img", { name: "Ada Lovelace" })).not.toHaveClass(
-      "ring-(--lime)",
+      "ring-(--ink)",
     );
   });
 
@@ -285,7 +285,7 @@ describe("VoiceControls: in the call", () => {
     });
     renderControls();
 
-    expect(screen.getByText("Bot")).toBeInTheDocument();
+    expect(screen.getByText("Agent")).toBeInTheDocument();
     expect(screen.getByTestId("call-participant")).toHaveAttribute(
       "title",
       "Nimbus",

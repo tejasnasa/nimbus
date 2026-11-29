@@ -129,7 +129,7 @@ describe("LoginForm", () => {
     const onOpenSignup = vi.fn();
     render(<Harness onOpenSignup={onOpenSignup} />);
 
-    await user.click(screen.getByRole("button", { name: /Sign up/ }));
+    await user.click(screen.getByRole("button", { name: /Create an account/ }));
 
     expect(onOpenSignup).toHaveBeenCalledTimes(1);
   });
@@ -139,7 +139,7 @@ describe("LoginForm", () => {
     const onOpenForgotPassword = vi.fn();
     render(<Harness onOpenForgotPassword={onOpenForgotPassword} />);
 
-    await user.click(screen.getByRole("button", { name: "Forgot password?" }));
+    await user.click(screen.getByRole("button", { name: "Forgot your password?" }));
 
     expect(onOpenForgotPassword).toHaveBeenCalledTimes(1);
   });

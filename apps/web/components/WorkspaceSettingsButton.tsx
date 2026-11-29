@@ -19,7 +19,7 @@ export default function WorkspaceSettingsButton() {
       title="Workspace settings"
       onClick={() => settings.open()}
       aria-label="Workspace settings"
-      className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-(--line-2) bg-(--surface-1) text-(--text-body) transition-colors hover:cursor-pointer hover:border-(--line-3) hover:bg-(--surface-3) hover:text-(--foreground)"
+      className="icon-btn"
     >
       <Settings className="size-4.5" />
     </button>

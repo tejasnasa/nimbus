@@ -27,7 +27,7 @@ import {
 } from "../hooks/useWorkspaceDocuments";
 
 const ACTION =
-  "p-1.5 rounded-lg hover:bg-(--surface-4) transition-colors hover:cursor-pointer opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-40";
+  "icon-btn !size-8 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-40";
 
 /**
  * @param props.document - The document shown.
@@ -90,7 +90,7 @@ export default function DocumentRow({
   return (
     <div
       data-testid="document-row"
-      className="flex justify-between items-center gap-3.5 rounded-[13px] border border-(--line-1) bg-(--panel) px-3.5 py-3 transition-colors hover:bg-(--grid-line) group"
+      className="group flex items-center justify-between gap-3.5 border-b border-(--rule) px-1 py-3 transition-colors hover:bg-(--sheet-under)/50"
     >
       <div className="relative flex min-w-0 flex-1 items-center gap-3.5">
         {onOpen && draft === null && (
@@ -99,13 +99,11 @@ export default function DocumentRow({
             aria-label={`Open "${doc.label}"`}
             data-alert-dialog-close
             onClick={onOpen}
-            className="absolute inset-0 rounded-lg hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--violet)"
+            className="absolute inset-0 rounded-(--r) hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
           />
         )}
         <div
-          className={`grid size-9.5 shrink-0 place-items-center rounded-[10px] bg-(--surface-4) font-mono text-[10px] font-bold ${
-            doc.type === "MARKDOWN" ? "text-(--violet)" : "text-(--lime)"
-          }`}
+          className="grid size-9.5 shrink-0 place-items-center rounded-(--r) border border-(--rule-strong) font-mono text-[10px] font-semibold text-(--ink)"
         >
           {doc.type === "MARKDOWN" ? "DOC" : "BRD"}
         </div>
@@ -135,16 +133,18 @@ export default function DocumentRow({
                   }
                 }}
                 onBlur={() => void commit()}
-                className="w-full rounded-md border border-(--line-3) bg-(--surface-1) px-2 py-1 text-sm outline-none focus:border-(--violet)"
+                className="input boxed !h-8 text-sm"
               />
               {problem && (
-                <p role="alert" className="mt-1 text-xs text-(--destructive)">
+                <p role="alert" className="mt-1 text-xs text-(--red-pen)">
                   {problem}
                 </p>
               )}
             </>
           )}
-          <div className="text-xs text-(--muted-foreground)">{doc.type}</div>
+          <div className="text-xs text-(--pencil)">
+            {doc.type === "MARKDOWN" ? "Document" : "Whiteboard"}
+          </div>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
@@ -157,7 +157,7 @@ export default function DocumentRow({
             onClick={begin}
             className={ACTION}
           >
-            <Edit className="w-4 h-4 text-(--muted-foreground)" />
+            <Edit className="w-4 h-4 text-(--ink-soft)" />
           </button>
         )}
         <button
@@ -170,7 +170,7 @@ export default function DocumentRow({
           onClick={onDownload}
           className={ACTION}
         >
-          <Download className="w-4 h-4 text-(--muted-foreground)" />
+          <Download className="w-4 h-4 text-(--ink-soft)" />
         </button>
         {children}
       </div>

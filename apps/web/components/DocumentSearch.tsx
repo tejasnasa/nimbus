@@ -11,7 +11,7 @@
  */
 "use client";
 
-import LogoSpinner from "@nimbus/ui/LogoSpinner";
+import Spinner from "@nimbus/ui/Spinner";
 import { useState, type FormEvent } from "react";
 import { useDocumentSearch } from "../hooks/useDocumentSearch";
 import { useOpenDocument } from "../hooks/useOpenDocument";
@@ -50,11 +50,11 @@ export default function DocumentSearch({
             setText(e.target.value);
             if (!e.target.value.trim()) clear();
           }}
-          className="min-h-10.5 min-w-0 flex-1 rounded-[11px] border border-(--line-3) bg-(--panel) px-3 text-sm text-(--foreground) outline-none transition-shadow placeholder:text-(--text-dim) focus:border-(--violet) focus:ring-[3px] focus:ring-(--violet)/20"
+          className="input boxed min-w-0 flex-1 !h-10 text-sm"
         />
         <button
           type="submit"
-          className="min-h-10.5 rounded-[11px] border border-(--line-3) px-3.5 text-sm transition-colors hover:bg-(--surface-3) hover:cursor-pointer"
+          className="btn sm"
         >
           Search
         </button>
@@ -65,7 +65,7 @@ export default function DocumentSearch({
               setText("");
               clear();
             }}
-            className="rounded-[11px] px-3 text-sm text-(--muted-foreground) hover:cursor-pointer hover:underline"
+            className="btn sm ghost"
           >
             Clear
           </button>
@@ -73,21 +73,23 @@ export default function DocumentSearch({
       </form>
 
       {state.kind === "loading" && (
-        <LogoSpinner label="Searching…" size={20} centered />
+        <div className="flex justify-center py-3">
+          <Spinner label="Searching…" size={20} />
+        </div>
       )}
       {state.kind === "error" && (
-        <p role="alert" className="text-xs text-(--destructive)">
+        <p role="alert" className="text-xs text-(--red-pen)">
           {state.message}
         </p>
       )}
       {opener.error && (
-        <p role="alert" className="text-xs text-(--destructive)">
+        <p role="alert" className="text-xs text-(--red-pen)">
           {opener.error}
         </p>
       )}
       {state.kind === "done" &&
         (state.hits.length === 0 ? (
-          <p role="status" className="text-xs text-(--muted-foreground)">
+          <p role="status" className="text-xs text-(--pencil)">
             No documents match “{state.query}”.
           </p>
         ) : (
@@ -99,22 +101,18 @@ export default function DocumentSearch({
                   data-testid="document-hit"
                   onClick={() => void open(hit.documentId)}
                   disabled={opener.opening !== null}
-                  className="flex w-full items-start gap-3 rounded-[13px] border border-(--line-1) bg-(--panel) p-3 text-left transition-colors hover:bg-(--grid-line) hover:cursor-pointer"
+                  className="flex w-full items-start gap-3 rounded-(--r) border border-(--rule) bg-(--field) p-3 text-left transition-colors hover:border-(--ink) hover:cursor-pointer"
                 >
                   <div
-                    className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-[9px] bg-(--surface-4) font-mono text-[9px] font-bold ${
-                      hit.type === "MARKDOWN"
-                        ? "text-(--violet)"
-                        : "text-(--lime)"
-                    }`}
+                    className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-(--r) border border-(--rule-strong) font-mono text-[9px] font-semibold text-(--ink)"
                   >
                     {hit.type === "MARKDOWN" ? "DOC" : "BRD"}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">
                       {hit.title}
-                      <span className="ml-2 text-xs font-normal text-(--muted-foreground)">
-                        {hit.type}
+                      <span className="ml-2 text-xs font-normal text-(--pencil)">
+                        {hit.type === "MARKDOWN" ? "Document" : "Whiteboard"}
                       </span>
                     </div>
                     <MarkedSnippet snippet={hit.snippet} />

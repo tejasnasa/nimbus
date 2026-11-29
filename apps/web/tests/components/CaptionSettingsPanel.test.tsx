@@ -71,7 +71,7 @@ describe("CaptionSettingsPanel", () => {
     expect(screen.getByTestId("caption-high-contrast")).not.toBeChecked();
     expect(screen.getAllByTestId("caption-preview-line")).toHaveLength(3);
     expect(screen.getByTestId("caption-preview").className).not.toContain(
-      "bg-black",
+      "bg-(--sheet)",
     );
   });
 
@@ -90,7 +90,7 @@ describe("CaptionSettingsPanel", () => {
     );
     expect(screen.getAllByTestId("caption-preview-line")).toHaveLength(6);
     const preview = screen.getByTestId("caption-preview");
-    expect(preview.className).toContain("bg-black");
+    expect(preview.className).toContain("bg-(--sheet)");
     expect(preview.firstElementChild!.className).toContain("text-lg");
     expect(stored("u1")).toEqual({
       size: "l",

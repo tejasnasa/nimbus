@@ -411,13 +411,18 @@ export const MarkdownEditor = memo(function MarkdownEditor({
 
   return (
     <MilkdownProvider>
-      <div ref={containerRef} className="h-full overflow-y-auto p-1 milkdown">
-        <MilkdownEditor
-          documentId={documentId}
-          containerRef={containerRef}
-          user={user}
-          onPeersChange={onPeersChange}
-        />
+      <div className="h-full bg-(--sheet-under) px-3 py-4 md:px-10 md:py-7">
+        <div
+          ref={containerRef}
+          className="sheet milkdown mx-auto h-full max-w-190 overflow-y-auto px-4 py-6 md:px-10 md:py-9"
+        >
+          <MilkdownEditor
+            documentId={documentId}
+            containerRef={containerRef}
+            user={user}
+            onPeersChange={onPeersChange}
+          />
+        </div>
       </div>
     </MilkdownProvider>
   );

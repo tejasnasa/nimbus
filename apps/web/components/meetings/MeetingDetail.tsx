@@ -25,6 +25,7 @@
 "use client";
 
 import LogoSpinner from "@nimbus/ui/LogoSpinner";
+import Spinner from "@nimbus/ui/Spinner";
 import type { MeetingDetailDTO, Member, SegmentDTO } from "@nimbus/types";
 import AlertDialog from "@nimbus/ui/AlertDialog";
 import Button from "@nimbus/ui/Button";
@@ -126,7 +127,7 @@ export default function MeetingDetail({
     <button
       type="button"
       onClick={onBack}
-      className="text-xs font-medium text-(--violet-soft) hover:cursor-pointer hover:underline"
+      className="text-xs font-medium text-(--ink) hover:cursor-pointer hover:underline"
     >
       ← Back to meetings
     </button>
@@ -144,7 +145,7 @@ export default function MeetingDetail({
     return (
       <div className="space-y-3" data-testid="meeting-detail">
         {back}
-        <p role="alert" className="text-xs text-(--destructive)">
+        <p role="alert" className="text-xs text-(--red-pen)">
           {state.message}
         </p>
       </div>
@@ -177,7 +178,7 @@ export default function MeetingDetail({
             {statusLabel(meeting.status)}
           </span>
         </div>
-        <p className="text-xs text-(--muted-foreground)">
+        <p className="text-xs text-(--pencil)">
           {new Date(meeting.startedAt).toLocaleString()} ·{" "}
           {describeDuration(meeting)}
           {meeting.startedByName
@@ -187,7 +188,7 @@ export default function MeetingDetail({
         </p>
         {meeting.participants.length > 0 && (
           <p
-            className="text-xs text-(--muted-foreground)"
+            className="text-xs text-(--pencil)"
             data-testid="meeting-participants"
           >
             With {meeting.participants.map((p) => p.name).join(", ")}
@@ -196,12 +197,12 @@ export default function MeetingDetail({
       </header>
 
       {meeting.status === "ENDED" && (
-        <p role="status" className="text-sm text-(--muted-foreground)">
+        <p role="status" className="text-sm text-(--pencil)">
           Nimbus is writing the notes. They appear here when they are ready.
         </p>
       )}
       {meeting.status === "FAILED" && (
-        <p role="alert" className="text-sm text-(--destructive)">
+        <p role="alert" className="text-sm text-(--red-pen)">
           {meeting.failureReason ?? "The notes could not be written."} The
           transcript below is kept.
         </p>
@@ -243,7 +244,7 @@ export default function MeetingDetail({
                 {summary.topics.map((topic) => (
                   <li
                     key={topic}
-                    className="rounded-full bg-(--surface-4) px-2 py-0.5 text-xs"
+                    className="rounded-full bg-(--sheet-under) px-2 py-0.5 text-xs"
                   >
                     {topic}
                   </li>
@@ -258,12 +259,12 @@ export default function MeetingDetail({
         <section aria-label="Action items" className="space-y-2">
           <h3 className="font-display text-sm font-semibold">Action items</h3>
           {editor.error && (
-            <p role="alert" className="text-xs text-(--destructive)">
+            <p role="alert" className="text-xs text-(--red-pen)">
               {editor.error}
             </p>
           )}
           {meeting.actionItems.length === 0 ? (
-            <p className="text-sm text-(--muted-foreground)">
+            <p className="text-sm text-(--pencil)">
               No action items came out of this meeting.
             </p>
           ) : (
@@ -311,7 +312,7 @@ export default function MeetingDetail({
               data-testid="open-notes"
               loading={notes.opening !== null}
               onClick={() => void openNotes()}
-              className="rounded-xl"
+              className="rounded-(--r)"
             >
               Open notes document
             </Button>
@@ -323,7 +324,7 @@ export default function MeetingDetail({
             disabled={summary === null || actions.diagram.kind === "pending"}
             loading={actions.diagram.kind === "pending"}
             onClick={() => void actions.draw()}
-            className="rounded-xl bg-transparent border border-(--line-2) text-(--foreground) hover:bg-(--surface-3)"
+            className="rounded-(--r) bg-transparent border border-(--rule) text-(--ink) hover:bg-(--sheet-under)"
           >
             Draw this discussion
           </Button>
@@ -334,7 +335,7 @@ export default function MeetingDetail({
               disabled
               aria-describedby="delete-meeting-reason"
               data-testid="delete-meeting"
-              className="rounded-xl bg-(--destructive) disabled:bg-(--destructive)/40"
+              className="rounded-(--r) bg-(--red-pen) disabled:bg-(--red-pen)/40"
             >
               Delete meeting
             </Button>
@@ -345,22 +346,22 @@ export default function MeetingDetail({
                 type="button"
                 data-testid="delete-meeting"
                 onClick={() => setConfirming(true)}
-                className="rounded-xl bg-(--destructive) hover:bg-(--destructive)/80"
+                className="rounded-(--r) bg-(--red-pen) hover:bg-(--red-pen)/80"
               >
                 Delete meeting
               </Button>
               <AlertDialog open={confirming} onOpenChange={setConfirming}>
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="relative z-50 w-100 rounded-2xl border border-(--line-2) bg-(--surface-1) shadow-2xl p-6"
+                  className="relative z-50 w-100 rounded-(--r) border border-(--rule) bg-(--sheet) shadow-2xl p-6"
                 >
                   <div className="mb-4 flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--destructive)/15">
-                      <Delete className="h-5 w-5 text-(--destructive)" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-(--r) bg-(--red-pen)/15">
+                      <Delete className="h-5 w-5 text-(--red-pen)" />
                     </div>
                     <h3 className="font-display font-semibold">Delete meeting</h3>
                   </div>
-                  <p className="mb-6 text-sm text-(--muted-foreground)">
+                  <p className="mb-6 text-sm text-(--pencil)">
                     Delete this meeting with its transcript and notes? Its
                     action items stay in the workspace. This cannot be undone.
                   </p>
@@ -369,7 +370,7 @@ export default function MeetingDetail({
                       size="sm"
                       type="button"
                       onClick={() => setConfirming(false)}
-                      className="rounded-xl border border-(--line-2) bg-transparent text-(--foreground) hover:bg-(--surface-3)"
+                      className="rounded-(--r) border border-(--rule) bg-transparent text-(--ink) hover:bg-(--sheet-under)"
                     >
                       Cancel
                     </Button>
@@ -383,7 +384,7 @@ export default function MeetingDetail({
                           if (deleted) onDeleted(meetingId);
                         });
                       }}
-                      className="rounded-xl bg-(--destructive) hover:bg-(--destructive)/80"
+                      className="rounded-(--r) bg-(--red-pen) hover:bg-(--red-pen)/80"
                     >
                       Delete
                     </Button>
@@ -394,25 +395,25 @@ export default function MeetingDetail({
           )}
         </div>
         {summary === null && (
-          <p className="text-xs text-(--muted-foreground)">
+          <p className="text-xs text-(--pencil)">
             Drawing is available once the notes are written.
           </p>
         )}
         {blocked && (
           <p
             id="delete-meeting-reason"
-            className="text-xs text-(--muted-foreground)"
+            className="text-xs text-(--pencil)"
           >
             {blocked}
           </p>
         )}
         {actions.diagram.kind === "error" && (
-          <p role="alert" className="text-xs text-(--destructive)">
+          <p role="alert" className="text-xs text-(--red-pen)">
             {actions.diagram.message}
           </p>
         )}
         {actions.diagram.kind === "done" && (
-          <p role="status" className="text-xs text-(--muted-foreground)">
+          <p role="status" className="text-xs text-(--pencil)">
             {actions.diagram.message}
           </p>
         )}
@@ -420,13 +421,13 @@ export default function MeetingDetail({
           <p
             role="alert"
             data-testid="delete-error"
-            className="text-xs text-(--destructive)"
+            className="text-xs text-(--red-pen)"
           >
             {actions.removal.message}
           </p>
         )}
         {notes.error && (
-          <p role="alert" className="text-xs text-(--destructive)">
+          <p role="alert" className="text-xs text-(--red-pen)">
             {notes.error}
           </p>
         )}
@@ -442,7 +443,7 @@ export default function MeetingDetail({
             onChange={(value) => setChosen(value === ORIGINAL ? null : value)}
             options={LANGUAGE_OPTIONS}
             className="w-56"
-            triggerClassName="h-8 rounded-lg text-xs"
+            triggerClassName="h-8 rounded-(--r) text-xs"
           />
         </div>
         <Transcript
@@ -470,19 +471,21 @@ function Transcript({
 }) {
   if (state.kind === "loading") {
     return (
-      <LogoSpinner label="Loading transcript…" size={20} centered />
+      <div className="flex justify-center py-3">
+          <Spinner label="Loading transcript…" size={20} />
+        </div>
     );
   }
   if (state.kind === "error") {
     return (
       <div className="space-y-1">
-        <p role="alert" className="text-xs text-(--destructive)">
+        <p role="alert" className="text-xs text-(--red-pen)">
           {state.message}
         </p>
         <button
           type="button"
           onClick={onRetry}
-          className="text-xs font-medium text-(--violet-soft) hover:cursor-pointer hover:underline"
+          className="text-xs font-medium text-(--ink) hover:cursor-pointer hover:underline"
         >
           Try again
         </button>
@@ -491,14 +494,14 @@ function Transcript({
   }
   if (state.segments.length === 0) {
     return (
-      <p className="text-xs text-(--muted-foreground)">
+      <p className="text-xs text-(--pencil)">
         Nothing was transcribed in this meeting.
       </p>
     );
   }
   return (
     <ol
-      className="max-h-96 space-y-1.5 overflow-y-auto rounded-xl border border-(--line-2) px-4 py-3 text-xs scrollbar-thin"
+      className="max-h-96 space-y-1.5 overflow-y-auto rounded-(--r) border border-(--rule) px-4 py-3 text-xs scrollbar-thin"
       data-testid="transcript-lines"
     >
       {state.segments.map((segment: SegmentDTO) => {
@@ -509,9 +512,9 @@ function Transcript({
             data-seq={segment.seq}
             ref={focused ? focusRef : undefined}
             aria-current={focused ? "true" : undefined}
-            className={`flex gap-3 rounded-md px-1 ${focused ? "bg-(--violet)/15" : ""}`}
+            className={`flex gap-3 rounded-(--r) px-1 ${focused ? "bg-(--ink)/15" : ""}`}
           >
-            <span className="w-10 shrink-0 font-mono text-(--muted-foreground)">
+            <span className="w-10 shrink-0 font-mono text-(--pencil)">
               {clock(segment.startMs)}
             </span>
             <p

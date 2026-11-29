@@ -143,13 +143,13 @@ describe("WorkspaceSettings", () => {
       const user = userEvent.setup();
       renderSettings();
 
-      expect(screen.getByLabelText("Title")).toHaveValue("Design Guild");
+      expect(screen.getByLabelText("Workspace name")).toHaveValue("Design Guild");
       expect(screen.getByLabelText("Description")).toHaveValue("Shared drafts");
       expect(
         screen.getByRole("button", { name: "Save Changes" }),
       ).toBeDisabled();
 
-      await user.type(screen.getByLabelText("Title"), "!");
+      await user.type(screen.getByLabelText("Workspace name"), "!");
 
       expect(
         screen.getByRole("button", { name: "Save Changes" }),
@@ -161,8 +161,8 @@ describe("WorkspaceSettings", () => {
       const bodies = capture("put", `/api/workspace/update/${workspace.id}`);
       renderSettings();
 
-      await user.clear(screen.getByLabelText("Title"));
-      await user.type(screen.getByLabelText("Title"), "Design Guild II");
+      await user.clear(screen.getByLabelText("Workspace name"));
+      await user.type(screen.getByLabelText("Workspace name"), "Design Guild II");
       await user.click(screen.getByRole("button", { name: "Save Changes" }));
 
       await waitFor(() =>
@@ -183,7 +183,7 @@ describe("WorkspaceSettings", () => {
       );
       renderSettings();
 
-      await user.type(screen.getByLabelText("Title"), " II");
+      await user.type(screen.getByLabelText("Workspace name"), " II");
       await user.click(screen.getByRole("button", { name: "Save Changes" }));
 
       expect(
@@ -298,10 +298,10 @@ describe("WorkspaceSettings", () => {
       const { onAddTab } = renderSettings();
 
       await openTab(user, "Documents");
-      await user.click(screen.getByRole("button", { name: "+ New document" }));
+      await user.click(screen.getByRole("button", { name: "New document" }));
       await user.type(screen.getByLabelText("Title"), "Sprint Plan");
-      await user.click(screen.getByRole("button", { name: /Whiteboard/ }));
-      await user.click(screen.getByRole("button", { name: "Create document" }));
+      await user.click(screen.getByRole("radio", { name: /Whiteboard/ }));
+      await user.click(screen.getByRole("button", { name: "Create" }));
 
       await waitFor(() =>
         expect(bodies[0]).toMatchObject({
@@ -323,9 +323,9 @@ describe("WorkspaceSettings", () => {
       renderSettings();
 
       await openTab(user, "Documents");
-      await user.click(screen.getByRole("button", { name: "+ New document" }));
+      await user.click(screen.getByRole("button", { name: "New document" }));
       await user.type(screen.getByLabelText("Title"), "ab");
-      await user.click(screen.getByRole("button", { name: "Create document" }));
+      await user.click(screen.getByRole("button", { name: "Create" }));
 
       expect(
         await screen.findByText("Title must be at least 3 characters"),
@@ -369,7 +369,59 @@ describe("WorkspaceSettings", () => {
     });
   });
 
-  describe("permissions", () => {
+  describe("rail and permissions", () => {
+  it("lists Captions as its own tab, after Meetings and before Permissions", () => {
+    render(
+      <DocEditorRefProvider>
+        <WorkspaceSettings
+          workspace={workspace}
+          documents={documents}
+          userId="user-1"
+        />
+      </DocEditorRefProvider>,
+    );
+
+    const labels = within(
+      screen.getByRole("navigation", { name: "Settings sections" }),
+    )
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(labels).toEqual(
+      expect.arrayContaining(["Meetings", "Captions", "Permissions"]),
+    );
+    expect(labels.indexOf("Captions")).toBe(labels.indexOf("Meetings") + 1);
+    expect(labels.indexOf("Permissions")).toBe(labels.indexOf("Captions") + 1);
+  });
+
+  it("opens straight on the Captions tab when asked", () => {
+    render(
+      <DocEditorRefProvider>
+        <WorkspaceSettings
+          workspace={workspace}
+          documents={documents}
+          userId="user-1"
+          initialTab="Captions"
+        />
+      </DocEditorRefProvider>,
+    );
+
+    expect(screen.getByTestId("caption-settings-panel")).toBeInTheDocument();
+  });
+
+  it("states who may do what without offering to change it", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+
+    await openTab(user, "Permissions");
+
+    const rules = screen.getByTestId("permission-rules");
+    expect(within(rules).getByText("Delete documents")).toBeInTheDocument();
+    expect(within(rules).queryByRole("combobox")).not.toBeInTheDocument();
+    expect(within(rules).queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
+describe("general danger panel", () => {
     it("copies the invite code and confirms it", async () => {
       const user = userEvent.setup();
       const writeText = vi
@@ -377,7 +429,7 @@ describe("WorkspaceSettings", () => {
         .mockResolvedValue(undefined);
       renderSettings();
 
-      await openTab(user, "Permissions");
+      await openTab(user, "General");
       await user.click(
         screen.getByRole("button", { name: "Copy Invite Code" }),
       );
@@ -398,7 +450,7 @@ describe("WorkspaceSettings", () => {
       );
       renderSettings();
 
-      await openTab(user, "Permissions");
+      await openTab(user, "General");
       await user.click(screen.getByRole("button", { name: "Regenerate" }));
 
       await waitFor(() => expect(bodies).toHaveLength(1));
@@ -413,7 +465,7 @@ describe("WorkspaceSettings", () => {
       );
       renderSettings();
 
-      await openTab(user, "Permissions");
+      await openTab(user, "General");
       await user.click(screen.getByRole("button", { name: "Regenerate" }));
 
       expect(await screen.findByTestId("permissions-error")).toHaveTextContent(
@@ -427,13 +479,16 @@ describe("WorkspaceSettings", () => {
       const bodies = capture("delete", `/api/workspace/delete/${workspace.id}`);
       renderSettings();
 
-      await openTab(user, "Permissions");
+      await openTab(user, "General");
       await user.click(
         screen.getByRole("button", { name: /Delete Workspace/ }),
       );
-      await user.click(
-        await screen.findByRole("button", { name: "Delete Forever" }),
-      );
+      const confirm = await screen.findByRole("button", {
+        name: "Delete Forever",
+      });
+      expect(confirm).toBeDisabled();
+      await user.type(screen.getByLabelText(/to confirm/), workspace.name);
+      await user.click(confirm);
 
       await waitFor(() => expect(bodies).toHaveLength(1));
       expect(push).toHaveBeenCalledWith("/home");

@@ -369,6 +369,7 @@ export default function DocEditor({
           ? {
               ...prev,
               stage: "error",
+              failedStage: prev.stage === "thinking" ? "thinking" : "starting",
               status: "Generation failed.",
               errorMessage: data.message,
             }
@@ -480,7 +481,7 @@ export default function DocEditor({
   return (
     <section
       aria-label="Documents"
-      className="flex min-h-0 min-w-0 flex-1 flex-col bg-(--background) font-sans"
+      className="flex min-h-0 min-w-0 flex-1 flex-col bg-(--paper) font-sans"
     >
       <DocTabs
         tabs={tabs}
@@ -514,14 +515,14 @@ export default function DocEditor({
             <p className="font-display text-xl font-semibold">
               This document was deleted
             </p>
-            <p className="max-w-sm text-sm text-(--muted-foreground)">
+            <p className="max-w-sm text-sm text-(--pencil)">
               Someone removed &ldquo;{current.label}&rdquo; from the workspace.
               Anything typed since is not saved.
             </p>
             <button
               type="button"
               onClick={() => closeTab(current.id)}
-              className="min-h-10 rounded-[11px] border border-(--line-3) px-4 text-sm transition-colors hover:bg-(--surface-3) hover:cursor-pointer"
+              className="btn"
             >
               Close tab
             </button>

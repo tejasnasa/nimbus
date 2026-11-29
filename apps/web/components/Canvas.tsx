@@ -22,6 +22,9 @@ import {
   type Throttled,
 } from "../lib/presence";
 import { socket } from "../lib/socket";
+/** Board colour: the sheet tone of the paper palette. */
+const CANVAS_BACKGROUND = "#f4ebdb";
+
 const Excalidraw = dynamic(
   () => import("@excalidraw/excalidraw").then((mod) => mod.Excalidraw),
   { ssr: false },
@@ -113,7 +116,10 @@ export default function Canvas({
   // WARNING: seeded once per mount. Excalidraw consumes initialData a single
   // time, and the parent remounts (key) per document, so later changes to
   // initialElements intentionally do not re-seed the scene.
-  const [initialData] = useState(() => ({ elements: [...initialElements] }));
+  const [initialData] = useState(() => ({
+    elements: [...initialElements],
+    appState: { viewBackgroundColor: CANVAS_BACKGROUND },
+  }));
 
   const handleExcalidrawApi = useCallback((api: ExcalidrawImperativeAPI) => {
     excalidrawAPI.current = api;
@@ -264,7 +270,7 @@ export default function Canvas({
     <div className="h-full w-full">
       <Excalidraw
         initialData={initialData}
-        theme="dark"
+        theme="light"
         viewModeEnabled={!isReady}
         excalidrawAPI={handleExcalidrawApi}
         onPointerUpdate={({ pointer, button }) =>

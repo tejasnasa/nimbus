@@ -2,8 +2,8 @@
  * @module web/components/WorkspaceSettingsContext
  * @description Owns the workspace's one settings dialog and lets anything under
  * it open that dialog on a chosen tab: the header gear opens it on the first
- * tab, the chat banner on "AI", and the call card's Meetings button on
- * "Meetings". A small context rather than a store, because all the tree needs
+ * tab, the chat banner on "AI", and the call card's Meetings and Captions
+ * buttons on "Meetings" and "Captions". A small context rather than a store, because all the tree needs
  * is "open settings here" and "close it".
  *
  * @important The settings content mounts when the dialog opens and unmounts

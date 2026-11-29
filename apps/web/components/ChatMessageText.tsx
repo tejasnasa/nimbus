@@ -50,7 +50,7 @@ export default function ChatMessageText({
         type="button"
         data-testid="chat-doc-link"
         onClick={() => onOpenDocument(documentId!)}
-        className="my-1 inline-flex after:text-(--muted-foreground) after:content-['·_Open'] items-center gap-2.5 rounded-[10px] border border-(--line-3) bg-(--surface-3) px-3 py-2 text-left text-[13px] text-(--foreground) transition-colors hover:cursor-pointer hover:border-(--violet)"
+        className="my-1 inline-flex after:text-(--pencil) after:content-['·_Open'] items-center gap-2.5 rounded-(--r) border border-(--ink) bg-(--field) px-3 py-2 text-left text-[13px] text-(--ink) underline decoration-(--rule-strong) underline-offset-2 transition-shadow hover:cursor-pointer hover:shadow-[2px_2px_0_var(--ink)]"
       >
         {label}
       </button>,

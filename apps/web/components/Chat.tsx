@@ -4,6 +4,7 @@ import { AiWorkspaceStatusDTO, Message } from "@nimbus/types";
 import ChatMsgA from "@nimbus/ui/ChatMsgA";
 import ChatMsgB from "@nimbus/ui/ChatMsgB";
 import ChatIcon from "@nimbus/ui/icons/Chat";
+import Spinner from "@nimbus/ui/Spinner";
 import PaperclipIcon from "@nimbus/ui/icons/Paperclip";
 import { avatarFor } from "../lib/nimbusAvatar";
 import { timeAgo } from "@nimbus/utils";
@@ -27,7 +28,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
  *
  * A message from someone else that contains `[label](nimbus-doc:<id>)` (the
  * notes link Nimbus posts when a meeting is written up) shows the label as a
- * button that opens the document through `useOpenDocument`. The workspace
+ * button that opens the document through `useOpenDocument`.
+ *
+ * A message sent by the same person within five minutes of the one before it
+ * renders as a continuation (`grouped`): each stays its own element, but the
+ * header is dropped and the spacing tightened. The workspace
  * settings dialog is not rendered here: this panel asks the shared
  * `WorkspaceSettingsProvider` to open it on the AI tab.
  *
@@ -61,6 +66,22 @@ import ApiKeyDialog from "./ApiKeyDialog";
 import TypingIndicator from "./TypingIndicator";
 import ChatMessageText, { hasDocLink } from "./ChatMessageText";
 import { useWorkspaceSettings } from "./WorkspaceSettingsContext";
+
+/** Longest gap between two messages from one sender that still reads as one run. */
+const GROUP_WINDOW_MS = 5 * 60 * 1000;
+
+/**
+ * Whether `msg` continues the sender's run started by `prev`.
+ *
+ * @param prev - The message directly above, if any.
+ * @param msg - The message being rendered.
+ */
+function continuesRun(prev: Message | undefined, msg: Message): boolean {
+  if (!prev || prev.userId !== msg.userId) return false;
+  const gap =
+    new Date(msg.createdAt).getTime() - new Date(prev.createdAt).getTime();
+  return gap >= 0 && gap <= GROUP_WINDOW_MS;
+}
 
 /**
  * @param props.userId - Current user (determines bubble side).
@@ -304,18 +325,18 @@ export default function Chat({
       : "@Nimbus is unavailable in this workspace";
 
   return (
-    <div className="h-full min-h-0 border-t border-(--line-1) flex flex-col overflow-hidden font-sans">
+    <div className="h-full min-h-0 border-t border-(--rule) flex flex-col overflow-hidden font-sans">
       {workspaceError && (
         <div
           role="alert"
-          className="mx-3 mt-3 flex items-start justify-between gap-2 rounded-xl border border-(--destructive)/40 bg-(--destructive)/10 px-3 py-2 text-xs text-(--destructive)"
+          className="mx-3 mt-3 flex items-start justify-between gap-2 warn !px-3 !py-2 !text-xs"
         >
           <span>{workspaceError}</span>
           <button
             type="button"
             aria-label="Dismiss"
             onClick={() => setWorkspaceError(null)}
-            className="shrink-0 hover:cursor-pointer text-(--muted-foreground)"
+            className="shrink-0 hover:cursor-pointer text-(--ink-soft)"
           >
             ×
           </button>
@@ -326,7 +347,7 @@ export default function Chat({
         <div
           role="alert"
           data-testid="vision-refusal"
-          className="mx-3 mt-3 flex items-start justify-between gap-2 rounded-xl border border-(--line-3) bg-(--surface-3) px-3 py-2 text-xs text-(--text-strong)"
+          className="mx-3 mt-3 flex items-start justify-between gap-2 note !px-3 !py-2 !text-xs"
         >
           <span>{aiRefusal.message}</span>
           <span className="flex shrink-0 items-center gap-2">
@@ -346,7 +367,7 @@ export default function Chat({
               type="button"
               aria-label="Dismiss"
               onClick={() => setAiRefusal(null)}
-              className="hover:cursor-pointer text-(--muted-foreground)"
+              className="hover:cursor-pointer text-(--ink-soft)"
             >
               ×
             </button>
@@ -357,19 +378,21 @@ export default function Chat({
       <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3 scrollbar-thin flex flex-col gap-3.5">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center px-4">
-            <div className="w-12 h-12 rounded-2xl bg-(--surface-4) flex items-center justify-center mb-3">
-              <ChatIcon className="w-6 h-6 text-(--violet)" />
+            <div className="w-12 h-12 rounded-(--r) border border-dashed border-(--rule-strong) flex items-center justify-center mb-3">
+              <ChatIcon className="w-6 h-6 text-(--ink-soft)" />
             </div>
-            <p className="text-sm text-(--text-body)">No messages yet</p>
-            <p className="text-xs text-(--text-dim) mt-1">
+            <p className="h3 text-[20px]">No messages <em>yet</em></p>
+            <p className="text-xs text-(--pencil) mt-1">
               Start the conversation
             </p>
           </div>
         )}
-        {messages.map((msg) =>
-          msg.userId === userId ? (
+        {messages.map((msg, i) => {
+          const grouped = continuesRun(messages[i - 1], msg);
+          return msg.userId === userId ? (
             <ChatMsgB
               key={msg.id}
+              grouped={grouped}
               name={msg.name}
               image={avatarFor(msg.userId, msg.image)}
               message={msg.content}
@@ -379,6 +402,7 @@ export default function Chat({
           ) : (
             <ChatMsgA
               key={msg.id}
+              grouped={grouped}
               name={msg.name}
               image={avatarFor(msg.userId, msg.image)}
               message={msg.content}
@@ -395,8 +419,8 @@ export default function Chat({
               isOnline={onlineUsers.has(msg.userId)}
               isBot={msg.userId === process.env.NEXT_PUBLIC_BOT_USERID}
             />
-          ),
-        )}
+          );
+        })}
         <div ref={bottomRef} />
       </div>
 
@@ -423,16 +447,16 @@ export default function Chat({
         {pendingImage.status !== "idle" && pendingImage.status !== "error" && (
           <div
             data-testid="chat-image-pending"
-            className="mb-2 flex items-center gap-2 rounded-xl border border-(--line-3) bg-(--surface-1) p-1.5"
+            className="mb-2 flex items-center gap-2 rounded-(--r) border border-(--rule-strong) bg-(--field) p-1.5"
           >
             {/* A blob: preview of a local file; next/image cannot optimise it. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={pendingImage.previewUrl}
               alt="Selected image"
-              className="h-10 w-10 rounded object-cover"
+              className="h-10 w-10 rounded-(--r) object-cover"
             />
-            <div className="min-w-0 flex-1 text-[10px] text-(--text-dim)">
+            <div className="min-w-0 flex-1 text-[11px] text-(--pencil)">
               {pendingImage.status === "uploading" ? (
                 <>
                   <div
@@ -440,14 +464,17 @@ export default function Chat({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={pendingImage.progress}
-                    className="h-1.5 w-full overflow-hidden rounded bg-(--line-2)"
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-(--rule)"
                   >
                     <div
-                      className="h-full bg-(--violet)"
+                      className="h-full bg-(--ink)"
                       style={{ width: `${pendingImage.progress}%` }}
                     />
                   </div>
-                  <span>Uploading… {pendingImage.progress}%</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Spinner size={11} />
+                    Uploading… {pendingImage.progress}%
+                  </span>
                 </>
               ) : (
                 <span>Image ready to send</span>
@@ -458,7 +485,7 @@ export default function Chat({
               aria-label="Remove image"
               data-testid="chat-image-cancel"
               onClick={imageUpload.cancel}
-              className="shrink-0 hover:cursor-pointer text-(--muted-foreground)"
+              className="shrink-0 hover:cursor-pointer text-(--ink-soft)"
             >
               ×
             </button>
@@ -468,7 +495,7 @@ export default function Chat({
           <div
             role="alert"
             data-testid="chat-image-error"
-            className="mb-2 flex items-start justify-between gap-2 rounded-xl border border-(--destructive)/40 bg-(--destructive)/10 px-2.5 py-1.5 text-[11px] text-(--destructive)"
+            className="mb-2 flex items-start justify-between gap-2 warn !px-2.5 !py-1.5 !text-[11px]"
           >
             <span>{pendingImage.message}</span>
             <button
@@ -482,7 +509,7 @@ export default function Chat({
           </div>
         )}
         <form
-          className={`flex items-end gap-2 rounded-[14px] border border-(--line-3) bg-(--surface-1) p-1.5 pl-2 transition-colors focus-within:border-(--violet) ${dragging ? "ring-2 ring-(--violet)" : ""}`}
+          className={`flex items-end gap-2 rounded-(--r) border border-(--ink) bg-(--field) p-1.5 pl-2 transition-shadow focus-within:shadow-[3px_3px_0_var(--hl)] ${dragging ? "ring-2 ring-(--ink)" : ""}`}
           onSubmit={(e) => e.preventDefault()}
           data-testid="chat-dropzone"
           onDragOver={(e) => {
@@ -515,13 +542,13 @@ export default function Chat({
             disabled={!chatEnabled}
             onClick={() => fileInputRef.current?.click()}
             title="Attach image"
-            className="grid size-8 shrink-0 place-items-center rounded-lg text-(--muted-foreground) transition-colors hover:cursor-pointer hover:bg-(--surface-3) hover:text-(--foreground) disabled:opacity-40 disabled:cursor-not-allowed"
+            className="icon-btn !size-8 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <PaperclipIcon className="h-4 w-4" />
           </button>
           <textarea
             rows={1}
-            className="field-sizing-content max-h-32 min-h-8.5 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-sm text-(--foreground) outline-none placeholder:text-(--text-dim) disabled:cursor-not-allowed disabled:opacity-60"
+            className="field-sizing-content max-h-32 min-h-8.5 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-sm text-(--ink) outline-none placeholder:text-(--faint) disabled:cursor-not-allowed disabled:opacity-60"
             placeholder={placeholder}
             value={content}
             onChange={handleChange}
@@ -541,7 +568,7 @@ export default function Chat({
               (!content.trim() && pendingImage.status !== "ready")
             }
             data-testid="chat-send"
-            className="grid size-8.5 shrink-0 place-items-center rounded-[9px] bg-(--brand) text-white transition-colors hover:cursor-pointer hover:bg-(--brand)/90 disabled:cursor-default disabled:bg-(--brand)/40"
+            className="btn sm primary !h-8.5 !w-8.5 shrink-0 !p-0"
           >
             <svg
               width="15"
@@ -558,7 +585,7 @@ export default function Chat({
             </svg>
           </button>
         </form>
-        <p className="mt-1.5 px-1 text-right text-[11px] text-(--text-dim)">
+        <p className="mt-1.5 px-1 text-right font-mono text-[11px] text-(--pencil)">
           {chatEnabled
             ? "Ask anything from @Nimbus"
             : canManageAi

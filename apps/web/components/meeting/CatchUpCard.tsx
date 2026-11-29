@@ -76,7 +76,7 @@ export default function CatchUpCard() {
       type="button"
       aria-label="Dismiss catch me up"
       onClick={dismiss}
-      className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-(--muted-foreground) hover:cursor-pointer hover:bg-(--surface-4) hover:text-(--foreground)"
+      className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-(--ink-soft) hover:cursor-pointer hover:bg-(--sheet-under) hover:text-(--ink)"
     >
       ×
     </button>
@@ -87,15 +87,15 @@ export default function CatchUpCard() {
       <section
         aria-label="Catch me up"
         data-testid="catch-up-card"
-        className="mx-auto mb-2 flex w-fit max-w-full items-center gap-2 rounded-full border border-(--line-3) bg-(--surface-2)/95 py-1 pr-1.5 pl-3 font-sans shadow-lg backdrop-blur-md"
+        className="mx-auto mb-2 flex w-fit max-w-full items-center gap-2 rounded-full border border-(--hl) bg-(--hl)/25 py-1 pr-1.5 pl-3 font-sans"
       >
-        <p className="truncate text-xs text-(--muted-foreground)">
+        <p className="truncate text-xs text-(--ink-soft)">
           Joined partway through?
         </p>
         <button
           type="button"
           onClick={() => void load()}
-          className="shrink-0 rounded-full bg-(--brand) px-3 py-0.5 text-xs font-semibold text-white hover:cursor-pointer hover:opacity-90"
+          className="shrink-0 rounded-full bg-(--ink) px-3 py-0.5 text-xs font-semibold text-(--sheet) hover:cursor-pointer hover:opacity-90"
         >
           Catch me up
         </button>
@@ -108,11 +108,11 @@ export default function CatchUpCard() {
     <section
       aria-label="Catch me up"
       data-testid="catch-up-card"
-      className="mb-2 rounded-2xl border border-(--line-3) bg-(--surface-2)/95 px-4 py-3 font-sans shadow-lg backdrop-blur-md"
+      className="mb-2 rounded-(--r) border border-(--hl) bg-(--hl)/25 px-4 py-3 font-sans text-(--ink)"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <p className="text-xs font-semibold">The short version so far</p>
+          <p className="label caps">The short version so far</p>
           <CatchUpSummary state={state} onRetry={() => void load()} />
         </div>
         {dismissButton}

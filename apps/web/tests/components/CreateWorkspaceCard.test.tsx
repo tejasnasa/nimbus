@@ -73,7 +73,7 @@ describe("CreateWorkspaceCard", () => {
       await openDialog(user, "New workspace");
 
       expect(
-        screen.getByRole("heading", { name: "Create Workspace" }),
+        screen.getByRole("heading", { name: "Create workspace" }),
       ).toBeInTheDocument();
       expect(screen.getByLabelText("Name")).toBeInTheDocument();
       expect(screen.getByLabelText("Description")).toBeInTheDocument();
@@ -140,7 +140,7 @@ describe("CreateWorkspaceCard", () => {
       await openDialog(user, "Join with a code");
 
       expect(
-        screen.getByRole("heading", { name: "Join Workspace" }),
+        screen.getByRole("heading", { name: "Join workspace" }),
       ).toBeInTheDocument();
       await user.type(
         screen.getByPlaceholderText("Paste invite code here"),
@@ -160,7 +160,7 @@ describe("CreateWorkspaceCard", () => {
       await openDialog(user, "Join with a code");
 
       expect(
-        screen.getByRole("heading", { name: "Join Workspace" }),
+        screen.getByRole("heading", { name: "Join workspace" }),
       ).toBeInTheDocument();
       await user.type(
         screen.getByPlaceholderText("Paste invite code here"),

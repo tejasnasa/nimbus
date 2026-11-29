@@ -4,8 +4,8 @@
  * is already on the call (from the server's roster) and a **Start meeting**
  * button, or **Join meeting** when someone is already there.
  *
- * Once in, it reads top to bottom: the people on the call (a lime ring while
- * someone speaks, a red dot while they are muted, a badge on the assistant),
+ * Once in, it reads top to bottom: the people on the call (an ink ring while
+ * someone speaks, a red dot while they are muted, an Agent badge on the assistant),
  * the assistant's panel (`AssistantPanel`), the running transcript, and a
  * row with the mute, deafen and leave controls. An error from the
  * provider (a refused microphone, a failed join) is shown inline, and a dropped
@@ -19,6 +19,7 @@ import HeadphonesOff from "@nimbus/ui/icons/HeadphonesOff";
 import Microphone from "@nimbus/ui/icons/Microphone";
 import MicrophoneOff from "@nimbus/ui/icons/MicrophoneOff";
 import PhoneHangUp from "@nimbus/ui/icons/PhoneHangUp";
+import Spinner from "@nimbus/ui/Spinner";
 import { avatarFor } from "../lib/nimbusAvatar";
 import { ConnectionState } from "livekit-client";
 import { useVoice } from "../providers/VoiceProvider";
@@ -33,17 +34,9 @@ function describeRoster(names: string[]): string {
   return `${names[0]}, ${names[1]} and ${names.length - 2} more are on the call`;
 }
 
-/** Shared look of the primary join and rejoin buttons. */
-const JOIN_BUTTON_CLASS =
-  "min-h-11.5 w-full rounded-xl bg-(--brand) text-[15px] font-semibold text-white transition-colors hover:cursor-pointer hover:bg-(--brand)/90 disabled:cursor-not-allowed disabled:opacity-60";
-
 /** Shared look of the call controls; `off` marks a control switched off. */
 function controlClass(off: boolean): string {
-  return `grid h-10 flex-1 place-items-center rounded-[10px] transition-colors hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
-    off
-      ? "bg-red-500/18 text-red-300 hover:bg-red-500/25"
-      : "bg-(--surface-4) text-(--foreground) hover:bg-(--surface-4)/70"
-  }`;
+  return `btn sm flex-1 !px-0 ${off ? "danger" : ""}`;
 }
 
 /** Call card body; reads all of its state from `useVoice()`. */
@@ -65,7 +58,7 @@ export default function VoiceControls() {
   } = useVoice();
 
   const errorMessage = error ? (
-    <p role="alert" className="text-xs leading-snug text-red-400">
+    <p role="alert" className="note bad !text-xs">
       {error}
     </p>
   ) : null;
@@ -87,13 +80,13 @@ export default function VoiceControls() {
               max={4}
             />
           ) : (
-            <span className="grid size-13 place-items-center rounded-2xl bg-(--surface-4) text-(--violet)">
+            <span className="grid size-13 place-items-center rounded-(--r) border border-dashed border-(--rule-strong) text-(--ink)">
               <Microphone className="size-6" />
             </span>
           )}
           <span
             data-testid="call-roster"
-            className="text-sm text-(--text-body)"
+            className="text-sm text-(--ink-soft)"
           >
             {describeRoster(voiceUsers.map((user) => user.name))}
           </span>
@@ -101,8 +94,10 @@ export default function VoiceControls() {
         <button
           onClick={() => void join()}
           disabled={isJoining}
-          className={JOIN_BUTTON_CLASS}
+          aria-busy={isJoining || undefined}
+          className="btn primary block"
         >
+          {isJoining && <Spinner size={14} />}
           {canRejoin
             ? "Rejoin"
             : isJoining
@@ -119,8 +114,8 @@ export default function VoiceControls() {
   return (
     <div className="flex flex-col gap-4">
       {isReconnecting ? (
-        <p className="flex items-center gap-2 text-xs font-semibold text-(--muted-foreground)">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-(--amber) motion-reduce:animate-none" />
+        <p className="label flex items-center gap-2">
+          <Spinner size={12} />
           Reconnecting...
         </p>
       ) : (
@@ -145,30 +140,30 @@ export default function VoiceControls() {
                     participant.isAgent,
                   )}
                   alt={participant.name}
-                  className={`size-11 rounded-[13px] object-cover transition-shadow duration-300 ${
+                  className={`size-11 rounded-full object-cover transition-shadow duration-300 ${
                     speakingUsers.has(participant.userId)
-                      ? "ring-2 ring-(--lime)"
-                      : "ring-1 ring-(--line-2)"
+                      ? "ring-2 ring-(--ink)"
+                      : "ring-1 ring-(--rule-strong)"
                   }`}
                 />
-                <span className="w-full truncate text-center text-[11px] text-(--muted-foreground)">
+                <span className="w-full truncate text-center text-[11px] text-(--ink-soft)">
                   {participant.name.split(" ")[0]}
                 </span>
                 {participant.isAgent && (
-                  <span className="absolute -top-1 -right-1 rounded-full bg-(--lime) px-1 text-[8px] font-semibold uppercase leading-3 text-(--ink)">
-                    Bot
+                  <span className="absolute -top-1.5 -right-2 rounded-full border border-(--ink) bg-(--sheet) px-1 text-[8px] font-semibold uppercase leading-3 text-(--ink)">
+                    Agent
                   </span>
                 )}
                 {participant.isMuted && (
-                  <span className="absolute top-7 right-0 grid size-4 place-items-center rounded-full border-2 border-(--surface-2) bg-red-500">
-                    <MicrophoneOff className="h-2 w-2 text-white" />
+                  <span className="absolute top-7 right-0 grid size-4 place-items-center rounded-full border-2 border-(--sheet) bg-(--red-pen)">
+                    <MicrophoneOff className="h-2 w-2 text-(--sheet)" />
                     <span className="sr-only">muted</span>
                   </span>
                 )}
               </li>
             ))}
           </ul>
-          <span className="truncate text-xs text-(--muted-foreground)">
+          <span className="label truncate">
             {participants.length === 1
               ? "Just you"
               : `${participants.length} on the call`}
@@ -209,7 +204,7 @@ export default function VoiceControls() {
         </button>
         <button
           onClick={leave}
-          className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-red-500/18 px-3 text-[13px] font-semibold text-red-300 transition-colors hover:cursor-pointer hover:bg-red-500/28"
+          className="btn sm danger flex-1"
           title="Leave call"
           aria-label="Leave call"
         >

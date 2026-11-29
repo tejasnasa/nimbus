@@ -8,9 +8,10 @@
  * the card never joins or leaves the call, so it can be tucked away mid-call.
  *
  * The card header reads "Meeting" before the call and "In meeting" (with a live
- * dot) during it, and carries an "Open meetings" button that opens the workspace
- * settings on the Meetings tab, where past meetings, notes and action items
- * live. It is offered only where a settings dialog exists to open.
+ * dot) during it. Beside it sit a "Captions" button (during a call) that opens
+ * the workspace settings on the Captions tab, and an "Open meetings" button that
+ * opens them on the Meetings tab, where past meetings, notes and action items
+ * live. Both are offered only where a settings dialog exists to open.
  */
 "use client";
 
@@ -31,27 +32,38 @@ export default function VoiceDock() {
   const inCall = connectionState !== ConnectionState.Disconnected;
 
   return (
-    <div className="fixed bottom-20 right-6 z-40 flex flex-col items-end gap-2 font-sans">
+    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2 font-sans">
       {open && (
         <section
           aria-label="Meeting"
           data-testid="voice-card"
-          className="box-border flex w-[22rem] max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-[20px] border border-(--line-3) bg-(--surface-2) p-4.5 shadow-[0_30px_70px_rgba(0,0,0,0.5)] animate-fade-in"
+          className="sheet box-border flex w-[22rem] max-w-[calc(100vw-2rem)] flex-col gap-4 p-4.5 animate-fade-in"
         >
           <header className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+            <h2 className="label caps flex items-center gap-2">
               {inCall && (
-                <span className="lp-live size-2 rounded-full bg-(--lime)" />
+                <span className="lp-live size-2 rounded-full bg-(--red-pen)" />
               )}
               {inCall ? "In meeting" : "Meeting"}
             </h2>
             <div className="flex items-center gap-1">
+              {settings && inCall && (
+                <button
+                  type="button"
+                  aria-label="Caption settings"
+                  title="Caption settings"
+                  onClick={() => settings.open("Captions")}
+                  className="btn sm ghost"
+                >
+                  Captions
+                </button>
+              )}
               {settings && (
                 <button
                   type="button"
                   aria-label="Open meetings"
                   onClick={() => settings.open("Meetings")}
-                  className="flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] text-(--muted-foreground) hover:cursor-pointer hover:bg-(--surface-4) hover:text-(--foreground)"
+                  className="btn sm ghost"
                 >
                   Meetings <span aria-hidden="true">→</span>
                 </button>
@@ -60,7 +72,7 @@ export default function VoiceDock() {
                 type="button"
                 aria-label="Hide meeting"
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-1 text-(--muted-foreground) hover:cursor-pointer hover:bg-(--surface-4) hover:text-(--foreground)"
+                className="icon-btn !size-8"
               >
                 <CaretDown className="h-4 w-4" />
               </button>
@@ -75,15 +87,15 @@ export default function VoiceDock() {
           type="button"
           data-testid="voice-dock-toggle"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 rounded-full border border-(--line-3) bg-(--surface-2) px-4 py-2.5 text-xs font-semibold shadow-lg hover:cursor-pointer hover:border-(--violet)/50"
+          className="inline-flex h-11.5 items-center gap-2.5 rounded-full bg-(--ink) px-4 text-sm text-(--sheet) shadow-[0_14px_30px_-14px_var(--ink)] hover:cursor-pointer hover:shadow-[3px_3px_0_var(--hl)]"
         >
           {inCall ? (
             <>
-              <span className="lp-live size-2 rounded-full bg-(--lime)" />
+              <span className="lp-live size-2 rounded-full bg-(--hl)" />
               In meeting
               {isMuted && (
                 <>
-                  <MicrophoneOff className="h-3.5 w-3.5 text-red-400" />
+                  <MicrophoneOff className="h-3.5 w-3.5 text-(--hl)" />
                   <span className="sr-only">muted</span>
                 </>
               )}
@@ -93,7 +105,7 @@ export default function VoiceDock() {
               <Headphones className="h-3.5 w-3.5" />
               {voiceUsers.length > 0 ? "Join meeting" : "Start meeting"}
               {voiceUsers.length > 0 && (
-                <span className="rounded-full bg-(--lime)/15 px-1.5 text-[10px] text-(--lime)">
+                <span className="rounded-full bg-(--sheet) px-1.5 text-[11px] font-semibold text-(--ink)">
                   {voiceUsers.length}
                 </span>
               )}

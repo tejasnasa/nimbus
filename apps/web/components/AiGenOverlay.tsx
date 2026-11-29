@@ -1,15 +1,20 @@
 "use client";
 
+import Stamp from "@nimbus/ui/Stamp";
 import { useEffect, useRef } from "react";
 
 /**
  * @module web/components/AiGenOverlay
- * @description Full-pane AI generation status for a `generating:*` tab: a
- * turning two-square mark with a breathing lime core while Nimbus works, a lime
- * check on complete, a red notice on failure, three step pills (Reading,
- * Reasoning, Writing or Drawing) that follow the stage, and an auto-scrolling
- * reasoning/token log. A failed generation offers Dismiss. All motion stops
- * under `prefers-reduced-motion`.
+ * @description Full-pane status for a `generating:*` tab, on the ruled sheet.
+ * While Nimbus works a stamp presses down above the title, three step pills
+ * (Reading, Reasoning, then Writing or Drawing) follow the stage, and a
+ * "Working notes" tape shows the model's reasoning stream as it arrives. A
+ * document also shows writing lines drawing themselves on a ruled sheet (the
+ * app has no partial text to show, so the lines only signal activity); a
+ * whiteboard shows the notes alone. Done is a green slammed stamp and a note
+ * that the document opens in place; failed is a red ring, the step that
+ * stopped, what happened, and Dismiss. All motion stops under
+ * `prefers-reduced-motion`.
  */
 /** Generation progress for one `generating:*` tab. */
 export type AIGenerationState = {
@@ -20,6 +25,8 @@ export type AIGenerationState = {
   stage: "starting" | "thinking" | "error" | "complete";
   status: string;
   errorMessage?: string;
+  /** The stage the generation was in when it failed; marks the failed pill. */
+  failedStage?: "starting" | "thinking";
 };
 
 interface Props {
@@ -35,31 +42,31 @@ const STAGE_INDEX = {
   complete: 3,
 } as const;
 
-/** Colour of the pill dot and border for a step in a given condition. */
-function stepColor(failed: boolean, done: boolean, current: boolean): string {
-  if (failed) return "var(--destructive)";
-  if (done) return "var(--lime)";
-  if (current) return "var(--violet)";
-  return "var(--line-3)";
-}
+/** Widths of the placeholder writing lines, in percent. */
+const WRITING_LINES = [92, 86, 60, 96, 88, 74, 90, 52] as const;
 
 /**
- * @param props.state - Generation snapshot (stage drives mark/check/error).
+ * @param props.state - Generation snapshot (stage drives mark, pills, notes).
  * @param props.onDismissError - Removes the failed GENERATING tab.
  */
 export function AiGenOverlay({ state, onDismissError }: Props) {
-  const reasoningRef = useRef<HTMLDivElement>(null);
+  const notesRef = useRef<HTMLDivElement>(null);
   const isMarkdown = state.type === "MARKDOWN";
   const failed = state.stage === "error";
   const complete = state.stage === "complete";
-  const showLogPanel = isMarkdown
+  const running = !failed && !complete;
+  const stageIndex = STAGE_INDEX[state.stage];
+  const failedIndex = failed
+    ? STAGE_INDEX[state.failedStage ?? "starting"]
+    : -1;
+  const verb = isMarkdown ? "writing" : "drawing";
+  const showNotes = isMarkdown
     ? state.thinkingTokens.length > 0
     : state.stage !== "error";
-  const stageIndex = STAGE_INDEX[state.stage];
 
   useEffect(() => {
-    if (reasoningRef.current) {
-      reasoningRef.current.scrollTop = reasoningRef.current.scrollHeight;
+    if (notesRef.current) {
+      notesRef.current.scrollTop = notesRef.current.scrollHeight;
     }
   }, [state.thinkingTokens]);
 
@@ -69,190 +76,190 @@ export function AiGenOverlay({ state, onDismissError }: Props) {
     isMarkdown ? "Writing" : "Drawing",
   ] as const;
 
-  const glow = failed
-    ? "radial-gradient(circle, rgba(239,68,68,0.14), transparent 62%)"
-    : complete
-      ? "radial-gradient(circle, rgba(124,207,0,0.16), transparent 62%)"
-      : "radial-gradient(circle, rgba(124,58,237,0.22), transparent 62%)";
-
   return (
-    <div
-      className="relative h-full overflow-hidden font-sans animate-fade-in"
-      style={{
-        backgroundImage:
-          "linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px)",
-        backgroundSize: "40px 40px",
-      }}
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-55 left-1/2 size-160 -translate-x-1/2 rounded-full"
-        style={{ background: glow }}
-      />
-
-      <div className="relative z-10 flex h-full flex-col items-center gap-7.5 overflow-y-auto px-6 py-12 md:px-10">
-        <div className="flex flex-col items-center gap-4.5 text-center animate-slide-up">
-          <div className="relative size-30">
-            {failed ? (
-              <div className="ws-shake absolute inset-3 grid place-items-center rounded-full border-2 border-(--destructive) bg-(--destructive)/8">
-                <svg
-                  width="40"
-                  height="40"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--destructive)"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 7v6M12 17h.01" />
-                </svg>
-              </div>
-            ) : complete ? (
-              <div className="lp-pop absolute inset-3 grid place-items-center rounded-full border-2 border-(--lime) bg-(--lime)/10">
-                <svg
-                  width="44"
-                  height="44"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--lime)"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-              </div>
-            ) : (
-              <svg
-                width="120"
-                height="120"
-                viewBox="0 0 120 120"
-                className="absolute inset-0"
-                aria-hidden="true"
-              >
-                <rect
-                  className="ws-spin-a"
-                  x="18"
-                  y="18"
-                  width="62"
-                  height="62"
-                  rx="18"
-                  fill="none"
-                  stroke="var(--violet)"
-                  strokeWidth="5"
-                />
-                <rect
-                  className="ws-spin-b"
-                  x="40"
-                  y="40"
-                  width="62"
-                  height="62"
-                  rx="18"
-                  fill="none"
-                  stroke="var(--violet)"
-                  strokeWidth="5"
-                  opacity="0.8"
-                />
-                <circle
-                  className="ws-breathe"
-                  cx="60"
-                  cy="60"
-                  r="12"
-                  fill="var(--lime)"
-                />
-              </svg>
-            )}
+    <div className="relative grid h-full content-start justify-items-center gap-5.5 overflow-y-auto bg-(--sheet-under) px-6 pt-9 pb-10 font-sans animate-fade-in md:px-10">
+      <div className="grid justify-items-center gap-3 text-center">
+        {failed ? (
+          <svg
+            width="84"
+            height="84"
+            viewBox="0 0 64 64"
+            aria-hidden="true"
+            className="ws-shake text-(--red-pen)"
+          >
+            <circle
+              cx="32"
+              cy="32"
+              r="27"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="5"
+              strokeDasharray="120 50"
+              strokeLinecap="round"
+            />
+            <path
+              d="M32 19v16M32 43h.01"
+              stroke="currentColor"
+              strokeWidth="5"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </svg>
+        ) : complete ? (
+          <div className="slam text-(--green-pen)">
+            <Stamp size={96} />
           </div>
-
-          <div className="flex flex-col gap-2">
-            <p className="font-mono text-xs uppercase tracking-[0.12em] text-(--muted-foreground)">
-              {isMarkdown ? "Rich Text Document" : "Canvas"}
-            </p>
-            <h2 className="font-display text-[34px] font-semibold tracking-[-0.03em] text-(--foreground)">
-              {failed
-                ? `Couldn't finish "${state.label}"`
-                : complete
-                  ? `Created "${state.label}"`
-                  : `Creating "${state.label}"`}
-            </h2>
-            <p role="status" className="text-[15px] text-(--text-body)">
-              {state.errorMessage || state.status || "Preparing generation..."}
-            </p>
+        ) : (
+          <div className="pressing text-(--ink)">
+            <Stamp size={96} />
           </div>
-        </div>
-
+        )}
+        <p className="label caps">
+          {failed ? "Nimbus stopped" : complete ? "Done" : `Nimbus is ${verb}`}
+        </p>
+        <h2 className="h2">
+          {failed ? (
+            <>
+              Couldn&apos;t {isMarkdown ? "write" : "draw"}{" "}
+              <em>“{state.label}”</em>
+            </>
+          ) : complete ? (
+            <>
+              <em>“{state.label}”</em> is ready
+            </>
+          ) : (
+            <em>{state.label}</em>
+          )}
+        </h2>
+        <p role="status" className="text-[14.5px] text-(--ink-soft)">
+          {complete
+            ? "It opens in place of this screen."
+            : state.errorMessage || state.status || "Preparing generation..."}
+        </p>
         <ul
-          className="flex flex-wrap justify-center gap-2"
+          className="flex flex-wrap justify-center gap-2.5"
           aria-label="Progress"
         >
           {steps.map((label, i) => {
-            const done = !failed && stageIndex > i;
+            const passed = !failed ? stageIndex > i : failedIndex > i;
             const current = !failed && stageIndex === i;
-            const color = stepColor(failed, done, current);
+            const stopped = failedIndex === i;
+            const tone = stopped
+              ? "border-(--red-pen) text-(--red-pen)"
+              : current
+                ? "border-(--ink) bg-(--ink) text-(--sheet)"
+                : passed
+                  ? "border-(--ink) text-(--ink)"
+                  : "border-(--rule-strong) text-(--pencil)";
             return (
               <li
                 key={label}
-                className="inline-flex items-center gap-2 rounded-full border bg-(--surface-1) px-3 py-1.75 text-[13px] transition-colors duration-300"
-                style={{
-                  borderColor:
-                    done || current || failed ? color : "var(--line-2)",
-                  color:
-                    done || current
-                      ? "var(--foreground)"
-                      : "var(--muted-foreground)",
-                }}
+                aria-current={current ? "step" : undefined}
+                className={`inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-[13.5px] transition-colors duration-300 ${current ? "" : "bg-(--field)"} ${tone}`}
               >
                 <span
-                  className="size-1.75 rounded-full transition-colors duration-300"
-                  style={{ background: color }}
-                />
+                  className="grid size-3.25 place-items-center rounded-(--r) border-[1.5px] border-current"
+                  aria-hidden="true"
+                >
+                  {passed && (
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="9"
+                      height="9"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M4 12.5l5 5L20 6.5" />
+                    </svg>
+                  )}
+                  {stopped && (
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="9"
+                      height="9"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    >
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  )}
+                </span>
                 {label}
               </li>
             );
           })}
         </ul>
-
-        {showLogPanel && (
-          <div className="box-border flex w-full max-w-190 flex-col gap-3 rounded-[20px] border border-(--line-2) bg-(--surface-1)/90 p-4.5 backdrop-blur-sm animate-fade-in">
-            <div className="flex flex-col gap-0.5">
-              <h3 className="text-sm font-semibold text-(--foreground)">
-                {isMarkdown ? "Reasoning log" : "Generation log"}
-              </h3>
-              <p className="text-xs text-(--muted-foreground)">
-                {isMarkdown
-                  ? "Model reasoning from the API."
-                  : "Model reasoning while the diagram is planned."}
-              </p>
-            </div>
-            <div
-              ref={reasoningRef}
-              className="h-57.5 overflow-y-auto rounded-xl bg-(--ink) p-3.5 scrollbar-thin"
-            >
-              <pre className="whitespace-pre-wrap font-mono text-xs leading-[1.75] text-(--muted-foreground)">
-                {state.thinkingTokens || "Waiting for reasoning…"}
-                {state.stage !== "error" && state.thinkingTokens.length > 0 && (
-                  <span className="animate-typewriter-blink text-(--violet)">
-                    |
-                  </span>
-                )}
-              </pre>
-            </div>
-          </div>
-        )}
-
-        {failed && (
-          <div className="flex justify-center animate-slide-up">
-            <button
-              className="min-h-11 rounded-[11px] border border-(--line-3) px-4.5 text-sm text-(--foreground) transition-colors hover:cursor-pointer hover:bg-(--surface-3)"
-              onClick={onDismissError}
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
       </div>
+
+      {failed && (
+        <div className="grid w-full max-w-130 justify-items-center gap-4">
+          <div className="sheet w-full border-l-3 border-l-(--red-pen) p-5 text-left">
+            <p className="label caps text-(--red-pen)">What happened</p>
+            <p className="mt-1.5 text-[14px]">
+              Nothing was added to the workspace. Ask @nimbus again in chat to
+              try again.
+            </p>
+          </div>
+          <button type="button" className="btn" onClick={onDismissError}>
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {running && (
+        <div
+          className={`grid w-full max-w-245 items-start gap-6 ${isMarkdown && showNotes ? "md:grid-cols-[1fr_330px]" : ""}`}
+        >
+          {isMarkdown && (
+            <article
+              aria-hidden="true"
+              className="sheet ruled min-h-105 px-12 py-9"
+            >
+              <p className="label caps mb-5.5">
+                Draft · lines appear as it writes
+              </p>
+              <p className="mb-6.5 font-serif text-[30px] leading-[1.1]">
+                <em>{state.label}</em>
+              </p>
+              {WRITING_LINES.map((width, i) => (
+                <div
+                  key={i}
+                  className={`write-line ${i % 3 === 2 ? "soft" : ""}`}
+                  style={{ width: `${width}%`, animationDelay: `${i * 0.35}s` }}
+                />
+              ))}
+            </article>
+          )}
+          {showNotes && (
+            <aside className="sheet mx-auto w-full max-w-130 overflow-hidden md:mx-0">
+              <div className="flex items-center justify-between border-b border-dashed border-(--rule-strong) px-4 py-3">
+                <h3 className="label caps">Working notes</h3>
+                <span className="label">
+                  {isMarkdown ? "reasoning" : "planning the diagram"}
+                </span>
+              </div>
+              <div
+                ref={notesRef}
+                className="scrollbar-thin h-80 overflow-y-auto px-4 py-3.5"
+              >
+                <pre className="whitespace-pre-wrap font-mono text-[12.5px] leading-[1.75] text-(--ink-soft)">
+                  {state.thinkingTokens || "Waiting for reasoning…"}
+                  {state.thinkingTokens.length > 0 && (
+                    <span className="animate-typewriter-blink text-(--ink)">
+                      |
+                    </span>
+                  )}
+                </pre>
+              </div>
+            </aside>
+          )}
+        </div>
+      )}
     </div>
   );
 }

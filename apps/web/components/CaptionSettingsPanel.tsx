@@ -17,6 +17,7 @@ import Select from "@nimbus/ui/Select";
 import { CAPTION_LANGUAGES } from "@nimbus/utils";
 import {
   CAPTION_SIZE_CLASS,
+  captionSurfaceClass,
   useCaptionPrefs,
   type CaptionSize,
 } from "../hooks/useCaptionPrefs";
@@ -50,20 +51,20 @@ const SAMPLE_LINES = [
 export default function CaptionSettingsPanel({ userId }: { userId: string }) {
   const { prefs, update } = useCaptionPrefs(userId);
 
-  const surface = prefs.highContrast
-    ? "bg-black text-white border-white"
-    : "bg-(--background)/90 text-(--foreground) border-(--line-2)";
+  const surface = captionSurfaceClass(prefs.highContrast);
 
   return (
-    <div className="space-y-5" data-testid="caption-settings-panel">
-      <p className="text-sm text-(--muted-foreground)">
-        How live captions look for you during a call. This is saved in this
-        browser and only affects what you see.
+    <div data-testid="caption-settings-panel">
+      <p className="mb-2 text-sm text-(--ink-soft)">
+        Saved in this browser, and only affects what you see.
       </p>
 
-      <div className="space-y-2">
-        <h2 className="font-display text-base font-semibold">Text size</h2>
-        <div className="flex gap-2" role="group" aria-label="Text size">
+      <div className="row">
+        <div>
+          <div className="k">Caption size</div>
+          <div className="v">Applies only on this device.</div>
+        </div>
+        <div className="seg" role="group" aria-label="Text size">
           {SIZES.map(({ value, label }) => (
             <button
               key={value}
@@ -71,11 +72,6 @@ export default function CaptionSettingsPanel({ userId }: { userId: string }) {
               aria-pressed={prefs.size === value}
               data-testid={`caption-size-${value}`}
               onClick={() => update({ size: value })}
-              className={`rounded-lg border px-3 py-1.5 text-sm transition-colors hover:cursor-pointer ${
-                prefs.size === value
-                  ? "border-(--violet) bg-(--violet)/15 text-(--foreground)"
-                  : "border-(--line-2) hover:bg-(--surface-3)"
-              }`}
             >
               {label}
             </button>
@@ -83,68 +79,87 @@ export default function CaptionSettingsPanel({ userId }: { userId: string }) {
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm hover:cursor-pointer">
+      <label className="row cursor-pointer">
+        <div>
+          <div className="k">High contrast (ink on paper)</div>
+          <div className="v">
+            A paper card with a heavy ink border instead of the ink bar.
+          </div>
+        </div>
         <input
           type="checkbox"
-          className="size-4 accent-(--lime)"
+          className="size-4 accent-(--ink)"
           data-testid="caption-high-contrast"
           checked={prefs.highContrast}
           onChange={(e) => update({ highContrast: e.target.checked })}
         />
-        High contrast (white on black)
       </label>
 
-      <Select
-        id="caption-lines"
-        label="Lines on screen"
-        value={String(prefs.lines)}
-        onChange={(value) => update({ lines: value === "6" ? 6 : 3 })}
-        options={[
-          { value: "3", label: "3 lines" },
-          { value: "6", label: "6 lines" },
-        ]}
-        className="max-w-48"
-      />
+      <div className="row">
+        <p className="v">How many caption lines stay on screen.</p>
+        <Select
+          id="caption-lines"
+          label="Lines on screen"
+          value={String(prefs.lines)}
+          onChange={(value) => update({ lines: value === "6" ? 6 : 3 })}
+          options={[
+            { value: "3", label: "3 lines" },
+            { value: "6", label: "6 lines" },
+          ]}
+          className="w-44"
+        />
+      </div>
 
-      <Select
-        id="caption-language"
-        label="Caption language"
-        value={prefs.language ?? ORIGINAL}
-        onChange={(value) =>
-          update({ language: value === ORIGINAL ? null : value })
-        }
-        options={LANGUAGE_OPTIONS}
-        className="max-w-64"
-      />
-      <p className="-mt-3 text-xs text-(--muted-foreground)">
-        Captions are translated for you during a call. Until a translation
-        arrives you see the original, and hovering or focusing a translated line
-        shows what was said.
-      </p>
+      <div className="row">
+        <div>
+          <div className="v">
+            Captions are translated for you; others see their own language.
+            Until a translation arrives you see the original, and hovering or
+            focusing a translated line shows what was said.
+          </div>
+        </div>
+        <Select
+          id="caption-language"
+          label="Caption language"
+          value={prefs.language ?? ORIGINAL}
+          onChange={(value) =>
+            update({ language: value === ORIGINAL ? null : value })
+          }
+          options={LANGUAGE_OPTIONS}
+          className="w-64 shrink-0"
+        />
+      </div>
 
-      <label className="flex items-center gap-2 text-sm hover:cursor-pointer">
+      <label className="row cursor-pointer">
+        <div>
+          <div className="k">
+            Mute Nimbus&apos;s voice for me
+          </div>
+          <div className="v">Its answers still show in captions.</div>
+        </div>
         <input
           type="checkbox"
-          className="size-4 accent-(--lime)"
+          className="size-4 accent-(--ink)"
           data-testid="caption-mute-assistant"
           checked={prefs.muteAssistant}
           onChange={(e) => update({ muteAssistant: e.target.checked })}
         />
-        Mute Nimbus&apos;s voice for me (its answers still show in captions)
       </label>
 
-      <div className="space-y-2">
-        <h2 className="font-display text-base font-semibold">Preview</h2>
+      <div className="mt-4 space-y-2">
+        <h2 className="label caps">Preview</h2>
         <div
           data-testid="caption-preview"
-          className={`rounded-xl border p-3 shadow-lg ${surface}`}
+          className={`rounded-(--r) px-5 py-3.5 font-serif ${surface}`}
         >
           <div
             className={`flex flex-col gap-1 ${CAPTION_SIZE_CLASS[prefs.size]}`}
           >
             {SAMPLE_LINES.slice(-prefs.lines).map((line, index) => (
               <p key={index} data-testid="caption-preview-line">
-                <span className="font-semibold">{line.speaker}: </span>
+                <span className="font-mono text-[0.75em] font-medium uppercase tracking-[0.08em] opacity-70">
+                  {line.speaker}:{" "}
+                </span>
                 {line.text}
               </p>
             ))}

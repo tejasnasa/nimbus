@@ -40,7 +40,7 @@ const loginEmail = () => within(loginCard()).getByPlaceholderText("tejas@example
 const loginPassword = () => within(loginCard()).getByPlaceholderText("••••••••");
 const signupName = () => within(signupCard()).getByPlaceholderText("Tejas Nasa");
 const signupEmail = () => within(signupCard()).getByPlaceholderText("tejas@example.com");
-const signupPassword = () => within(signupCard()).getByPlaceholderText("••••••••");
+const signupPassword = () => within(signupCard()).getByPlaceholderText("At least 8 characters");
 const forgotEmail = () => within(forgotCard()).getByPlaceholderText("tejas@example.com");
 
 /** Captures the JSON body of every request to `path`. */
@@ -150,7 +150,7 @@ describe("FormSwitch", () => {
       render(<FormSwitch />);
 
       await user.click(
-        within(loginCard()).getByRole("button", { name: /Sign up/ }),
+        within(loginCard()).getByRole("button", { name: /Create an account/ }),
       );
 
       expect(
@@ -164,7 +164,7 @@ describe("FormSwitch", () => {
       render(<FormSwitch />);
 
       await user.click(
-        within(loginCard()).getByRole("button", { name: /Sign up/ }),
+        within(loginCard()).getByRole("button", { name: /Create an account/ }),
       );
       await user.type(signupName(), "Ada Lovelace");
       await user.type(signupEmail(), "ada@example.com");
@@ -185,7 +185,7 @@ describe("FormSwitch", () => {
       render(<FormSwitch />);
 
       await user.click(
-        within(loginCard()).getByRole("button", { name: /Sign up/ }),
+        within(loginCard()).getByRole("button", { name: /Create an account/ }),
       );
       await user.type(signupName(), "Ada Lovelace");
       await user.type(signupEmail(), "ada@example.com");
@@ -210,7 +210,7 @@ describe("FormSwitch", () => {
       render(<FormSwitch />);
 
       await user.click(
-        within(loginCard()).getByRole("button", { name: /Sign up/ }),
+        within(loginCard()).getByRole("button", { name: /Create an account/ }),
       );
       await user.type(signupName(), "Ada Lovelace");
       await user.type(signupEmail(), "ada@example.com");
@@ -230,7 +230,7 @@ describe("FormSwitch", () => {
       render(<FormSwitch />);
 
       await user.click(
-        within(loginCard()).getByRole("button", { name: "Forgot password?" }),
+        within(loginCard()).getByRole("button", { name: "Forgot your password?" }),
       );
       await user.type(forgotEmail(), "ada@example.com");
       await user.click(
@@ -248,14 +248,14 @@ describe("FormSwitch", () => {
       render(<FormSwitch />);
 
       await user.click(
-        within(loginCard()).getByRole("button", { name: /Sign up/ }),
+        within(loginCard()).getByRole("button", { name: /Create an account/ }),
       );
       await user.type(signupEmail(), "ada@example.com");
       await user.click(
         within(signupCard()).getByRole("button", { name: /Sign in/ }),
       );
       await user.click(
-        within(loginCard()).getByRole("button", { name: /Sign up/ }),
+        within(loginCard()).getByRole("button", { name: /Create an account/ }),
       );
 
       expect(signupEmail()).toHaveValue("ada@example.com");

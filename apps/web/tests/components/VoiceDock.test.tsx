@@ -107,6 +107,30 @@ describe("VoiceDock", () => {
     expect(settings.current.open).toHaveBeenCalledWith("Meetings");
   });
 
+  it("opens the workspace settings on the Captions tab during a call", async () => {
+    const user = userEvent.setup();
+    voice.current.connectionState = "connected";
+    settings.current = { open: vi.fn(), close: vi.fn() };
+    render(<VoiceDock />);
+
+    await user.click(screen.getByTestId("voice-dock-toggle"));
+    await user.click(screen.getByRole("button", { name: "Caption settings" }));
+
+    expect(settings.current.open).toHaveBeenCalledWith("Captions");
+  });
+
+  it("offers no Captions shortcut before joining the call", async () => {
+    const user = userEvent.setup();
+    settings.current = { open: vi.fn(), close: vi.fn() };
+    render(<VoiceDock />);
+
+    await user.click(screen.getByTestId("voice-dock-toggle"));
+
+    expect(
+      screen.queryByRole("button", { name: "Caption settings" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("omits the Meetings shortcut where there are no settings to open", async () => {
     const user = userEvent.setup();
     render(<VoiceDock />);

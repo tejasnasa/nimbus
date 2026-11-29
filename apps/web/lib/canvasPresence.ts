@@ -45,8 +45,8 @@ export function collaboratorFromPointer(event: PointerMessage): Collaborator {
     id: event.user.userId,
     socketId: event.socketId as SocketId,
     avatarUrl: event.user.image ?? undefined,
-    // Dark text on the cursor label: the palette is light enough for it.
-    color: { background: event.user.color, stroke: "#111827" },
+    // Excalidraw needs literal colours: ink-coloured text on the cursor label.
+    color: { background: event.user.color, stroke: "#1b2747" },
   };
 }
 

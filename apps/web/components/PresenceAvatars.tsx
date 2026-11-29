@@ -29,9 +29,9 @@ export default function PresenceAvatars({ peers }: { peers: PresencePeer[] }) {
       role="group"
       aria-label={alsoEditingLabel(peers)}
       data-testid="presence-avatars"
-      className="flex items-center gap-3"
+      className="flex items-center gap-2.5"
     >
-      <span aria-hidden="true" className="text-xs text-(--muted-foreground)">
+      <span aria-hidden="true" className="label">
         Also editing
       </span>
       <div className="flex items-center -space-x-1.5">
@@ -57,7 +57,7 @@ export default function PresenceAvatars({ peers }: { peers: PresencePeer[] }) {
           <div
             title={hidden.map((peer) => peer.name).join(", ")}
             data-testid="presence-overflow"
-            className="z-10 flex size-6.5 items-center justify-center rounded-full border-2 border-(--background) bg-(--surface-4) text-[10px] font-bold text-(--muted-foreground)"
+            className="z-10 flex size-6.5 items-center justify-center rounded-full border-2 border-(--sheet) bg-(--ink-soft) text-[10px] font-semibold text-(--sheet)"
           >
             +{hidden.length}
           </div>

@@ -381,7 +381,7 @@ describe("Documents tab: search", () => {
     const result = await screen.findByTestId("document-hit");
     expect(queries).toEqual([`${workspace.id}|pump`]);
     expect(within(result).getByText("Readme")).toBeInTheDocument();
-    expect(within(result).getByText("MARKDOWN")).toBeInTheDocument();
+    expect(within(result).getByText("Document")).toBeInTheDocument();
     expect(result.querySelector("mark")).toHaveTextContent("pump");
     expect(result).toHaveTextContent("restart the pump first");
   });

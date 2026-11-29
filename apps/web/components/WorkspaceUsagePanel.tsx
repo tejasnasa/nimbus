@@ -65,7 +65,7 @@ export default function WorkspaceUsagePanel({
 
   return (
     <div className="space-y-6" data-testid="workspace-usage-panel">
-      <p className="text-sm text-(--muted-foreground)">
+      <p className="text-sm text-(--pencil)">
         Every model call made in this workspace, estimated from list prices.
         {usage.totals ? ` Totals are for ${usage.totals.month} (UTC).` : ""}
       </p>
@@ -121,7 +121,7 @@ export default function WorkspaceUsagePanel({
       {usage.error && (
         <p
           role="alert"
-          className="text-xs text-(--destructive)"
+          className="text-xs text-(--red-pen)"
           data-testid="usage-error"
         >
           {usage.error}
@@ -134,7 +134,7 @@ export default function WorkspaceUsagePanel({
         <LogoSpinner label="Loading usage…" centered />
       ) : usage.calls.length === 0 ? (
         <p
-          className="text-sm text-(--muted-foreground)"
+          className="text-sm text-(--pencil)"
           data-testid="usage-empty"
         >
           No calls match.
@@ -144,7 +144,7 @@ export default function WorkspaceUsagePanel({
           className={`overflow-x-auto transition-opacity ${usage.loading ? "opacity-50" : ""}`}
         >
           <table className="w-full text-left text-xs" data-testid="usage-table">
-            <thead className="text-(--muted-foreground)">
+            <thead className="text-(--pencil)">
               <tr>
                 <th className="py-1 pr-3">Time</th>
                 <th className="py-1 pr-3">Member</th>
@@ -162,7 +162,7 @@ export default function WorkspaceUsagePanel({
                 <tr
                   key={call.id}
                   data-testid={`usage-row-${call.id}`}
-                  className="border-t border-(--line-2)"
+                  className="border-t border-(--rule)"
                 >
                   <td className="py-1 pr-3 whitespace-nowrap">
                     {new Date(call.createdAt).toLocaleString()}
@@ -211,11 +211,11 @@ function StatTile({
   return (
     <div
       data-testid={`usage-tile-${label}`}
-      className="rounded-xl border border-(--line-2) bg-(--panel) px-3 py-2"
+      className="rounded-(--r) border border-(--rule) bg-(--field) px-3 py-2"
     >
-      <p className="text-xs capitalize text-(--muted-foreground)">{label}</p>
+      <p className="text-xs capitalize text-(--pencil)">{label}</p>
       <p className="text-lg font-semibold">{value}</p>
-      <p className="text-[11px] text-(--muted-foreground)">{detail}</p>
+      <p className="text-[11px] text-(--pencil)">{detail}</p>
     </div>
   );
 }

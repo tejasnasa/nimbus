@@ -2,6 +2,7 @@
 
 import AlertDialog from "@nimbus/ui/AlertDialog";
 import Error from "@nimbus/ui/icons/Error";
+import Spinner from "@nimbus/ui/Spinner";
 import { useRef, useState } from "react";
 import type { ClientDocument } from "../api/document";
 import {
@@ -35,25 +36,19 @@ const IMAGE_TO_DIAGRAM_MESSAGE = "@nimbus turn this into a diagram";
 type Mode = "blank" | "image";
 type DocType = "MARKDOWN" | "CANVAS";
 
-const MODES: { id: Mode; label: string; hint: string; glyph: string }[] = [
-  { id: "blank", label: "Blank", hint: "Start from nothing", glyph: "+" },
+const MODES: { id: Mode; label: string; hint: string }[] = [
+  { id: "blank", label: "Blank", hint: "Start from nothing" },
   {
     id: "image",
     label: "From an image",
     hint: "Turn a sketch into a board",
-    glyph: "▣",
   },
 ];
 
-const TYPES: { id: DocType; label: string; code: string; color: string }[] = [
-  { id: "MARKDOWN", label: "Doc", code: "DOC", color: "text-(--violet)" },
-  { id: "CANVAS", label: "Whiteboard", code: "BRD", color: "text-(--lime)" },
+const TYPES: { id: DocType; label: string; hint: string }[] = [
+  { id: "MARKDOWN", label: "Document", hint: "Rich text, written together live." },
+  { id: "CANVAS", label: "Whiteboard", hint: "Shapes, arrows, sticky notes." },
 ];
-
-const SECONDARY_BUTTON =
-  "min-h-11 rounded-[11px] border border-(--line-3) bg-transparent px-4 text-sm text-(--foreground) transition-colors hover:cursor-pointer hover:bg-(--surface-3)";
-const PRIMARY_BUTTON =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[11px] bg-(--brand) px-4.5 text-sm font-semibold text-white transition-colors hover:cursor-pointer hover:bg-(--brand)/90 disabled:cursor-default disabled:opacity-60";
 
 /**
  * @param props.workspaceId - Workspace the document is created in.
@@ -106,24 +101,25 @@ export default function NewDocumentDialog({
   return (
     <AlertDialog
       trigger={
-        <button
-          type="button"
-          className="min-h-10.5 rounded-[11px] bg-(--brand) px-4 text-sm font-semibold text-white transition-colors hover:cursor-pointer hover:bg-(--brand)/90"
-        >
-          + New document
+        <button type="button" className="btn sm primary">
+          <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          New document
         </button>
       }
     >
       <div
         aria-label="New document"
-        className="relative z-50 box-border flex w-[min(620px,calc(100vw-40px))] flex-col gap-5 rounded-[22px] border border-(--line-3) bg-(--surface-1) p-6.5 font-sans shadow-[0_50px_120px_rgba(0,0,0,0.65)]"
+        className="dialog sheet relative z-50 w-[min(560px,calc(100vw-32px))]"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-col gap-1.5">
-            <h2 className="font-display text-[26px] font-semibold tracking-[-0.02em]">
-              New document
+        <div className="dialog-head">
+          <div>
+            <p className="label caps">Documents</p>
+            <h2 className="h3">
+              New <em>document</em>
             </h2>
-            <p className="text-sm text-(--muted-foreground)">
+            <p className="mt-1.5 text-sm text-(--ink-soft)">
               Start blank, or turn a photo of a sketch into a board.
             </p>
           </div>
@@ -131,13 +127,15 @@ export default function NewDocumentDialog({
             type="button"
             aria-label="Close"
             data-alert-dialog-close
-            className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-(--surface-4) text-lg text-(--text-body) transition-colors hover:cursor-pointer hover:text-(--foreground)"
+            className="icon-btn"
           >
-            ×
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
 
-        <div role="tablist" className="grid grid-cols-2 gap-2">
+        <div role="tablist" className="seg w-fit">
           {MODES.map((m) => {
             const on = m.id === mode;
             return (
@@ -146,43 +144,38 @@ export default function NewDocumentDialog({
                 type="button"
                 role="tab"
                 aria-selected={on}
+                aria-pressed={on}
+                title={m.hint}
                 onClick={() => {
                   setMode(m.id);
                   if (m.id === "image") pickType("CANVAS");
                 }}
-                className={`flex flex-col items-start gap-1.5 rounded-[14px] border p-3.5 text-left transition-colors duration-200 hover:cursor-pointer ${
-                  on
-                    ? "border-(--violet) bg-(--violet)/10"
-                    : "border-(--line-2) bg-(--panel)"
-                }`}
               >
-                <span
-                  className={`grid size-7.5 place-items-center rounded-[9px] text-[15px] transition-colors duration-200 ${
-                    on
-                      ? "bg-(--brand) text-white"
-                      : "bg-(--surface-4) text-(--muted-foreground)"
-                  }`}
-                >
-                  {m.glyph}
-                </span>
-                <span className="text-sm font-semibold">{m.label}</span>
-                <span className="text-xs text-(--muted-foreground)">
-                  {m.hint}
-                </span>
+                {m.label}
               </button>
             );
           })}
         </div>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <form onSubmit={onSubmit} className="grid gap-5">
           <input type="hidden" {...register("workspaceId")} />
           <input type="hidden" {...register("type")} />
 
-          <div className="flex flex-col gap-2">
-            <span className="text-[13px] font-medium text-(--text-soft)">
-              Type
-            </span>
-            <div className="flex gap-2">
+          {!isImage && (
+            <div className="field animate-fade-in">
+              <label htmlFor="docTitle">Title</label>
+              <input
+                id="docTitle"
+                placeholder="My Awesome Document"
+                className={authInputClass}
+                {...register("title")}
+              />
+            </div>
+          )}
+
+          <div className="grid gap-2">
+            <span className="text-[13px] font-medium">Type</span>
+            <div className="grid grid-cols-2 gap-3">
               {TYPES.map((t) => {
                 const on = t.id === type;
                 const locked = isImage && t.id === "MARKDOWN";
@@ -190,43 +183,24 @@ export default function NewDocumentDialog({
                   <button
                     key={t.id}
                     type="button"
-                    aria-pressed={on}
+                    role="radio"
+                    aria-checked={on}
                     disabled={isImage}
                     onClick={() => pickType(t.id)}
-                    className={`flex min-h-11 flex-1 items-center gap-2.5 rounded-[11px] border px-3.5 text-sm transition-colors duration-200 hover:cursor-pointer disabled:cursor-not-allowed ${
-                      on
-                        ? "border-(--violet) bg-(--violet)/10"
-                        : "border-(--line-2) bg-transparent"
-                    } ${locked ? "opacity-50" : ""}`}
+                    className={`opt disabled:cursor-not-allowed ${locked ? "opacity-50" : ""}`}
                   >
-                    <span
-                      className={`rounded-sm bg-(--surface-4) px-1.5 py-0.75 font-mono text-[9px] font-bold ${t.color}`}
-                    >
-                      {t.code}
+                    <span className="radio" aria-hidden="true" />
+                    <span>
+                      <span className="block font-semibold">{t.label}</span>
+                      <span className="block text-[13px] text-(--ink-soft)">
+                        {t.hint}
+                      </span>
                     </span>
-                    {t.label}
                   </button>
                 );
               })}
             </div>
           </div>
-
-          {!isImage && (
-            <div className="flex flex-col gap-2 animate-fade-in">
-              <label
-                htmlFor="docTitle"
-                className="text-[13px] font-medium text-(--text-soft)"
-              >
-                Title
-              </label>
-              <input
-                id="docTitle"
-                placeholder="My Awesome Document"
-                className={`${authInputClass} bg-(--panel)`}
-                {...register("title")}
-              />
-            </div>
-          )}
 
           <input
             ref={imageInputRef}
@@ -241,11 +215,12 @@ export default function NewDocumentDialog({
           />
 
           {isImage && (
-            <div className="flex flex-col gap-2 animate-fade-in">
+            <div className="grid gap-2 animate-fade-in">
               <button
                 type="button"
                 data-testid="doc-from-image"
                 disabled={uploading}
+                aria-busy={uploading || undefined}
                 onClick={() => imageInputRef.current?.click()}
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -257,78 +232,73 @@ export default function NewDocumentDialog({
                   setDragging(false);
                   void handleImageToDiagram(e.dataTransfer.files?.[0]);
                 }}
-                className={`relative flex h-42.5 flex-col items-center justify-center gap-2.5 rounded-[14px] bg-(--panel) text-center transition-colors hover:cursor-pointer disabled:cursor-wait ${
-                  dragging ? "bg-(--violet)/10" : ""
+                className={`flex h-42.5 flex-col items-center justify-center gap-2.5 rounded-(--r) border-[1.5px] border-dashed border-(--rule-strong) text-center transition-colors hover:cursor-pointer disabled:cursor-wait ${
+                  dragging ? "bg-(--hl)/20" : "bg-(--field)"
                 }`}
               >
-                <svg className="absolute inset-0 size-full" aria-hidden="true">
-                  <rect
-                    x="1"
-                    y="1"
-                    style={{
-                      width: "calc(100% - 2px)",
-                      height: "calc(100% - 2px)",
-                    }}
-                    rx="14"
-                    fill="none"
-                    stroke="var(--line-3)"
-                    strokeWidth="1.5"
-                    strokeDasharray="8 6"
-                    className="ws-dash"
-                  />
-                </svg>
                 <svg
                   width="30"
                   height="30"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="var(--violet)"
+                  stroke="currentColor"
                   strokeWidth="1.6"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="relative"
+                  className="text-(--ink)"
                   aria-hidden="true"
                 >
-                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <rect x="3" y="4" width="18" height="16" rx="1" />
                   <circle cx="9" cy="10" r="2" />
                   <path d="M21 16l-5-5-9 9" />
                 </svg>
-                <span className="relative text-[15px] font-medium">
+                <span className="inline-flex items-center gap-2 text-[15px] font-medium">
                   {uploading ? (
-                    "Uploading…"
+                    <>
+                      <Spinner size={16} />
+                      Uploading…
+                    </>
                   ) : (
                     <>
                       Drop a photo of a sketch, or{" "}
-                      <span className="text-(--violet-soft)">browse</span>
+                      <span className="underline">browse</span>
                     </>
                   )}
                 </span>
-                <span className="relative px-6 text-xs text-(--muted-foreground)">
+                <span className="px-6 text-xs text-(--pencil)">
                   Nimbus reads the boxes, arrows and labels and draws them as a
                   board.
                 </span>
               </button>
               {imageUpload.state.status === "error" && (
-                <p role="alert" className="text-xs text-(--destructive)">
+                <p role="alert" className="text-xs text-(--red-pen)">
                   {imageUpload.state.message}
                 </p>
               )}
             </div>
           )}
 
-          {!isImage && firstError && (
-            <div className="flex items-center gap-2 rounded-lg border border-(--destructive)/20 bg-(--destructive)/10 px-3 py-2">
-              <Error className="size-4 shrink-0 text-(--destructive)" />
-              <span className="text-xs text-(--destructive)">{firstError}</span>
+          {!isImage && (
+            <div className="note flex items-start gap-2.5 !border-(--hl) !bg-(--hl)/15">
+              <svg className="icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+              </svg>
+              <div>
+                <b>Or ask in chat.</b> “@nimbus write a launch plan” makes one
+                for you.
+              </div>
             </div>
           )}
 
-          <div className="flex justify-end gap-2.5 pt-1">
-            <button
-              type="button"
-              data-alert-dialog-close
-              className={SECONDARY_BUTTON}
-            >
+          {!isImage && firstError && (
+            <div role="alert" className="warn flex items-center gap-2">
+              <Error className="size-4 shrink-0 text-(--red-pen)" />
+              <span className="text-xs">{firstError}</span>
+            </div>
+          )}
+
+          <div className="dialog-foot">
+            <button type="button" data-alert-dialog-close className="btn">
               Cancel
             </button>
             {isImage ? (
@@ -336,7 +306,7 @@ export default function NewDocumentDialog({
                 type="button"
                 disabled={uploading}
                 onClick={() => imageInputRef.current?.click()}
-                className={PRIMARY_BUTTON}
+                className="btn primary"
               >
                 Draw from image
               </button>
@@ -344,9 +314,11 @@ export default function NewDocumentDialog({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={PRIMARY_BUTTON}
+                aria-busy={isSubmitting || undefined}
+                className="btn primary"
               >
-                Create document
+                {isSubmitting && <Spinner size={14} />}
+                Create
               </button>
             )}
             <button

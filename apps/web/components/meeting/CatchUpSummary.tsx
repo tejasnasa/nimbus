@@ -11,7 +11,7 @@
  */
 "use client";
 
-import LogoSpinner from "@nimbus/ui/LogoSpinner";
+import Spinner from "@nimbus/ui/Spinner";
 import type { CatchUpState } from "../../hooks/useCatchUp";
 
 /** Lines of a bulleted summary without their bullet markers. */
@@ -36,13 +36,16 @@ export default function CatchUpSummary({
   if (state.kind === "idle") return null;
   if (state.kind === "loading") {
     return (
-      <LogoSpinner label="Catching you up…" size={18} showLabel className="text-xs" />
+      <span className="inline-flex items-center gap-2 text-xs" aria-busy="true">
+        <Spinner size={14} />
+        <span role="status">Catching you up…</span>
+      </span>
     );
   }
   if (state.kind === "error") {
     return (
       <div className="space-y-1">
-        <p role="alert" className="text-xs text-(--destructive)">
+        <p role="alert" className="text-xs text-(--red-pen)">
           {state.message}
         </p>
         <button

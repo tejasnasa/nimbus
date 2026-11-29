@@ -310,6 +310,48 @@ describe("Chat composer", () => {
     void user;
   });
 
+  it("groups follow-ups from the same sender within five minutes, without merging them", () => {
+    const at = (m: number) => new Date(Date.UTC(2026, 0, 1, 12, m));
+    const msg = (
+      id: string,
+      userId: string,
+      name: string,
+      minute: number,
+    ): Message => ({
+      id,
+      userId,
+      workspaceId: "ws-1",
+      name,
+      content: `text-${id}`,
+      createdAt: at(minute),
+    });
+    const { container } = renderChat({
+      initialAiStatus: ENABLED_CHAT_STATUS,
+      messages: [
+        msg("a", "user-2", "Grace Hopper", 0),
+        msg("b", "user-2", "Grace Hopper", 3),
+        msg("c", "user-2", "Grace Hopper", 9),
+        msg("d", "user-1", "Ada Lovelace", 10),
+        msg("e", "user-1", "Ada Lovelace", 11),
+        msg("f", "user-2", "Grace Hopper", 12),
+      ],
+    });
+
+    const rows = ["a", "b", "c", "d", "e", "f"].map(
+      (id) => screen.getByText(`text-${id}`).closest("[data-grouped], .flex.items-start")!,
+    );
+    expect(rows).toHaveLength(6);
+    expect(rows.map((r) => r.getAttribute("data-grouped") === "true")).toEqual([
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+    ]);
+    expect(container.querySelectorAll('[data-testid="chat-msg-text"]')).toHaveLength(6);
+  });
+
   it("opens the Add API key dialog when the refusal CTA is used", async () => {
     server.use(http.get(STATUS_URL, () => ok(statusFor(DISABLED_CHAT_STATUS))));
 

@@ -90,7 +90,10 @@ test.describe("image to canvas", () => {
     expect(uploadedFolder).toBe(`nimbus/chat/${e2eState.workspace.id}`);
 
     // The generation overlay appears, then a canvas tab replaces it.
-    await expect(page.getByText(/Creating "Photo diagram"/)).toBeVisible();
+    await expect(page.getByText("Nimbus is drawing")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Photo diagram" }),
+    ).toBeVisible();
     await expect(page.getByText("Photo diagram").first()).toBeVisible();
     await expect(page.locator(".excalidraw")).toBeVisible();
 

@@ -107,7 +107,7 @@ test.describe("auth", () => {
     await expect(login).toHaveCSS("opacity", "1");
     await expect(signup).toHaveCSS("opacity", "0");
 
-    await login.getByRole("button", { name: /Sign up/ }).click();
+    await login.getByRole("button", { name: /Create an account/ }).click();
     await expect(signup).toHaveCSS("opacity", "1");
     await expect(login).toHaveCSS("opacity", "0");
 
@@ -127,7 +127,7 @@ test.describe("auth", () => {
     await page.goto("/login");
     await expect(forgot).toHaveCSS("opacity", "0");
 
-    await login.getByRole("button", { name: "Forgot password?" }).click();
+    await login.getByRole("button", { name: "Forgot your password?" }).click();
 
     await expect(forgot).toHaveCSS("opacity", "1");
     await expect(login).toHaveCSS("opacity", "0");

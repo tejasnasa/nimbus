@@ -219,8 +219,8 @@ test.describe("journey", () => {
     workspace,
     memberPage,
   }) => {
-    // Read over the API rather than the DOM: the Permissions tab exposes the
-    // code only through a copy-to-clipboard button.
+    // Read over the API rather than the DOM: the General tab shows the
+    // code as styled text, which is brittle to read.
     const listed = await context.request.get(`${apiUrl}/api/workspace/`);
     const body = await listed.json();
     const record = body.responseObject.find(

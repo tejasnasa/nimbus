@@ -1,23 +1,28 @@
 /**
  * @module web/components/landing/ByokSection
  * @description The "Bring your own keys, see every call" section: the three
- * promises on the left and a decorative usage-log panel on the right whose rows
- * rotate on a timer, with a spend bar against a sample monthly cap.
+ * promises beside a printed usage statement with a month total, a table of
+ * sample requests and an "under cap" stamp.
  *
- * @important The usage rows, costs and cap are illustrative sample figures,
- *            not data; the panel is `aria-hidden`.
+ * @important The rows, costs and cap are illustrative sample figures, not
+ *            data. The statement is real table markup so it reads properly in
+ *            assistive tech; `LandingMotion` counts the total up from zero and
+ *            looks for the `.total` element's first text node, so keep the
+ *            amount as that node.
  */
-"use client";
-import { CheckIcon, Eyebrow, SectionTitle } from "./parts";
-import { useTick } from "./useTick";
+import { Eyebrow } from "./parts";
 
-const USAGE = [
-  { feature: "Live captions", provider: "OpenRouter", amount: "58 s audio", cost: "$0.0006" },
-  { feature: "Voice answer", provider: "OpenRouter", amount: "1.2k tokens", cost: "$0.0004" },
-  { feature: "Meeting notes", provider: "DeepSeek", amount: "6.8k tokens", cost: "$0.0019" },
+const USAGE: ReadonlyArray<{
+  feature: string;
+  provider: string;
+  amount: string;
+  cost: string;
+}> = [
   { feature: "Sketch to diagram", provider: "OpenAI", amount: "1 image", cost: "$0.0031" },
   { feature: "Caption translation", provider: "Groq", amount: "940 tokens", cost: "$0.0002" },
   { feature: "Chat draft", provider: "DeepSeek", amount: "3.1k tokens", cost: "$0.0009" },
+  { feature: "Live captions", provider: "OpenRouter", amount: "58 s audio", cost: "$0.0006" },
+  { feature: "Voice answer", provider: "OpenRouter", amount: "1.2k tokens", cost: "$0.0004" },
 ];
 
 const PROMISES = [
@@ -26,77 +31,68 @@ const PROMISES = [
   "An optional monthly spend cap, so there are no surprises",
 ];
 
-const ROW = "grid grid-cols-[1.6fr_1.3fr_1fr_0.8fr] gap-3";
-
 /** Renders the bring-your-own-keys section. */
 export default function ByokSection() {
-  const { tick, animate } = useTick();
-  const off = animate ? Math.floor(tick / 4) % USAGE.length : 0;
-  const rows = [0, 1, 2, 3, 4].map((k) => USAGE[(off + k) % USAGE.length]!);
-  const spent = 4.12 + off * 0.07;
-
   return (
-    <section className="flex flex-wrap items-center gap-14 pt-20 pb-10 sm:pt-25">
-      <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4.5">
-        <Eyebrow>Your models, your bill</Eyebrow>
-        <SectionTitle first="Bring your own keys," accent="see every call." />
-        <p className="text-base leading-[1.65] text-(--text-body)">
-          Workspace admins add keys for OpenAI, Groq, DeepSeek or OpenRouter,
-          and pick the model for each feature. Every request lands in a usage
-          log with its cost.
-        </p>
-        <ul className="flex flex-col gap-3 pt-1.5">
-          {PROMISES.map((p) => (
-            <li
-              key={p}
-              className="flex items-start gap-3 text-[15px] text-(--text-strong)"
-            >
-              <CheckIcon />
-              {p}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div
-        className="flex min-w-0 flex-[1_1_560px] flex-col gap-4 rounded-[20px] border border-(--line-2) bg-(--surface-1) p-5.5"
-        aria-hidden="true"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <span className="text-[15px] font-semibold">Usage · this month</span>
-          <span className="font-mono text-xs text-(--muted-foreground)">
-            ${spent.toFixed(2)} of $20.00 cap
-          </span>
-        </div>
-        <div className="h-2 overflow-hidden rounded bg-(--line-1)">
-          <div
-            className="h-2 rounded bg-(--violet) transition-[width] duration-600 motion-reduce:transition-none"
-            style={{ width: `${Math.round((spent / 20) * 100)}%` }}
-          />
-        </div>
-        <div className="overflow-x-auto">
-          <div className="flex min-w-120 flex-col">
-            <div
-              className={`${ROW} border-b border-(--line-1) px-1 py-2 font-mono text-[11px] tracking-[0.08em] text-(--muted-foreground) uppercase`}
-            >
-              <span>Feature</span>
-              <span>Provider</span>
-              <span>Amount</span>
-              <span className="text-right">Cost</span>
-            </div>
-            {rows.map((u, k) => (
-              <div
-                key={u.feature}
-                className={`${ROW} border-b border-[#1d1a21] px-1 py-3 text-sm text-(--text-strong) transition-colors duration-600 motion-reduce:transition-none ${
-                  k === 0 && animate ? "bg-[rgba(124,207,0,0.07)]" : ""
-                }`}
-              >
-                <span>{u.feature}</span>
-                <span className="text-(--muted-foreground)">{u.provider}</span>
-                <span className="font-mono text-(--text-body)">{u.amount}</span>
-                <span className="text-right font-mono">{u.cost}</span>
-              </div>
+    <section className="section" id="keys">
+      <div className="wrap split" style={{ alignItems: "start" }}>
+        <div>
+          <div className="section-head" style={{ margin: 0 }}>
+            <Eyebrow>Your models, your bill</Eyebrow>
+            <h2>
+              Bring your own keys, <em>see every call.</em>
+            </h2>
+            <p className="lede">
+              Workspace admins add keys for OpenAI, Groq, DeepSeek or
+              OpenRouter, and pick the model for each feature. Every request
+              lands in a usage log with its cost.
+            </p>
+          </div>
+          <ul className="checks">
+            {PROMISES.map((promise) => (
+              <li key={promise}>{promise}</li>
             ))}
+          </ul>
+        </div>
+
+        <div className="sheet statement">
+          <header>
+            <div>
+              <span className="label">Usage statement</span>
+              <h3>This month</h3>
+            </div>
+            <div className="total">
+              $4.33<small>of a $20.00 cap</small>
+            </div>
+          </header>
+          <div className="tablewrap">
+            <table>
+              <caption className="sr-only">
+                Sample usage for one month, by feature
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Feature</th>
+                  <th scope="col">Provider</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                {USAGE.map((row) => (
+                  <tr key={row.feature}>
+                    <td>{row.feature}</td>
+                    <td>{row.provider}</td>
+                    <td>{row.amount}</td>
+                    <td>{row.cost}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="cap-line">
+            <span>Spend cap: $20.00 a month</span>
+            <span className="stamp">under cap</span>
           </div>
         </div>
       </div>

@@ -1,15 +1,16 @@
 /**
  * @module web/components/landing/FaqSection
- * @description The FAQ: a heading column with a link to the contact page and an
- * accordion of questions, one open at a time (the first by default).
+ * @description The FAQ: a heading column with a link to the contact page and a
+ * list of questions, each a native disclosure (`details`/`summary`) with the
+ * first open by default.
  *
- * @important Each toggle is a real button with `aria-expanded` and
- *            `aria-controls`; the answer panel is only mounted while open.
+ * @important Native disclosures give keyboard operation, `aria-expanded`
+ *            semantics and find-in-page for free, and need no client state, so
+ *            this stays a server component. The "Q." marker is decoration and
+ *            hidden from assistive tech.
  */
-"use client";
 import Link from "next/link";
-import { useState } from "react";
-import { Eyebrow, SectionTitle } from "./parts";
+import { Eyebrow } from "./parts";
 
 const FAQS = [
   {
@@ -44,64 +45,35 @@ const FAQS = [
 
 /** Renders the FAQ section. */
 export default function FaqSection() {
-  const [openIndex, setOpenIndex] = useState(0);
-
   return (
-    <section id="faq" className="flex scroll-mt-4 flex-wrap gap-14 pt-20 pb-10 sm:pt-25">
-      <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
-        <Eyebrow>FAQ</Eyebrow>
-        <SectionTitle first="Questions," accent="answered." />
-        <p className="text-[15px] leading-relaxed text-(--text-body)">
-          Something else on your mind?{" "}
-          <Link
-            href="/contact"
-            className="text-(--violet-soft) underline-offset-4 hover:text-(--violet-pale) hover:underline"
-          >
-            Get in touch
-          </Link>
-          .
-        </p>
-      </div>
-      <div className="flex min-w-0 flex-[999_1_560px] flex-col">
-        {FAQS.map((f, i) => {
-          const open = openIndex === i;
-          return (
-            <div key={f.q} className="border-b border-(--line-1)">
-              <h3>
-                <button
-                  type="button"
-                  id={`faq-q-${i}`}
-                  aria-expanded={open}
-                  aria-controls={`faq-a-${i}`}
-                  onClick={() => setOpenIndex(open ? -1 : i)}
-                  className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-4 py-4.5 text-left font-display text-lg font-medium text-(--foreground) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--violet)"
-                >
-                  <span>{f.q}</span>
-                  <span
-                    aria-hidden="true"
-                    className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-xl leading-none transition-[transform,background-color] duration-250 motion-reduce:transition-none ${
-                      open
-                        ? "rotate-45 bg-(--violet) text-(--ink)"
-                        : "bg-(--surface-4) text-(--foreground)"
-                    }`}
-                  >
-                    +
-                  </span>
-                </button>
-              </h3>
-              {open && (
-                <p
-                  id={`faq-a-${i}`}
-                  role="region"
-                  aria-labelledby={`faq-q-${i}`}
-                  className="pr-10 pb-5.5 text-[15px] leading-[1.65] text-(--text-body)"
-                >
-                  {f.a}
-                </p>
-              )}
-            </div>
-          );
-        })}
+    <section className="section" id="faq">
+      <div className="wrap faq">
+        <div className="section-head" style={{ margin: 0, alignContent: "start" }}>
+          <Eyebrow>FAQ</Eyebrow>
+          <h2>
+            Questions, <em>answered.</em>
+          </h2>
+          <p className="lede">
+            Something else on your mind?{" "}
+            <Link href="/contact" style={{ textDecoration: "underline" }}>
+              Get in touch
+            </Link>
+            .
+          </p>
+        </div>
+        <div>
+          {FAQS.map((faq, i) => (
+            <details key={faq.q} open={i === 0}>
+              <summary>
+                <span className="q" aria-hidden="true">
+                  Q.
+                </span>
+                {faq.q}
+              </summary>
+              <p>{faq.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );

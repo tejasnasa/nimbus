@@ -1,80 +1,83 @@
 /**
  * @module web/components/landing/SketchToDiagram
  * @description The "Snap the whiteboard, get a diagram" section: a hand-drawn
- * sketch on paper with a scanning line, an arrow, and the clean diagram that
- * comes out. Both drawings are inline SVG with text alternatives.
+ * sign-up flow on a napkin beside the clean, typeset diagram it becomes. Both
+ * drawings are inline SVG; `LandingMotion` draws the napkin strokes with the
+ * scroll and then sets the diagram.
+ *
+ * @important Both drawings are decorative (`aria-hidden` on their wrapper) and
+ *            carry their meaning in the section's heading and copy. Handwriting
+ *            uses Caveat and the typeset diagram Plex Sans through the font
+ *            variables, so SVG text follows the page's loaded fonts.
  */
-import { Eyebrow, SectionTitle } from "./parts";
+import { Eyebrow } from "./parts";
 
-const INK = "#2b2a33";
+const HAND_FONT = "var(--font-caveat), 'Segoe Print', cursive";
+const SANS_FONT = "var(--font-plex-sans), system-ui, sans-serif";
 
 /** Renders the sketch-to-diagram section. */
 export default function SketchToDiagram() {
   return (
-    <section className="flex flex-wrap items-center gap-14 pt-20 pb-10 sm:pt-25">
-      <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4.5">
-        <Eyebrow>Sketch to diagram</Eyebrow>
-        <SectionTitle first="Snap the whiteboard," accent="get a diagram." />
-        <p className="text-base leading-[1.65] text-(--text-body)">
-          Drop a photo of a sketch into chat. Nimbus reads the boxes, arrows and
-          labels, and turns them into a clean whiteboard your team can keep
-          editing.
-        </p>
-      </div>
-
-      <div className="flex min-w-0 flex-[1_1_560px] flex-wrap items-center gap-4">
-        <div className="relative flex h-70 min-w-0 flex-[1_1_220px] items-center justify-center overflow-hidden rounded-[18px] bg-[#f2ede4]">
-          <svg
-            width="100%"
-            height="240"
-            viewBox="0 0 240 240"
-            role="img"
-            aria-label="Photo of a hand-drawn sign-up flow"
-          >
-            <path d="M42 32 C82 28 128 30 198 34 C202 50 200 62 196 76 C140 80 88 78 40 74 C38 60 38 46 42 32 Z" fill="none" stroke={INK} strokeWidth="2.4" />
-            <path d="M120 80 C118 92 122 100 119 112" fill="none" stroke={INK} strokeWidth="2.2" />
-            <path d="M112 104 L119 114 L127 104" fill="none" stroke={INK} strokeWidth="2.2" />
-            <path d="M50 118 C96 114 150 116 192 120 C196 136 194 150 190 162 C140 166 92 164 46 160 C44 146 46 132 50 118 Z" fill="none" stroke={INK} strokeWidth="2.4" />
-            <path d="M118 166 C121 178 117 186 120 198" fill="none" stroke={INK} strokeWidth="2.2" />
-            <path d="M112 190 L120 200 L127 190" fill="none" stroke={INK} strokeWidth="2.2" />
-            <text x="120" y="59" textAnchor="middle" fill={INK} fontFamily="Inter, sans-serif" fontSize="15" fontStyle="italic">sign up</text>
-            <text x="120" y="145" textAnchor="middle" fill={INK} fontFamily="Inter, sans-serif" fontSize="15" fontStyle="italic">verify email</text>
-            <text x="120" y="226" textAnchor="middle" fill={INK} fontFamily="Inter, sans-serif" fontSize="15" fontStyle="italic">workspace!</text>
-          </svg>
-          <div
-            aria-hidden="true"
-            className="lp-scan inset-x-0 h-0.75 bg-(--lime) shadow-[0_0_18px_4px_rgba(124,207,0,0.45)]"
-          />
+    <section className="section" id="sketch">
+      <div className="wrap split">
+        <div className="section-head" style={{ margin: 0 }}>
+          <Eyebrow>Sketch to diagram</Eyebrow>
+          <h2>
+            Snap the whiteboard, <em>get a diagram.</em>
+          </h2>
+          <p className="lede">
+            Drop a photo of a sketch into chat. Nimbus reads the boxes, arrows
+            and labels, and turns them into a clean whiteboard your team can
+            keep editing.
+          </p>
         </div>
-
-        <div
-          className="lp-flow flex size-11 flex-none items-center justify-center rounded-xl border border-(--line-3) bg-(--surface-3) text-(--lime)"
-          aria-hidden="true"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </div>
-
-        <div className="flex h-70 min-w-0 flex-[1_1_220px] items-center justify-center rounded-[18px] border border-(--line-2) bg-(--surface-1)">
-          <svg
-            width="100%"
-            height="240"
-            viewBox="0 0 240 240"
-            role="img"
-            aria-label="Clean editable diagram of the same flow"
-          >
-            <rect x="50" y="26" width="140" height="48" rx="10" fill="#1f1b24" stroke="var(--violet)" strokeWidth="2" />
-            <path d="M120 74 V110" stroke="var(--text-body)" strokeWidth="2" />
-            <path d="M114 104 L120 112 L126 104" fill="none" stroke="var(--text-body)" strokeWidth="2" />
-            <rect x="50" y="112" width="140" height="48" rx="10" fill="#1f1b24" stroke="var(--violet)" strokeWidth="2" />
-            <path d="M120 160 V188" stroke="var(--text-body)" strokeWidth="2" />
-            <path d="M114 182 L120 190 L126 182" fill="none" stroke="var(--text-body)" strokeWidth="2" />
-            <rect x="64" y="192" width="112" height="36" rx="18" fill="var(--lime)" />
-            <text x="120" y="55" textAnchor="middle" fill="var(--foreground)" fontFamily="Inter, sans-serif" fontSize="14">Sign up</text>
-            <text x="120" y="141" textAnchor="middle" fill="var(--foreground)" fontFamily="Inter, sans-serif" fontSize="14">Verify email</text>
-            <text x="120" y="215" textAnchor="middle" fill="var(--ink)" fontFamily="Inter, sans-serif" fontSize="13" fontWeight="600">Workspace</text>
-          </svg>
+        <div className="sketchpair" aria-hidden="true">
+          <div className="sheet napkin">
+            <svg
+              viewBox="0 0 200 250"
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M42 28 C 88 24, 140 26, 158 31 C 160 48, 158 60, 156 70 C 112 73, 70 72, 40 69 C 38 54, 39 40, 42 28Z" />
+              <text x="100" y="56" textAnchor="middle" fontFamily={HAND_FONT} fontSize="24" fontWeight="600" fill="var(--ink)" stroke="none">
+                sign up
+              </text>
+              <path d="M100 74 C 98 88, 101 98, 99 110 M92 102 L99 112 L107 101" />
+              <path d="M36 118 C 80 114, 150 116, 164 121 C 166 138, 164 152, 162 162 C 120 165, 72 164, 34 160 C 33 146, 34 130, 36 118Z" />
+              <text x="100" y="146" textAnchor="middle" fontFamily={HAND_FONT} fontSize="24" fontWeight="600" fill="var(--ink)" stroke="none">
+                verify email
+              </text>
+              <path d="M98 166 C 101 180, 97 190, 100 202 M92 194 L100 204 L106 193" />
+              <path d="M48 208 C 90 204, 138 206, 152 210 C 153 224, 152 232, 150 240 C 112 242, 76 242, 46 238 C 45 228, 46 218, 48 208Z" />
+              <text x="99" y="231" textAnchor="middle" fontFamily={HAND_FONT} fontSize="24" fontWeight="600" fill="var(--ink)" stroke="none">
+                workspace!
+              </text>
+            </svg>
+          </div>
+          <div className="to">
+            becomes
+            <br />→
+          </div>
+          <div className="sheet typeset">
+            <svg viewBox="0 0 200 250" fill="none">
+              <rect x="40" y="26" width="120" height="44" rx="2" stroke="var(--ink)" strokeWidth="1.5" />
+              <text x="100" y="53" textAnchor="middle" fontFamily={SANS_FONT} fontSize="13.5" fill="var(--ink)">
+                Sign up
+              </text>
+              <path d="M100 70 V112 M95 106 L100 112 L105 106" stroke="var(--ink)" strokeWidth="1.3" />
+              <rect x="40" y="114" width="120" height="44" rx="2" stroke="var(--ink)" strokeWidth="1.5" />
+              <text x="100" y="141" textAnchor="middle" fontFamily={SANS_FONT} fontSize="13.5" fill="var(--ink)">
+                Verify email
+              </text>
+              <path d="M100 158 V200 M95 194 L100 200 L105 194" stroke="var(--ink)" strokeWidth="1.3" />
+              <rect x="40" y="202" width="120" height="44" rx="2" fill="var(--ink)" />
+              <text x="100" y="229" textAnchor="middle" fontFamily={SANS_FONT} fontSize="13.5" fill="var(--sheet)">
+                Workspace
+              </text>
+            </svg>
+          </div>
         </div>
       </div>
     </section>

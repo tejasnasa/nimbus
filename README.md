@@ -67,7 +67,7 @@ Mention **@nimbus** in chat and it answers from the workspace's own history, sea
 ### 👤 Account & Workspace Management
 
 - **Account settings** — A `/settings` page with Profile, Password, Sessions, AI and Danger Zone tabs.
-- **Workspace settings** — Members and roles, invite codes, AI keys and models, usage, and meetings, each in its own tab.
+- **Workspace settings** — Members and roles, invite codes, AI keys and models, usage, meetings, caption preferences and a read-only view of what each role may do, each in its own tab.
 - **Leave or hand over a workspace** — Members can leave; the owner transfers ownership to another member first.
 - **Avatars and chat images** — Profile pictures and chat attachments go to Cloudinary through signed direct uploads.
 - **Password & recovery** — Change your password (optionally signing out every other device) or reset it by email. Google-only accounts are offered a "set a password" link instead.
@@ -91,7 +91,7 @@ Mention **@nimbus** in chat and it answers from the workspace's own history, sea
 | **File Storage**   | Cloudinary                                          | Signed direct uploads for avatars and chat images.                                                              |
 | **Email**          | Resend                                              | Verification, password reset and contact-form mail.                                                             |
 | **Authentication** | Better-Auth                                         | Email and password, Google OAuth, sessions.                                                                     |
-| **UI & Styling**   | Tailwind CSS v4 + Framer Motion                     | Design tokens as CSS variables, and animation.                                                                  |
+| **UI & Styling**   | Tailwind CSS v4 + GSAP                              | A light paper-and-ink theme as CSS variables, and the landing page's scroll animation.                          |
 
 ---
 

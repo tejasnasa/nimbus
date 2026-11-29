@@ -382,8 +382,8 @@ Behaviours to be aware of:
 
 ### Call UI
 
-- [`VoiceDock.tsx`](../../apps/web/components/VoiceDock.tsx): the floating pill in the bottom-right corner ("Start meeting", "Join meeting" with a head count, or "In meeting"). Opening or closing the card never joins or leaves. Its header has an "Open meetings" shortcut to the workspace settings Meetings tab.
-- [`VoiceControls.tsx`](../../apps/web/components/VoiceControls.tsx): the call card: participants (green ring while speaking, red dot while muted, a badge on the assistant), the assistant panel, the running transcript, and mute, deafen and leave.
+- [`VoiceDock.tsx`](../../apps/web/components/VoiceDock.tsx): the floating pill in the bottom-right corner ("Start meeting", "Join meeting" with a head count, or "In meeting"). Opening or closing the card never joins or leaves. Its header has an "Open meetings" shortcut to the workspace settings Meetings tab and, during a call, a "Captions" shortcut to the Captions tab.
+- [`VoiceControls.tsx`](../../apps/web/components/VoiceControls.tsx): the call card: participants (an ink ring while speaking, red dot while muted, an "Agent" badge on the assistant), the assistant panel, the running transcript, and mute, deafen and leave.
 - [`VoiceOverlay.tsx`](../../apps/web/components/VoiceOverlay.tsx): speaking badges over the canvas that linger 1.5 s after someone stops, swept on a 100 ms interval; the live captions share this layer.
 - [`AssistantPanel.tsx`](../../apps/web/components/meeting/AssistantPanel.tsx): start and stop Nimbus, its status, and **Stop talking**, which calls the agent over LiveKit RPC (`room.localParticipant.performRpc` with method `AGENT_RPC_STOP = "nimbus.stop"`) addressed to the agent's identity, found by participant kind.
 

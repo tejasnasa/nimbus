@@ -430,10 +430,10 @@ Both prompts are capped at 4,000 characters; the live one keeps the **newest** d
 
 [`DocEditor.tsx`](../../apps/web/components/DocEditor.tsx) and [`AiGenOverlay.tsx`](../../apps/web/components/AiGenOverlay.tsx) render the protocol for everyone in the workspace, not just the asker:
 
-1. **`doc:ai:start`** removes any stale generating tab (one overlay at a time), appends a pseudo-tab `generating:<timestamp>` titled with the label, selects it, and shows "Writing your document..." or "Generating your canvas...".
-2. **`doc:ai:thinking`** appends each token to a log panel that auto-scrolls; the stage becomes `thinking`.
-3. **`doc:ai:complete`** shows a check and "Document created successfully!", then after **500 ms** replaces the pseudo-tab with the real document (canvases start with the elements from the event) and briefly highlights the new tab.
-4. **`doc:ai:error`** shows the message with a Dismiss button that removes the pseudo-tab.
+1. **`doc:ai:start`** removes any stale generating tab (one overlay at a time), appends a pseudo-tab `generating:<timestamp>` titled with the label, selects it, and shows the overlay: a pressing stamp, "Nimbus is writing" or "Nimbus is drawing" above the label, and three step pills, Reading, Reasoning and Writing (Drawing for a canvas). A document also shows a ruled draft sheet whose placeholder lines write themselves in; it is an activity signal, not the real text.
+2. **`doc:ai:thinking`** appends each token to the "Working notes" panel, which auto-scrolls; the stage becomes `thinking` and the Reasoning pill is the current step.
+3. **`doc:ai:complete`** ticks every step, stamps the overlay in green with "“label” is ready", then after **500 ms** replaces the pseudo-tab with the real document (canvases start with the elements from the event) and briefly highlights the new tab.
+4. **`doc:ai:error`** records which stage was running (`failedStage`), marks that pill as failed, and shows "Couldn't write" (or "draw") with a "What happened" note and a Dismiss button that removes the pseudo-tab. There is no retry button: asking `@nimbus` again in chat starts a new generation.
 
 Because the socket callbacks are registered once, the current generating tab id is read from a ref (`aiGeneratingRef`) rather than from state captured at registration time.
 
@@ -473,7 +473,7 @@ Every model call goes through the call log ([`callLog.ts`](../../apps/api/src/li
 - **Logical JSON plus deterministic layout.** The model never places anything, so labels never overflow and arrows never cross boxes, and the same JSON always yields the same drawing. The cost is expressiveness: no free-form shapes, containers, swimlanes, colours by meaning, text outside nodes, or edge labels. Edges carry no text at all.
 - **A font table instead of a renderer.** Exact for ASCII in Virgil and approximate for everything else, with a 3 % margin. If the builder's font changes, the table must be regenerated from the new font or labels overflow again.
 - **ELK on the API's thread.** Fine for the 4–18 nodes the prompt asks for; the 400-node cap bounds the worst case, but a diagram near the cap would still block other requests for its duration. A worker thread would remove that.
-- **Reasoning is streamed, content is not.** The overlay shows the model thinking, and the finished text appears at once. A model without reasoning output shows only a spinner. Streaming the markdown body would need the editor to render a document that does not exist yet.
+- **Reasoning is streamed, content is not.** The overlay shows the model thinking, and the finished text appears at once; the draft sheet's lines are placeholders, not the document. A model without reasoning output leaves the working notes empty, so the step pills and the stamp are the only progress shown. Streaming the markdown body would need the editor to render a document that does not exist yet.
 - **Markdown is seeded, not built.** A generated document has no Yjs state until someone opens it, and its first rendering depends on a client parsing the seed. Search works immediately because `searchText` is written at creation.
 - **Every run creates a new document.** There is no tool for revising an existing document or canvas, and no way to cancel a generation once started.
 - **Free claims are per user, not per workspace,** and a refund is only issued for failures the server sees. A generation that succeeds but disappoints still spends an allowance.

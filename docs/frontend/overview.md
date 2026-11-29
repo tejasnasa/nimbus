@@ -81,7 +81,7 @@ flowchart TD
 
 | Piece | Role |
 | --- | --- |
-| [`Chat.tsx`](../../apps/web/components/Chat.tsx) | Messages, presence dots, typing, image upload, refusal banner ([Presence and chat](../realtime/presence-and-chat.md)) |
+| [`Chat.tsx`](../../apps/web/components/Chat.tsx) | Messages (a sender's follow-ups within five minutes drop the repeated name and avatar; Nimbus's carry an "agent" badge), presence dots, typing, image upload, refusal banner ([Presence and chat](../realtime/presence-and-chat.md)) |
 | [`DocEditor.tsx`](../../apps/web/components/DocEditor.tsx) | The tab strip and per-tab editor. Handles the `doc:ai:*` stream: a generating pseudo-tab with `AiGenOverlay`, swapped for the real document on `doc:ai:complete`. Adds a meeting's notes as a background tab on `meeting:notes-ready`. |
 | [`MarkdownEditor.tsx`](../../apps/web/components/MarkdownEditor.tsx) | Milkdown (with `@milkdown/plugin-collab`) over a local `Y.Doc`, synced manually over the shared socket ([Markdown sync](../realtime/markdown-sync.md)) |
 | [`Canvas.tsx`](../../apps/web/components/Canvas.tsx) | Excalidraw with full-state, last-write-wins sync ([Canvas sync](../realtime/canvas-sync.md)) |
@@ -106,7 +106,11 @@ The socket is **not** in a context. [`lib/socket.ts`](../../apps/web/lib/socket.
 
 ## Shared UI and styling
 
-[`packages/ui`](../../packages/ui) holds the presentational components (`Button`, `Input`, `Select`, `Combobox`, `AlertDialog`, `Avatar`, `ChatMsgA`/`ChatMsgB`, `DocTabs`, `SettingTabs`, `AiGenOrb`, icons) and the design tokens in [`globals.css`](../../packages/ui/src/globals.css). Styling is Tailwind CSS v4: tokens are CSS variables (`--background`, `--card`, `--primary`, `--muted-foreground`, `--border`, OKLCH colours, one dark palette) referenced with v4's shorthand, for example `bg-(--background)`. [`app/globals.css`](../../apps/web/app/globals.css) imports Tailwind and the package's tokens. There is no `@/*` path alias: imports inside the app are relative, and cross-package imports use the `@nimbus/*` names.
+[`packages/ui`](../../packages/ui) holds the presentational components (`Button`, `Input`, `Select`, `Combobox`, `AlertDialog`, `Avatar`, `ChatMsgA`/`ChatMsgB`, `DocTabs`, `SettingTabs`, `AiGenOrb`, icons), the brand marks (`Logo`, the small stamp and the italic wordmark; `Stamp`, the full ring stamp reading "NIMBUS · SAID AND DONE"; `LogoSpinner` and `Spinner`, the stamp turning, for page and inline loading) and the design tokens in [`globals.css`](../../packages/ui/src/globals.css).
+
+The look is **paper and ink**: beige paper with a grain texture (`--paper`, `--sheet`, `--grain`), one blue-black ink as the accent (`--ink`), a highlighter for emphasis (`--hl`), a red pen for danger and a green pen for success, hairline rules (`--rule`), 2px corners, and one colour per person (`--priya`, `--marco`, `--aiko`, `--sam`) for avatars, cursors and captions. Type is Newsreader for headings, IBM Plex Sans for text, IBM Plex Mono for small uppercase labels, and Caveat for handwriting, loaded with `next/font` in the root layout. The tokens are exposed to Tailwind CSS v4 as colours and fonts (`bg-sheet text-ink border-rule`, `font-serif`, `font-hand`) and are also usable through v4's shorthand, for example `bg-(--sheet)`. The older token names (`--background`, `--card`, `--violet`, `--surface-*` and so on) remain as aliases onto the paper palette.
+
+[`app/globals.css`](../../apps/web/app/globals.css) imports Tailwind and the package's tokens and adds shared plain classes (`.sheet`, `.ruled`, `.label`, `.btn`, `.input`, `.chip`, `.toggle`, `.wrap` and the `.dialog` shell); these are unlayered, so they outrank Tailwind utilities and an override needs the `!` suffix. The landing page has its own [`landing.css`](../../apps/web/app/landing.css), scoped under `.landing`, and its scroll animation is GSAP with ScrollTrigger in a single client component ([`LandingMotion.tsx`](../../apps/web/components/landing/LandingMotion.tsx)) that does nothing under `prefers-reduced-motion`. Excalidraw runs in its light theme on a paper background, and Mermaid diagrams use the paper palette. There is no `@/*` path alias: imports inside the app are relative, and cross-package imports use the `@nimbus/*` names.
 
 ## The docs site
 
@@ -130,7 +134,8 @@ Because the pages must still read well on GitHub, they use plain relative `.md` 
 - **Direct browser-to-API calls** need CORS with credentials and a cookie that works across the two origins (`AUTH_COOKIE_DOMAIN` in production), instead of the simpler same-origin model a Next.js proxy would give.
 - **The route guard only checks a cookie exists.** An expired session still renders the shell until the first API call fails.
 - **Collaborative editors are wired in components**, not hooks, because their lifecycles (Yjs providers, Excalidraw's imperative API) are tightly bound to mount and unmount. It makes the editors long files.
-- **One dark palette.** The tokens support only the dark theme today; light mode exists only for the docs' code highlighting and diagrams.
+- **One light palette.** Paper and ink is the only theme; there is no dark mode, and the operating system's colour-scheme preference is ignored. Supporting one would mean a second value for every token plus dark themes for Excalidraw, Milkdown and Mermaid.
+- **Old token names survive as aliases.** Components written against `--violet` or `--surface-2` still render in paper colours, which kept the change small but means two names for one colour until the call sites move to the paper names.
 - **The docs are read at build time**, so a docs change needs a web rebuild (the `build` task lists `docs/**` as an input).
 - **Docs search runs in the browser.** There is no search server and no query leaves the page, at the cost of downloading the whole index (about half a megabyte of JSON, less once compressed) on the first search. It matches words, not meaning, and code blocks are not indexed.
 

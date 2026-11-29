@@ -65,7 +65,7 @@ export function DocsOutline({ headings }: { headings: readonly DocHeading[] }) {
   }, [headings]);
 
   return (
-    <ul className="flex max-h-[70vh] flex-col overflow-y-auto text-[13px]">
+    <ul className="flex max-h-[70vh] flex-col gap-1 overflow-y-auto text-[13px]">
       {headings.map((heading) => {
         const active = heading.id === activeId;
         return (
@@ -73,10 +73,10 @@ export function DocsOutline({ headings }: { headings: readonly DocHeading[] }) {
             <a
               href={`#${heading.id}`}
               aria-current={active ? "location" : undefined}
-              className={`block border-l-2 py-1.5 pl-3 leading-snug transition-colors motion-reduce:transition-none ${
+              className={`block py-1 leading-snug transition-colors motion-reduce:transition-none ${
                 active
-                  ? "border-(--violet) text-(--foreground)"
-                  : "border-(--line-1) text-(--muted-foreground) hover:text-(--foreground)"
+                  ? "text-ink underline decoration-1 underline-offset-4"
+                  : "text-pencil hover:text-ink"
               }`}
             >
               {heading.text}

@@ -1,8 +1,9 @@
 /* ═══ Nimbus Web Global Styles ═══
- * App-level stylesheet: Tailwind v4 entry, shared UI tokens, Milkdown editor
- * overrides, keyframes + `@utility` animation helpers, and reusable effect
- * classes (glass cards, gradients, scrollbars). Imported once by
- * `apps/web/app/layout.tsx`.
+ * App-level stylesheet: Tailwind v4 entry, shared paper-and-ink tokens, the
+ * paper utility classes (sheet, ruled, label, hand, stamp), the paper controls
+ * (buttons, fields, topbar, badges, display type), Milkdown editor
+ * overrides, keyframes + `@utility` animation helpers, and scrollbars.
+ * Imported once by `apps/web/app/layout.tsx`.
  */
 
 /* ═══ Tailwind & Shared Tokens ═══ */
@@ -13,6 +14,676 @@
 /* ═══ Base Document ═══ */
 html {
   scroll-behavior: smooth;
+}
+
+::selection {
+  background: var(--hl);
+  color: var(--ink);
+}
+
+/* ═══ Paper Utilities ═══
+ * Plain classes shared by pages and components: a grain-textured sheet with a
+ * hairline edge, ruled-notebook lines, mono labels, handwriting, highlighter
+ * emphasis, the small stamp mark's stroke styling and the centred page column.
+ */
+.wrap {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: max(20px, 3vw);
+}
+
+.sheet {
+  background: var(--grain), var(--sheet);
+  background-size: 220px 220px, auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  box-shadow:
+    0 1px 0 var(--rule),
+    0 18px 40px -28px #4a3a1066;
+}
+
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    var(--pencil-line) 31px 32px
+  );
+  background-position: 0 26px;
+}
+
+.label {
+  font: 500 11.5px/1.2 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  color: var(--pencil);
+}
+
+.caps {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.hand {
+  font-family: var(--font-caveat), "Segoe Print", cursive;
+  font-weight: 600;
+}
+
+mark {
+  background: linear-gradient(
+    transparent 12%,
+    var(--hl) 12%,
+    var(--hl) 88%,
+    transparent 88%
+  );
+  color: inherit;
+  padding: 0 0.12em;
+}
+
+.stamp-sm path,
+.stamp-sm circle.o {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stamp-sm circle.d {
+  fill: currentColor;
+}
+
+/* The ruled sheet: notebook lines laid over the grain and the sheet colour. */
+.sheet.ruled {
+  background:
+    repeating-linear-gradient(
+        to bottom,
+        transparent 0 31px,
+        var(--pencil-line) 31px 32px
+      )
+      0 26px,
+    var(--grain),
+    var(--sheet);
+  background-size:
+    auto,
+    220px 220px,
+    auto;
+}
+
+.p-priya {
+  color: var(--priya);
+}
+.p-marco {
+  color: var(--marco);
+}
+.p-aiko {
+  color: var(--aiko);
+}
+.p-sam {
+  color: var(--sam);
+}
+
+/* ═══ Paper Controls ═══
+ * Buttons, underline fields, the topbar and small chips shared by the public
+ * pages, auth screens, status pages and the dashboard. Written as plain
+ * classes (not utilities) because each is a fixed, multi-property recipe; size
+ * and shape variants are modifier classes, not utility overrides, since
+ * unlayered rules outrank Tailwind's utility layer.
+ */
+:root {
+  --serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --sans: var(--font-plex-sans), system-ui, sans-serif;
+  --mono: var(--font-plex-mono), ui-monospace, monospace;
+  --hand: var(--font-caveat), "Segoe Print", cursive;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--r);
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: 500 14.5px/1 var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.btn:hover {
+  background: var(--sheet);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.btn.primary {
+  background: var(--ink);
+  color: var(--sheet);
+}
+.btn.primary:hover {
+  background: var(--ink);
+  box-shadow: 3px 3px 0 var(--hl);
+}
+.btn.danger {
+  border-color: var(--red-pen);
+  color: var(--red-pen);
+}
+.btn.sm {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
+.btn.block {
+  width: 100%;
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+  box-shadow: none;
+}
+.btn svg,
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field > label {
+  font: 500 13px/1.2 var(--sans);
+  color: var(--ink);
+}
+.input {
+  width: 100%;
+  height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  font: 400 15.5px/1 var(--sans);
+  color: var(--ink);
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--faint);
+}
+.input[aria-invalid="true"] {
+  border-bottom-color: var(--red-pen);
+}
+.input.boxed,
+.textarea {
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r);
+  padding: 0 12px;
+  background: var(--field);
+}
+.textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: 10px 12px;
+  font: 400 15px/1.5 var(--sans);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+  padding: 0 max(20px, 3vw);
+  border-bottom: 1px solid var(--rule);
+  background: #e9dcc4e6;
+}
+.topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.userchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px 0 4px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: var(--field);
+  font-size: 13.5px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  font: 600 15px/1 var(--hand);
+  transform: rotate(-3deg);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--ink);
+  border-radius: var(--r);
+}
+.seg > button {
+  padding: 7px 14px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.seg > button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.dash {
+  border: 0;
+  border-top: 1px dashed var(--rule-strong);
+  margin: 0;
+}
+
+/* The serif display scale used by page headings: italic words carry the voice. */
+.h1,
+.h2,
+.h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  text-wrap: balance;
+}
+.h1 {
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+.h2 {
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.h3 {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.h1 em,
+.h2 em,
+.h3 em {
+  font-style: italic;
+}
+
+/* ═══ Paper Panels ═══
+ * Dialog shells, settings rows and tables, chips, and the notice strips used
+ * by the workspace, its settings and every confirmation. Plain classes for the
+ * same reason as the controls above: each is one fixed recipe.
+ */
+.btn.danger.solid {
+  background: var(--red-pen);
+  border-color: var(--red-pen);
+  color: var(--sheet);
+}
+.btn.danger:hover {
+  box-shadow: 3px 3px 0 var(--red-pen);
+}
+.btn.danger.solid:hover {
+  background: var(--red-pen);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.btn.ghost {
+  border-color: transparent;
+}
+.btn.ghost:hover {
+  border-color: var(--rule-strong);
+  box-shadow: none;
+}
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  flex: none;
+}
+.icon-btn:hover {
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dialog {
+  position: relative;
+  padding: 28px;
+  display: grid;
+  gap: 20px;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.dialog-head .h3 {
+  font-size: 26px;
+  margin-top: 6px;
+}
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.warn {
+  padding: 12px 14px;
+  border: 1px solid var(--red-pen);
+  border-left-width: 3px;
+  border-radius: var(--r);
+  background: #a3261c14;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.note {
+  padding: 12px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r);
+  background: var(--field);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+.note.good {
+  border-left: 3px solid var(--green-pen);
+}
+.note.bad {
+  border-left: 3px solid var(--red-pen);
+  color: var(--ink);
+}
+.hint {
+  font-size: 12.5px;
+  color: var(--pencil);
+}
+.err {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 12.5px;
+  color: var(--red-pen);
+}
+
+.select-box {
+  appearance: none;
+  height: 40px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r);
+  background: var(--field)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%231b2747' stroke-width='1.6'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+  font: 400 14px/1 var(--sans);
+  color: var(--ink);
+}
+.select-box.sm {
+  height: 32px;
+  font-size: 13px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  font: 500 12px/1 var(--sans);
+  color: var(--ink-soft);
+  background: var(--field);
+  white-space: nowrap;
+}
+.chip.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+}
+.chip.live {
+  color: var(--red-pen);
+  border-color: var(--red-pen);
+}
+.chip.bad {
+  color: var(--red-pen);
+  border-color: var(--red-pen);
+}
+
+.toggle {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  position: relative;
+  flex: none;
+  cursor: pointer;
+  background: transparent;
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: left 0.15s;
+}
+.toggle[aria-checked="true"] {
+  background: var(--ink);
+}
+.toggle[aria-checked="true"]::after {
+  left: 19px;
+  background: var(--sheet);
+}
+.toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.row:last-child {
+  border-bottom: 0;
+}
+.row .k {
+  font-weight: 500;
+  font-size: 14.5px;
+}
+.row .v {
+  font-size: 13px;
+  color: var(--pencil);
+}
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tbl th {
+  text-align: left;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pencil);
+  padding: 0 10px 10px 0;
+  border-bottom: 1.5px solid var(--ink);
+}
+.tbl td {
+  padding: 12px 10px 12px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+.tbl tr:last-child td {
+  border-bottom: 0;
+}
+
+.subtabs {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.subtabs > button {
+  padding: 0 0 10px;
+  font-size: 14px;
+  color: var(--pencil);
+  cursor: pointer;
+}
+.subtabs > button[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+.seg > button:focus-visible {
+  outline-offset: -2px;
+}
+
+.opt {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r);
+  background: var(--field);
+  cursor: pointer;
+  text-align: left;
+}
+.opt[aria-checked="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.radio {
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+}
+.opt[aria-checked="true"] .radio::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.tape-line {
+  color: var(--ink-soft);
+}
+
+/* Writing indicator: ruled-sheet lines that draw themselves. */
+@keyframes write-line {
+  from {
+    width: 0;
+  }
+}
+.write-line {
+  height: 9px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0.78;
+  margin: 0 0 23px;
+  animation: write-line 1.4s steps(18) both;
+}
+.write-line.soft {
+  background: var(--ink-soft);
+  opacity: 0.45;
+}
+@keyframes press-down {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(6px) scale(0.94);
+  }
+  55% {
+    transform: translateY(-2px) scale(1.02);
+  }
+}
+.pressing {
+  animation: press-down 1.8s ease-in-out infinite;
+}
+@keyframes stamp-slam {
+  0% {
+    transform: scale(2.6) rotate(-50deg);
+    opacity: 0;
+  }
+  70%,
+  100% {
+    transform: scale(1) rotate(-12deg);
+    opacity: 1;
+  }
+}
+.slam {
+  animation: stamp-slam 0.55s cubic-bezier(0.6, 0, 0.9, 0.3) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pressing,
+  .slam,
+  .write-line {
+    animation: none;
+  }
+}
+
+/* ═══ Excalidraw Accent ═══
+ * Excalidraw's light theme marks the selected tool, selections and focused
+ * controls in its own lavender. These are its documented theme variables,
+ * pointed at ink so the whiteboard chrome matches the rest of the app. The
+ * `:root` prefix outranks the library's own `.excalidraw` block, which loads
+ * after this stylesheet; the app only ever renders the light theme.
+ */
+:root .excalidraw {
+  --color-primary: var(--ink);
+  --color-primary-darker: var(--ink);
+  --color-primary-darkest: var(--ink);
+  --color-primary-light: var(--sheet-under);
+  --color-primary-hover: var(--ink-soft);
+  --color-surface-primary-container: var(--sheet-under);
+  --color-brand-hover: var(--ink-soft);
+  --color-brand-active: var(--ink);
 }
 
 /* ═══ Milkdown Editor Base ═══ */
@@ -44,25 +715,27 @@ html {
   padding-left: 2.5rem;
 }
 
-/* The app's secondary text hue rather than the theme's nord-blue, which is dim
- * against a near-black surface. */
+/* The app's secondary text hue rather than the theme's nord-blue. */
 .milkdown .milkdown-theme-nord.prose ol > li::marker {
   color: var(--muted-foreground);
 }
 
 /* The theme's code surfaces are Tailwind's neutral grays, and its dark variant
- * sits behind `prefers-color-scheme` — which a single dark palette never matches
- * on a light-mode OS, leaving near-white text on a near-white block. The app's
- * own surfaces keep the panel legible either way. */
+ * sits behind `prefers-color-scheme`, which would put near-white text on the
+ * app's light sheet on a dark-mode OS. The app's own surfaces keep the block
+ * legible either way: a darker sheet with a ruled edge. */
 .milkdown .milkdown-theme-nord pre {
-  background: var(--card);
-  border: 1px solid var(--border);
-  color: var(--foreground);
+  background: var(--sheet-under);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  color: var(--ink);
 }
 
 .milkdown .milkdown-theme-nord code {
-  background: var(--muted);
-  color: var(--foreground);
+  background: var(--sheet-under);
+  border-radius: var(--r);
+  color: var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 /* Re-assert the block's own reset: the inline-chip rule above outranks the
@@ -127,7 +800,7 @@ html {
   }
 }
 
-/* ═══ Keyframes — Ambient (float / shimmer / glow / spin / gradient / border) ═══ */
+/* ═══ Keyframes — Ambient (float / shimmer / glow / spin / border) ═══ */
 @keyframes float {
   0%,
   100% {
@@ -177,25 +850,15 @@ html {
   }
 }
 
-@keyframes gradient-shift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
 @keyframes border-glow {
   0%,
   100% {
-    border-color: var(--primary);
-    box-shadow: 0 0 8px oklch(0.438 0.218 303.724 / 0.2);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 0 var(--hl);
   }
   50% {
-    border-color: var(--sidebar-primary);
-    box-shadow: 0 0 16px oklch(0.627 0.265 303.9 / 0.3);
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 var(--hl);
   }
 }
 
@@ -237,46 +900,8 @@ html {
   animation: spin-slow 8s linear infinite;
 }
 
-@utility animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-shift 4s ease infinite;
-}
-
 @utility animate-border-glow {
   animation: border-glow 2s ease-in-out infinite;
-}
-
-/* ═══ Glass, Gradient & Grid Effects ═══ */
-.glass-card {
-  background: oklch(0.212 0.019 322.12 / 0.4);
-  backdrop-filter: blur(16px);
-  border: 1px solid oklch(1 0 0 / 8%);
-}
-
-.glass-card-hover:hover {
-  background: oklch(0.212 0.019 322.12 / 0.6);
-  border-color: oklch(0.438 0.218 303.724 / 0.4);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px oklch(0.438 0.218 303.724 / 0.1);
-}
-
-.text-gradient {
-  background: linear-gradient(
-    135deg,
-    var(--primary),
-    var(--chart-2),
-    var(--sidebar-primary)
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.bg-grid {
-  background-image:
-    linear-gradient(oklch(1 0 0 / 3%) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(1 0 0 / 3%) 1px, transparent 1px);
-  background-size: 64px 64px;
 }
 
 /* ═══ Scrollbars ═══ */
@@ -289,12 +914,12 @@ html {
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: oklch(1 0 0 / 10%);
+  background: var(--rule-strong);
   border-radius: 4px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: oklch(1 0 0 / 20%);
+  background: var(--pencil);
 }
 
 @utility scrollbar-none {
@@ -626,9 +1251,9 @@ html {
   color: var(--muted-foreground);
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--r);
   cursor: grab;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 8px #4a3a1033;
   transition:
     background-color 0.2s,
     color 0.2s,
@@ -669,11 +1294,10 @@ html {
   position: absolute;
   background: var(--popover);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r);
   padding: 4px;
   gap: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px #4a3a1040;
   z-index: 30;
 }
 
@@ -696,7 +1320,7 @@ html {
 .milkdown .handle .button-group button {
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--r);
   color: var(--muted-foreground);
   padding: 4px;
   cursor: pointer;
@@ -791,7 +1415,7 @@ html {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 6px #4a3a1040;
   transition:
     transform 0.2s,
     background-color 0.2s;
@@ -843,7 +1467,7 @@ html {
 }
 
 .milkdown .selectedCell::after {
-  background: color-mix(in oklch, var(--primary) 15%, transparent);
+  background: color-mix(in oklch, var(--hl) 35%, transparent);
   content: "";
   left: 0;
   right: 0;
@@ -876,26 +1500,26 @@ html {
 
 .milkdown table tr[data-is-header="true"] th,
 .milkdown table tr[data-is-header="true"] td {
-  background: color-mix(in oklch, var(--primary) 40%, black) !important;
-  color: white !important;
+  background: var(--ink) !important;
+  color: var(--sheet) !important;
 }
 
 .milkdown table tr:not([data-is-header="true"]) th,
 .milkdown table tr:not([data-is-header="true"]) td {
-  background: var(--background) !important;
-  color: var(--foreground) !important;
+  background: var(--sheet) !important;
+  color: var(--ink) !important;
 }
 
 .milkdown table tr[data-is-header="true"] th p,
 .milkdown table tr[data-is-header="true"] td p {
-  color: white !important;
+  color: var(--sheet) !important;
 }
 
 /* ═══ Remote cursors (y-prosemirror) ═══
  * The cursor plugin builds the caret and its name label with inline colours
  * taken from the collaborator's presence colour and leaves the geometry to the
- * page. The colours are light enough for the dark surface, so the label uses the
- * app background for its text. The caret never takes pointer events: it sits
+ * page. The presence colours are dark enough for light text, so the label uses
+ * the sheet colour for its text. The caret never takes pointer events: it sits
  * inside the text and must not intercept clicks meant for it. */
 .milkdown .ProseMirror-yjs-cursor {
   position: relative;
@@ -913,13 +1537,13 @@ html {
   left: -2px;
   z-index: 20;
   padding: 0 0.35em;
-  border-radius: 0.25rem 0.25rem 0.25rem 0;
+  border-radius: var(--r) var(--r) var(--r) 0;
   font-size: 0.7rem;
   font-style: normal;
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
-  color: var(--background);
+  color: var(--sheet);
   user-select: none;
 }
 
@@ -1022,7 +1646,7 @@ html {
   width: 5px;
   height: 5px;
   border-radius: 9999px;
-  background: var(--lime);
+  background: var(--ink);
   animation: ws-dots 1.2s ease-in-out infinite;
 }
 
@@ -1057,11 +1681,6 @@ html {
   animation: ws-dash 1.4s linear infinite;
 }
 
-.ws-bar {
-  transform-origin: center;
-  animation: lp-eq 0.9s ease-in-out infinite alternate;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ws-dot,
   .ws-orbit,
@@ -1070,39 +1689,63 @@ html {
   .ws-spin-b,
   .ws-breathe,
   .ws-shake,
-  .ws-dash,
-  .ws-bar {
+  .ws-dash {
     animation: none;
   }
 }
 
 /* ═══ Milkdown Document Typography ═══
- * The editor surface reads as a page: a centred measure, display headings and a
- * violet-ruled quote block. Scoped under `.milkdown` so it outranks the theme.
+ * The editor surface reads as ink on a sheet: a centred measure, serif
+ * headings, a ruled-edge quote block, underlined ink links and a highlighter
+ * selection. Scoped under `.milkdown` so it outranks the theme.
  */
 .milkdown .milkdown-theme-nord.ProseMirror {
   max-width: 46rem;
   margin: 0 auto;
   padding: 2.5rem 1.5rem 4rem;
-  font-family: var(--font-inter), system-ui, sans-serif;
-  color: var(--text-soft);
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  color: var(--ink);
 }
 
 .milkdown .milkdown-theme-nord h1,
 .milkdown .milkdown-theme-nord h2,
-.milkdown .milkdown-theme-nord h3 {
-  font-family: var(--font-space-grotesk), system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  color: var(--foreground);
+.milkdown .milkdown-theme-nord h3,
+.milkdown .milkdown-theme-nord h4 {
+  font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.milkdown .milkdown-theme-nord a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule-strong);
+}
+
+.milkdown .milkdown-theme-nord a:hover {
+  text-decoration-color: var(--ink);
+}
+
+.milkdown .milkdown-theme-nord hr {
+  border-color: var(--rule);
+}
+
+.milkdown .milkdown-theme-nord ::selection {
+  background: var(--hl);
+  color: var(--ink);
 }
 
 .milkdown .milkdown-theme-nord blockquote {
   margin: 0.5rem 0;
   padding: 0.75rem 1rem;
-  border-left: 3px solid var(--violet);
-  border-radius: 0 0.625rem 0.625rem 0;
-  background: var(--surface-1);
-  color: var(--text-body);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 var(--r) var(--r) 0;
+  background: var(--sheet-under);
+  color: var(--ink-soft);
+  font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
 }
 
 .milkdown .milkdown-theme-nord blockquote > :first-child {
@@ -1111,4 +1754,55 @@ html {
 
 .milkdown .milkdown-theme-nord blockquote > :last-child {
   margin-bottom: 0;
+}
+
+/* ═══ Paper Fallbacks ═══
+ * The torn sheet and struck-through address used by the not-found and error
+ * pages: a sheet with a zig-zag lower edge, and a red-pen strike.
+ */
+.torn {
+  position: relative;
+  transform: rotate(1.4deg);
+}
+.torn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 12px;
+  background:
+    linear-gradient(135deg, var(--sheet) 6px, transparent 0) 0 0 / 14px 12px,
+    linear-gradient(-135deg, var(--sheet) 6px, transparent 0) 0 0 / 14px 12px;
+}
+.strike {
+  text-decoration: line-through;
+  text-decoration-color: var(--red-pen);
+  text-decoration-thickness: 2px;
+  color: var(--pencil);
+}
+
+/* The stamp being pressed, used by loading screens. */
+@keyframes press {
+  0%,
+  100% {
+    transform: scale(1) rotate(-8deg);
+  }
+  45% {
+    transform: scale(0.9) rotate(-8deg);
+  }
+  55% {
+    transform: scale(1.03) rotate(-8deg);
+  }
+}
+
+.press {
+  animation: press 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press {
+    animation: none;
+    transform: rotate(-8deg);
+  }
 }

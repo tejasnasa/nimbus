@@ -4,14 +4,12 @@
  * better-auth redirects here on success and appends `?error=<CODE>` when the
  * link could not be used, so the page renders the verified state, the expired
  * state (`TOKEN_EXPIRED`), or a generic invalid-link state (any other code).
+ * The verified state is a ruled sheet with a green stamp; the failure states are
+ * a sheet with a red-pen edge.
  */
+import Stamp from "@nimbus/ui/Stamp";
 import Link from "next/link";
-import {
-  ArrowRight,
-  AuthHeading,
-  StatusShell,
-  authPrimaryClass,
-} from "../../components/AuthParts";
+import { ArrowRight, AuthHeading, StatusShell } from "../../components/AuthParts";
 
 export default async function EmailVerified({
   searchParams,
@@ -22,83 +20,49 @@ export default async function EmailVerified({
   const expired = error === "TOKEN_EXPIRED";
 
   return (
-    <StatusShell maxWidth="max-w-[440px]" centered>
-      <div className="relative size-24">
-        <div className="absolute inset-0 flex items-center justify-center rounded-[26px] border border-(--line-2) bg-(--surface-1)">
-          <svg
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#d8c2f7"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="5" width="18" height="14" rx="3" />
-            <path d="M3.5 7l8.5 6 8.5-6" />
-          </svg>
-        </div>
-        <span
-          className={`absolute -right-2 -bottom-2 flex size-[34px] items-center justify-center rounded-full border-4 border-(--background) ${
-            error ? "bg-[#fdba74]" : "bg-(--lime)"
-          }`}
-        >
-          {error ? (
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--background)"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M12 6v8M12 18.5v.5" />
-            </svg>
-          ) : (
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--background)"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          )}
-        </span>
-      </div>
-
+    <StatusShell maxWidth="max-w-140">
       {error ? (
-        <>
+        <section className="sheet grid gap-4 border-l-[3px]! border-l-red-pen! p-8.5">
           <AuthHeading
+            as="h1"
+            eyebrow={expired ? "Link expired" : "Link not valid"}
             title={expired ? "This link has expired" : "This link didn't work"}
           >
             {expired
               ? "Verification links only last a while. Sign in with your email and password and we'll send you a fresh one."
               : "The link is invalid or has already been used. Sign in with your email and password and we'll send you a fresh one if you still need to verify."}
           </AuthHeading>
-          <Link href="/login" className={authPrimaryClass}>
-            Back to sign in
-          </Link>
-        </>
+          <div>
+            <Link href="/login" className="btn sm">
+              Back to sign in
+            </Link>
+          </div>
+        </section>
       ) : (
-        <>
-          <AuthHeading title="You are verified">
-            Your email is confirmed. You can now sign in to your account.
+        <section className="sheet ruled relative grid -rotate-[0.6deg] gap-4.5 px-8 pt-14 pb-12 sm:px-14">
+          <div
+            aria-hidden="true"
+            className="absolute -top-10 -right-8 -rotate-14 text-green-pen"
+          >
+            <Stamp size={150} />
+          </div>
+          <AuthHeading
+            as="h1"
+            eyebrow="Email confirmed"
+            title="You are verified."
+          >
+            Your email is confirmed. Your first workspace is a click away.
           </AuthHeading>
-          <Link href="/login" className={authPrimaryClass}>
-            Continue to sign in
-            <ArrowRight />
-          </Link>
-        </>
+          <div className="mt-2 flex flex-wrap gap-2.5">
+            <Link href="/home" className="btn primary">
+              Open Nimbus
+              <ArrowRight />
+            </Link>
+            <Link href="/docs" className="btn">
+              Read the docs
+            </Link>
+          </div>
+        </section>
       )}
     </StatusShell>
   );

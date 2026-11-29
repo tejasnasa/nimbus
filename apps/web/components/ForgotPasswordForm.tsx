@@ -1,19 +1,14 @@
 "use client";
 
 import { useForgotPasswordForm } from "../hooks/useForgotPasswordForm";
-import {
-  AuthError,
-  AuthField,
-  AuthHeading,
-  AuthSubmit,
-} from "./AuthParts";
+import { AuthError, AuthField, AuthHeading, AuthSubmit } from "./AuthParts";
 
 /**
  * @module web/components/ForgotPasswordForm
  * @description Self-contained reset-request card (owns
  * `useForgotPasswordForm`): email field → `sent` "check your inbox"
- * confirmation with a way back to try another address, and a back-to-login
- * link. Rendered inside `FormSwitch`.
+ * confirmation sheet with a way back to try another address, and a
+ * back-to-login link. Rendered inside `FormSwitch`.
  */
 interface ForgotPasswordFormProps {
   openLogin: () => void;
@@ -29,7 +24,7 @@ function BackToSignIn({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex w-fit cursor-pointer items-center gap-2 text-sm text-(--muted-foreground) hover:text-(--foreground)"
+      className="inline-flex w-fit cursor-pointer items-center gap-1.5 text-[13px] text-ink-soft hover:text-ink"
     >
       <svg
         width="14"
@@ -37,7 +32,7 @@ function BackToSignIn({ onClick }: { onClick: () => void }) {
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -63,38 +58,41 @@ export default function ForgotPasswordForm({
         inert={!isActive}
         aria-hidden={isActive ? undefined : true}
       >
-        <div className="relative flex size-14 items-center justify-center rounded-2xl border border-(--line-2) bg-(--surface-1)">
+        <div className="sheet relative grid justify-items-start gap-4 p-8.5">
           <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#d8c2f7"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            viewBox="0 0 80 56"
+            width="80"
+            height="56"
             aria-hidden="true"
+            className="text-ink"
           >
-            <rect x="3" y="5" width="18" height="14" rx="3" />
-            <path d="M3.5 7l8.5 6 8.5-6" />
+            <g
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            >
+              <rect x="2" y="2" width="76" height="52" rx="2" />
+              <path d="M2 4l38 28L78 4" />
+            </g>
           </svg>
-          <span className="absolute -top-1.5 -right-1.5 size-[18px] rounded-full border-[3px] border-(--background) bg-(--lime)" />
-        </div>
-        <AuthHeading title="Check your inbox">
-          If an account exists for{" "}
-          <span className="text-(--foreground)">{email}</span>, a reset link has
-          been sent.
-        </AuthHeading>
-        <div className="rounded-[14px] border border-(--line-1) bg-(--surface-1) px-4 py-3.5 text-sm text-(--muted-foreground)">
-          Check spam, or{" "}
-          <button
-            type="button"
-            onClick={reset}
-            className="cursor-pointer font-medium text-(--foreground) hover:underline"
-          >
-            try another email
-          </button>
-          .
+          <AuthHeading title="Check your inbox">
+            If an account exists for{" "}
+            <b className="font-semibold text-ink">{email}</b>, a reset link has
+            been sent.
+          </AuthHeading>
+          <hr className="dash w-full" />
+          <p className="m-0 text-[13px] text-pencil">
+            Check spam, or{" "}
+            <button
+              type="button"
+              onClick={reset}
+              className="cursor-pointer text-ink underline"
+            >
+              try another email
+            </button>
+            .
+          </p>
         </div>
         <BackToSignIn onClick={openLogin} />
       </section>
@@ -103,9 +101,8 @@ export default function ForgotPasswordForm({
 
   return (
     <section className="flex w-full max-w-[400px] flex-col gap-[22px]">
-      <AuthHeading title="Forgot your password?">
-        Enter the email you signed up with and we&apos;ll send you a link to
-        set a new one.
+      <AuthHeading eyebrow="Account" title="Forgot your password?">
+        Enter your email and we will send a link to set a new one.
       </AuthHeading>
 
       <form

@@ -28,7 +28,7 @@ export default function PasswordField(props: Props) {
           onClick={() => setShown((v) => !v)}
           aria-label={label}
           aria-pressed={shown}
-          className="absolute top-1 right-1 flex size-[38px] cursor-pointer items-center justify-center rounded-lg text-(--muted-foreground) transition-colors hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-(--violet)"
+          className="absolute top-1 right-0 flex size-9 cursor-pointer items-center justify-center rounded-(--r) text-pencil transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
         >
           <svg
             width="18"

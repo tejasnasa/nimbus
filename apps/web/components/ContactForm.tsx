@@ -1,23 +1,21 @@
 /**
  * @module web/components/ContactForm
- * @description The public contact form: category, name, email, message, and an
- * off-screen honeypot. Owns its own form state through `useContactForm`, and
- * swaps itself for a confirmation panel once the message is accepted — there is
- * no toast in this app, so the confirmation is rendered state.
+ * @description The public contact form, set as a ruled letter: category, name,
+ * email, message, and an off-screen honeypot. Owns its own form state through
+ * `useContactForm`, and swaps itself for a "Message sent" sheet once the
+ * message is accepted — there is no toast in this app, so the confirmation is
+ * rendered state.
  *
- * The category is a radio group of pills rather than a dropdown, driven through
+ * The category is a radio group of chips rather than a dropdown, driven through
  * `watch`/`setValue` because it is not a native input.
  */
 "use client";
 import { CONTACT_CATEGORIES, CONTACT_CATEGORY_LABELS } from "@nimbus/types";
-import { Spinner } from "@nimbus/ui/icons/Spinner";
+import Stamp from "@nimbus/ui/Stamp";
+import Spinner from "@nimbus/ui/Spinner";
+import Link from "next/link";
 import { useContactForm, type ContactValues } from "../hooks/useContactForm";
-import {
-  AuthError,
-  AuthField,
-  authInputClass,
-  authPrimaryClass,
-} from "./AuthParts";
+import { AuthError, AuthField } from "./AuthParts";
 
 /** What to ask for, per category, as the message placeholder. */
 const PLACEHOLDERS: Record<ContactValues["category"], string> = {
@@ -52,46 +50,40 @@ export default function ContactForm({
     return (
       <div
         role="status"
-        className="flex min-h-130 flex-col items-center justify-center gap-4 text-center"
+        className="sheet relative grid justify-items-start gap-3.5 overflow-hidden p-8 sm:p-10"
       >
-        <div className="lp-pop flex size-18 items-center justify-center rounded-full border-2 border-(--lime) bg-[rgba(124,207,0,0.14)]">
-          <svg
-            width="32"
-            height="32"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="var(--lime)"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12l5 5 9-10" />
-          </svg>
-        </div>
-        <h2 className="font-display text-[28px] font-semibold">Message sent</h2>
-        <p className="max-w-85 text-[15px] leading-relaxed text-(--text-body)">
+        <span className="label caps">After sending</span>
+        <h2 className="h3">Message sent</h2>
+        <p className="m-0 text-ink-soft">
           Thanks for writing in. You&apos;ll get a reply at the address you
           gave.
         </p>
-        <button
-          type="button"
-          onClick={sendAnother}
-          className="min-h-11 cursor-pointer rounded-[11px] border border-(--line-3) px-4.5 text-sm text-(--foreground) transition-colors hover:bg-(--surface-3) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--violet)"
+        <div className="mt-1 flex flex-wrap gap-2.5">
+          <button type="button" onClick={sendAnother} className="btn sm">
+            Send another
+          </button>
+          <Link href="/" className="btn sm">
+            Back home
+          </Link>
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute top-5 right-6 -rotate-12 text-red-pen opacity-85"
         >
-          Send another
-        </button>
+          <Stamp size={84} />
+        </div>
       </div>
     );
   }
 
   return (
-    <form className="relative flex flex-col gap-5" onSubmit={onSubmit} noValidate>
-      <div className="flex flex-col gap-2.5">
-        <span
-          id="contact-category-label"
-          className="text-[13px] font-medium text-(--text-soft)"
-        >
+    <form
+      className="sheet ruled relative grid gap-6 p-7 sm:p-10"
+      onSubmit={onSubmit}
+      noValidate
+    >
+      <div className="grid gap-2.5">
+        <span id="contact-category-label" className="text-[13px] font-medium">
           Category
         </span>
         <div
@@ -108,11 +100,13 @@ export default function ContactForm({
                 type="button"
                 role="radio"
                 aria-checked={on}
-                onClick={() => setValue("category", value, { shouldValidate: true })}
-                className={`min-h-10 cursor-pointer rounded-full border px-4 text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--violet) motion-reduce:transition-none ${
+                onClick={() =>
+                  setValue("category", value, { shouldValidate: true })
+                }
+                className={`inline-flex h-8 cursor-pointer items-center rounded-full border px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none ${
                   on
-                    ? "border-(--violet) bg-[rgba(180,139,240,0.16)] text-(--foreground)"
-                    : "border-(--line-3) text-(--text-body) hover:border-(--text-dim)"
+                    ? "border-ink bg-ink text-sheet"
+                    : "border-rule-strong bg-field text-ink-soft hover:border-ink"
                 }`}
               >
                 {CONTACT_CATEGORY_LABELS[value]}
@@ -122,7 +116,7 @@ export default function ContactForm({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap gap-6">
         <div className="min-w-50 flex-[1_1_200px]">
           <AuthField
             id="name"
@@ -142,40 +136,38 @@ export default function ContactForm({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="message" className="text-[13px] font-medium text-(--text-soft)">
-          Message
-        </label>
+      <div className="field">
+        <label htmlFor="message">Message</label>
         <textarea
           id="message"
           rows={7}
           placeholder={PLACEHOLDERS[category ?? "bug"]}
-          className={`${authInputClass} min-h-40 resize-y py-3 leading-[1.55]`}
+          className="textarea min-h-45 border-ink! bg-transparent!"
           {...register("message")}
         />
       </div>
 
       {firstError && <AuthError message={firstError} />}
 
-      <button type="submit" disabled={isSubmitting} className={authPrimaryClass}>
-        {isSubmitting && <Spinner className="h-4 w-4" />}
-        Send message
-        {!isSubmitting && (
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 12l16-8-6 16-3-7z" />
-          </svg>
-        )}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="text-[13px] text-pencil">
+          We only use your email to reply.
+        </span>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          aria-busy={isSubmitting || undefined}
+          className="btn primary"
+        >
+          {isSubmitting && <Spinner />}
+          Send message
+          {!isSubmitting && (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12l16-8-6 16-2.5-6.5z" />
+            </svg>
+          )}
+        </button>
+      </div>
 
       {/*
         Off-screen rather than `hidden` or `display: none`: bots commonly skip

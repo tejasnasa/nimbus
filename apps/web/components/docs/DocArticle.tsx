@@ -18,7 +18,7 @@ import { DocsMarkdown } from "./DocsMarkdown";
 import { DocsOutline } from "./DocsOutline";
 
 const PAGER_LINK =
-  "flex flex-[1_1_220px] flex-col gap-1 rounded-xl border border-(--line-2) px-4.5 py-4 transition-colors hover:bg-(--surface-1) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--violet)";
+  "sheet flex flex-[1_1_220px] flex-col gap-1 px-4.5 py-4 transition-shadow hover:shadow-[3px_3px_0_var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /**
  * Renders a doc.
@@ -34,13 +34,13 @@ export function DocArticle({ doc }: { doc: Doc }) {
   const sectionTitle = section?.dir ? section.title : undefined;
 
   return (
-    <div className="flex gap-12">
-      <div className="min-w-0 max-w-190 flex-1 pt-6 pb-24 lg:pt-11">
+    <div className="flex gap-10">
+      <div className="min-w-0 max-w-190 flex-1 pt-6 pb-24 lg:pt-10">
         <nav
           aria-label="Breadcrumb"
-          className="mb-5.5 flex flex-wrap items-center gap-2 text-[13px] text-(--muted-foreground)"
+          className="label caps mb-3 flex flex-wrap items-center gap-2"
         >
-          <Link href="/docs" className="transition-colors hover:text-(--foreground)">
+          <Link href="/docs" className="transition-colors hover:text-ink">
             Docs
           </Link>
           {sectionTitle && (
@@ -52,24 +52,24 @@ export function DocArticle({ doc }: { doc: Doc }) {
           {doc.slug !== INDEX_SLUG && (
             <>
               <span aria-hidden="true">/</span>
-              <span aria-current="page" className="text-(--text-strong)">
+              <span aria-current="page" className="text-ink">
                 {doc.title}
               </span>
             </>
           )}
         </nav>
-        <article className="docs-prose">
+        <article className="docs-prose sheet p-6 sm:px-14 sm:py-12">
           <DocsMarkdown content={doc.content} slug={doc.slug} />
         </article>
         {(previous || next) && (
           <nav
             aria-label="Previous and next page"
-            className="mt-14 flex flex-wrap justify-between gap-3.5 border-t border-(--line-1) pt-7"
+            className="mt-10 flex flex-wrap justify-between gap-3.5"
           >
             {previous ? (
               <Link href={docHref(previous.slug)} className={PAGER_LINK}>
-                <span className="text-xs text-(--muted-foreground)">Previous</span>
-                <span className="font-display text-[17px] font-semibold">
+                <span className="label caps">Previous</span>
+                <span className="font-serif text-[19px]">
                   <span aria-hidden="true">← </span>
                   {previous.title}
                 </span>
@@ -79,8 +79,8 @@ export function DocArticle({ doc }: { doc: Doc }) {
             )}
             {next && (
               <Link href={docHref(next.slug)} className={`${PAGER_LINK} text-right`}>
-                <span className="text-xs text-(--muted-foreground)">Next</span>
-                <span className="font-display text-[17px] font-semibold">
+                <span className="label caps">Next</span>
+                <span className="font-serif text-[19px]">
                   {next.title}
                   <span aria-hidden="true"> →</span>
                 </span>
@@ -90,8 +90,8 @@ export function DocArticle({ doc }: { doc: Doc }) {
         )}
       </div>
       {doc.headings.length > 0 && (
-        <aside className="sticky top-21 hidden h-fit w-55 shrink-0 py-11 xl:block">
-          <p className="pb-2.5 font-mono text-[11px] tracking-[0.12em] text-(--muted-foreground) uppercase">
+        <aside className="sticky top-16 hidden h-fit w-55 shrink-0 py-10 xl:block">
+          <p className="label caps pb-2.5">
             On this page
           </p>
           <DocsOutline headings={doc.headings} />

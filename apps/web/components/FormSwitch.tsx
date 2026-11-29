@@ -1,23 +1,24 @@
 /**
  * @module web/components/FormSwitch
- * @description Auth screen: a form column (logo plus the login, signup and
- * forgot-password cards, switched with a crossfade grid-stack transition) next
- * to a decorative panel that follows the view. Shows a desktop-only notice on
- * small screens. Owns both form hooks so state persists across view switches.
+ * @description Auth screen: a quote panel (the sign-in or sign-up promise) next
+ * to a column of form cards (login, signup and forgot-password) switched with
+ * a crossfade grid-stack transition. Shows a desktop-only notice on small
+ * screens. Owns both form hooks so state persists across view switches.
  *
  * @important Renders its columns as direct children of the page's flex
- * container (`app/login/page.tsx`), so the two must change together.
+ * container (`app/login/page.tsx`), so the two must change together. All three
+ * form cards stay mounted and are hidden with opacity and `inert`; each card's
+ * heading stays outside its `inert` form so it remains findable.
  */
 "use client";
+import Stamp from "@nimbus/ui/Stamp";
 import { useState } from "react";
 import { useLoginForm } from "../hooks/useLoginForm";
 import { useSignupForm } from "../hooks/useSignupForm";
+import { SignInPanel, SignUpPanel } from "./AuthPanels";
+import ForgotPasswordForm from "./ForgotPasswordForm";
 import LoginForm from "./LoginForm";
 import SignupForm from "./SignupForm";
-import ForgotPasswordForm from "./ForgotPasswordForm";
-import AuthCallPreview from "./AuthCallPreview";
-import AuthPerks from "./AuthPerks";
-import { AuthLogoLink } from "./AuthParts";
 
 export default function FormSwitch() {
   const [formType, setFormType] = useState<"login" | "signup" | "forgot">(
@@ -53,19 +54,37 @@ export default function FormSwitch() {
   return (
     <>
       <div className="flex min-h-dvh w-full flex-col items-center justify-center gap-4 p-8 text-center md:hidden">
-        <div className="mb-2 flex size-16 items-center justify-center rounded-2xl border border-(--border) bg-(--card)/60 backdrop-blur-xl">
-          <span className="text-3xl">🖥️</span>
-        </div>
-        <h1 className="text-xl font-bold tracking-tight">Desktop Only</h1>
-        <p className="max-w-xs text-sm leading-relaxed text-(--muted-foreground)">
+        <Stamp size={72} className="text-ink" />
+        <h1 className="h2">
+          Desktop <em>only</em>
+        </h1>
+        <p className="max-w-xs text-sm leading-relaxed text-ink-soft">
           Nimbus is designed for desktop browsers. Please switch to a larger
           screen for the best experience.
         </p>
       </div>
 
-      <div className="hidden min-w-0 flex-[1_1_520px] flex-col px-10 py-8 md:flex">
-        <AuthLogoLink />
-        <div className="grid flex-1 items-center py-12">
+      <div className="relative hidden min-w-0 flex-1 md:block">
+        <div
+          className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${
+            formType === "signup" ? "opacity-0" : "opacity-100"
+          }`}
+          aria-hidden={formType === "signup" ? true : undefined}
+        >
+          <SignInPanel />
+        </div>
+        <div
+          className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${
+            formType === "signup" ? "opacity-100" : "opacity-0"
+          }`}
+          aria-hidden={formType === "signup" ? undefined : true}
+        >
+          <SignUpPanel />
+        </div>
+      </div>
+
+      <div className="sheet hidden w-140 shrink-0 items-center justify-center rounded-none! border-y-0! border-r-0! p-10 shadow-none! md:grid">
+        <div className="grid w-full max-w-100 items-center">
           <div className={cardClass("login", "-translate-y-4")}>
             <LoginForm
               register={loginRegister}
@@ -100,27 +119,6 @@ export default function FormSwitch() {
               isActive={formType === "signup"}
             />
           </div>
-        </div>
-      </div>
-
-      <div className="relative hidden min-w-0 flex-[1_1_560px] items-center justify-center overflow-hidden border-l border-(--line-1) bg-(--panel) px-10 py-12 md:flex">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[4%] -right-[14%] size-[560px] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.16),transparent_65%)]"
-        />
-        <div
-          className={`flex w-full justify-center transition-opacity duration-500 motion-reduce:transition-none ${
-            formType === "signup" ? "opacity-0" : "opacity-100"
-          }`}
-        >
-          <AuthCallPreview />
-        </div>
-        <div
-          className={`absolute inset-0 flex items-center justify-center overflow-hidden px-10 transition-opacity duration-500 motion-reduce:transition-none ${
-            formType === "signup" ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <AuthPerks />
         </div>
       </div>
     </>

@@ -32,7 +32,7 @@ export default async function SettingsPage() {
   const initialFreeUsage = await getFreeUsage();
 
   return (
-    <div className="min-h-dvh bg-(--background) font-sans text-(--foreground)">
+    <div className="min-h-dvh bg-(--paper) font-sans text-(--ink)">
       <UserNavbar
         id={session.user.id}
         avatar={session.user.image}

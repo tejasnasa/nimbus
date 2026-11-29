@@ -16,7 +16,7 @@ import GoogleButton from "./GoogleButton";
  * @module web/components/SignupForm
  * @description Presentational signup card driven by `useSignupForm`: Google
  * OAuth, name + email + password with a strength meter computed from the typed
- * password, a note about email verification, switch to login, and the
+ * password, a line about the verification email, switch to login, and the
  * `VerifyEmailDialog` for the submitted address. Logic lives in the hook.
  */
 /** Controlled props from `useSignupForm` plus view-switch callbacks. */
@@ -52,9 +52,7 @@ export default function SignupForm({
 }: SignupFormProps) {
   return (
     <section className="flex w-full max-w-[400px] flex-col gap-5">
-      <AuthHeading title="Create your account">
-        Free to start. Bring your team when you&apos;re ready.
-      </AuthHeading>
+      <AuthHeading eyebrow="Sign up · free" title="Create your account" />
 
       <form
         className="flex flex-col gap-5"
@@ -82,7 +80,7 @@ export default function SignupForm({
             label="Password"
             id="signup-password"
             type="password"
-            placeholder="••••••••"
+            placeholder="At least 8 characters"
             aria-describedby="signup-password-strength"
             {...register("password")}
           />
@@ -97,34 +95,17 @@ export default function SignupForm({
           Create account
         </AuthSubmit>
 
-        <p className="flex items-start gap-2.5 rounded-[11px] border border-(--line-1) bg-(--surface-1) px-3.5 py-3 text-[13px] leading-normal text-(--muted-foreground)">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="var(--violet)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="mt-0.5 shrink-0"
-            aria-hidden="true"
-          >
-            <rect x="3" y="5" width="18" height="14" rx="2" />
-            <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
-          </svg>
-          We&apos;ll email you a link to verify your address before your first
-          sign-in.
-        </p>
-
         <button
           type="button"
           onClick={openLogin}
-          className="cursor-pointer text-center text-sm text-(--muted-foreground)"
+          className="cursor-pointer text-center text-[13px] text-ink-soft"
         >
-          Already have an account?{" "}
-          <span className="font-semibold text-(--foreground)">Sign in</span>
+          Already have one?{" "}
+          <span className="text-ink underline">Sign in</span>
         </button>
+        <p className="-mt-2 text-center text-[13px] text-pencil">
+          We will send a link to confirm your email.
+        </p>
       </form>
 
       <VerifyEmailDialog

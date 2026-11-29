@@ -1,21 +1,20 @@
 "use client";
 
+import Stamp from "@nimbus/ui/Stamp";
 import Link from "next/link";
 import {
-  ArrowRight,
   AuthError,
   AuthField,
   AuthHeading,
   AuthSubmit,
   PasswordStrengthMeter,
-  authPrimaryClass,
 } from "./AuthParts";
 /**
  * @module web/components/ResetPasswordForm
  * @description Self-contained new-password card (owns
  * `useResetPasswordForm(token)`): password + confirm fields with a strength
- * meter computed from the typed password → `done` confirmation with a sign-in
- * link and the auto-redirect to login.
+ * meter computed from the typed password → `done` sheet with a green stamp, a
+ * sign-in link and the auto-redirect to login.
  */
 import { useResetPasswordForm } from "../hooks/useResetPasswordForm";
 
@@ -28,28 +27,19 @@ export default function ResetPasswordForm({ token }: { token: string }) {
 
   if (done) {
     return (
-      <section className="flex flex-col gap-[22px]">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-(--lime)">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="var(--background)"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
+      <section className="sheet relative grid justify-items-start gap-4 p-8.5">
+        <div
+          aria-hidden="true"
+          className="absolute top-5 right-6 -rotate-10 text-green-pen"
+        >
+          <Stamp size={84} />
         </div>
-        <AuthHeading title="Password updated">
-          You can sign in with your new password. Redirecting you to login&hellip;
+        <AuthHeading eyebrow="All set" title="Password updated">
+          You can sign in with your new password. Redirecting you to
+          login&hellip;
         </AuthHeading>
-        <Link href="/login" className={authPrimaryClass}>
+        <Link href="/login" className="btn primary">
           Sign in
-          <ArrowRight />
         </Link>
       </section>
     );
@@ -57,10 +47,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <section className="flex flex-col gap-[22px]">
-      <AuthHeading title="Set a new password">
-        Choose a strong password. You&apos;ll be signed out on your other
-        devices.
-      </AuthHeading>
+      <AuthHeading eyebrow="Account" title="Set a new password" />
 
       <form className="flex flex-col gap-[22px]" onSubmit={onSubmit}>
         <div className="flex flex-col gap-2">
@@ -68,7 +55,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
             label="New password"
             id="new-password"
             type="password"
-            placeholder="••••••••"
+            placeholder="At least 8 characters"
             aria-describedby="new-password-strength"
             {...register("password")}
           />
@@ -81,13 +68,16 @@ export default function ResetPasswordForm({ token }: { token: string }) {
           label="Confirm password"
           id="confirm-password"
           type="password"
-          placeholder="••••••••"
+          placeholder="Type it again"
           {...register("confirmPassword")}
         />
 
         {firstError && <AuthError message={firstError} />}
 
         <AuthSubmit loading={isSubmitting}>Update password</AuthSubmit>
+        <p className="m-0 text-[13px] text-pencil">
+          Updating signs you out everywhere else.
+        </p>
       </form>
     </section>
   );

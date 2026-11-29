@@ -1,9 +1,9 @@
 /**
  * @module web/app/error
  * @description The error boundary for every route under the root layout: when
- * a page throws while rendering or loading data, this replaces it with a
- * retry button, a way home, and the error's digest so a report can be matched
- * to the server log.
+ * a page throws while rendering or loading data, this replaces it with an
+ * error report sheet, a retry button, a way home, and the error's digest so a
+ * report can be matched to the server log.
  *
  * @important Must stay a client component; Next.js passes `reset`, a function.
  *            The message itself is never shown, because in production Next.js
@@ -14,13 +14,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import {
-  AuthHeading,
-  StatusShell,
-  StatusTiles,
-  authPrimaryClass,
-  authSecondaryClass,
-} from "../components/AuthParts";
+import { FallbackShell } from "../components/AuthParts";
 
 /**
  * Renders the error page.
@@ -40,36 +34,58 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <StatusShell maxWidth="max-w-[520px]" centered>
-      <StatusTiles mark="!" tone="danger" />
-
-      <AuthHeading title="Something went wrong">
-        This page hit an error while loading. Trying again usually fixes it; if
-        it keeps happening, let us know what you were doing.
-      </AuthHeading>
-
-      {error.digest && (
-        <span className="inline-flex items-center gap-2 rounded-[10px] border border-(--line-1) bg-(--surface-1) px-3 py-2 font-mono text-xs text-(--muted-foreground)">
-          <span className="text-(--text-dim)">ref</span>
-          {error.digest}
-        </span>
-      )}
-
-      <div className="flex flex-wrap justify-center gap-2.5">
-        <button
-          type="button"
-          onClick={reset}
-          className={`${authPrimaryClass} w-auto! px-[22px]`}
-        >
+    <FallbackShell
+      illustration={
+        <div className="sheet relative grid max-w-130 -rotate-1 gap-3 px-10 py-9">
+          <div className="label caps">Error report</div>
+          <div className="ruled font-mono text-[15px] leading-8 text-ink-soft">
+            <div>loading this page</div>
+            <div className="text-red-pen">something went wrong</div>
+            {error.digest && <div className="text-faint">ref {error.digest}</div>}
+          </div>
+          <svg
+            viewBox="0 0 120 30"
+            width="260"
+            height="40"
+            aria-hidden="true"
+            className="mt-1 text-red-pen"
+          >
+            <path
+              d="M2 20 C 20 4, 30 28, 46 14 S 70 2, 80 18 S 104 26, 118 8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+      }
+    >
+      <span className="label caps">Something broke</span>
+      <h1 className="h1">
+        The pen <em>slipped.</em>
+      </h1>
+      <p className="m-0 max-w-[46ch] text-[17px] text-ink-soft">
+        That page failed to load. Trying again usually fixes it.
+      </p>
+      <div className="mt-1.5 flex flex-wrap gap-2.5">
+        <button type="button" onClick={reset} className="btn primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4" />
+          </svg>
           Try again
         </button>
-        <Link href="/" className={authSecondaryClass}>
+        <Link href="/" className="btn">
           Go home
         </Link>
-        <Link href="/contact" className={authSecondaryClass}>
-          Report it
-        </Link>
       </div>
-    </StatusShell>
+      <p className="m-0 text-[13px] text-pencil">
+        Keeps happening?{" "}
+        <Link href="/contact" className="underline">
+          Tell us
+        </Link>
+        {error.digest ? ` and mention ref ${error.digest}.` : "."}
+      </p>
+    </FallbackShell>
   );
 }

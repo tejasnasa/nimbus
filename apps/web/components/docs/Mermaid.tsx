@@ -12,10 +12,9 @@
  * size), and opens full-screen at natural size, with zoom and drag-to-pan,
  * from its Expand button or by clicking it.
  *
- * @important The theme follows the document: the app ships one dark palette, so
- *            the default is dark, and a `light` class or `data-theme="light"`
- *            on `<html>` switches to Mermaid's light theme. A diagram
- *            re-renders when either changes.
+ * @important Diagrams use Mermaid's `base` theme with the paper palette's hex
+ *            values (Mermaid cannot resolve CSS variables): sheet fills, ink
+ *            strokes and text.
  */
 import {
   useCallback,
@@ -23,28 +22,22 @@ import {
   useId,
   useRef,
   useState,
-  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
-type Theme = "dark" | "light";
-
-function subscribeToTheme(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class", "data-theme"],
-  });
-  return () => observer.disconnect();
-}
-
-function readTheme(): Theme {
-  const root = document.documentElement;
-  return root.classList.contains("light") ||
-    root.getAttribute("data-theme") === "light"
-    ? "light"
-    : "dark";
-}
+/** Mermaid theme variables, as hex because Mermaid cannot read CSS variables. */
+const PAPER_THEME = {
+  background: "#f4ebdb",
+  primaryColor: "#f4ebdb",
+  primaryTextColor: "#1b2747",
+  primaryBorderColor: "#1b2747",
+  secondaryColor: "#e5d7be",
+  tertiaryColor: "#e9dcc4",
+  lineColor: "#3c4663",
+  textColor: "#1b2747",
+  noteBkgColor: "#ffd13d",
+  noteTextColor: "#1b2747",
+} as const;
 
 const ZOOM_STEP = 1.25;
 const ZOOM_MIN = 0.25;
@@ -210,11 +203,6 @@ function ExpandedDiagram({
  * @param props.chart - The diagram source.
  */
 export function Mermaid({ chart }: { chart: string }) {
-  const theme = useSyncExternalStore<Theme>(
-    subscribeToTheme,
-    readTheme,
-    () => "dark",
-  );
   const id = `mermaid-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const [svg, setSvg] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -233,7 +221,8 @@ export function Mermaid({ chart }: { chart: string }) {
           startOnLoad: false,
           securityLevel: "strict",
           suppressErrorRendering: true,
-          theme: theme === "dark" ? "dark" : "default",
+          theme: "base",
+          themeVariables: PAPER_THEME,
           fontFamily,
           htmlLabels: false,
           // SVG labels would otherwise wrap at a fixed width, which splits long
@@ -259,7 +248,7 @@ export function Mermaid({ chart }: { chart: string }) {
     return () => {
       cancelled = true;
     };
-  }, [chart, theme, id]);
+  }, [chart, id]);
 
   if (svg === null) {
     return (

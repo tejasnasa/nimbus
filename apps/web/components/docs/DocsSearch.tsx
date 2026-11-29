@@ -94,7 +94,7 @@ function Marked({ parts }: { parts: Part[] }) {
         part.match ? (
           <mark
             key={i}
-            className="rounded-[3px] bg-(--violet)/25 text-(--foreground)"
+            className="text-ink"
           >
             {part.text}
           </mark>
@@ -237,7 +237,7 @@ export function DocsSearch() {
         <button
           type="button"
           onClick={load}
-          className="text-(--violet) underline-offset-4 hover:underline"
+          className="cursor-pointer text-ink underline underline-offset-4"
         >
           Try again
         </button>
@@ -263,11 +263,11 @@ export function DocsSearch() {
         onFocus={() => void loadIndex().catch(() => {})}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="flex w-full items-center gap-2.5 rounded-[10px] border border-(--line-2) bg-(--surface-1) px-3 py-2.5 text-left text-sm text-(--muted-foreground) transition-colors hover:bg-(--surface-2) hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--violet)"
+        className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-(--r) border border-rule-strong bg-field px-3 text-left text-sm text-pencil transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
       >
         <SearchIcon size={15} />
         <span className="grow">Search the docs</span>
-        <kbd className="hidden rounded-[5px] border border-(--line-2) px-1.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-(--muted-foreground) sm:inline">
+        <kbd className="hidden rounded-(--r) border border-rule-strong px-1.5 py-px font-mono text-[11px] text-pencil sm:inline">
           {shortcut}
         </kbd>
       </button>
@@ -278,15 +278,15 @@ export function DocsSearch() {
             <div
               aria-hidden="true"
               onClick={close}
-              className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
+              className="absolute inset-0 bg-ink/25 backdrop-blur-[2px]"
             />
             <div
               role="dialog"
               aria-modal="true"
               aria-label="Search the docs"
-              className="relative flex h-dvh w-full flex-col overflow-hidden border-(--line-2) bg-(--card) shadow-2xl sm:h-auto sm:max-h-[72vh] sm:max-w-2xl sm:rounded-2xl sm:border"
+              className="sheet relative flex h-dvh w-full flex-col overflow-hidden sm:h-auto sm:max-h-[72vh] sm:max-w-2xl"
             >
-              <div className="flex items-center gap-3 border-b border-(--line-2) px-4 text-(--muted-foreground)">
+              <div className="flex items-center gap-3 border-b border-rule-strong px-4 text-pencil">
                 <SearchIcon size={18} />
                 <input
                   autoFocus
@@ -308,13 +308,13 @@ export function DocsSearch() {
                   placeholder="Search the docs"
                   autoComplete="off"
                   spellCheck={false}
-                  className="h-14 min-w-0 grow bg-transparent text-[16px] text-(--foreground) outline-none placeholder:text-(--muted-foreground) [&::-webkit-search-cancel-button]:hidden"
+                  className="h-14 min-w-0 grow bg-transparent text-[16px] text-ink outline-none placeholder:text-faint [&::-webkit-search-cancel-button]:hidden"
                 />
                 <button
                   type="button"
                   onClick={close}
                   aria-label="Close search"
-                  className="shrink-0 rounded-md px-2 py-1 font-mono text-[10px] tracking-[0.08em] uppercase hover:text-(--foreground)"
+                  className="shrink-0 cursor-pointer rounded-(--r) px-2 py-1 font-mono text-[10px] tracking-[0.08em] uppercase hover:text-ink"
                 >
                   Esc
                 </button>
@@ -324,7 +324,7 @@ export function DocsSearch() {
                 {status && (
                   <p
                     role="status"
-                    className="m-0 px-4 py-8 text-center text-sm text-(--muted-foreground)"
+                    className="m-0 px-4 py-8 text-center text-sm text-pencil"
                   >
                     {status}
                   </p>
@@ -341,7 +341,7 @@ export function DocsSearch() {
                     <li key={group.page} role="presentation" className="mb-2">
                       <p
                         role="presentation"
-                        className="m-0 px-3 pt-2 pb-1.5 font-mono text-[11px] tracking-[0.12em] text-(--muted-foreground) uppercase"
+                        className="label caps m-0 px-3 pt-2 pb-1.5"
                       >
                         {group.group ? `${group.group} / ` : ""}
                         {group.page}
@@ -361,25 +361,27 @@ export function DocsSearch() {
                                 if (!selected) setActive(i);
                               }}
                               onClick={() => go(hit.href)}
-                              className={`relative cursor-pointer rounded-[9px] border py-2 pr-9 pl-3 ${
-                                selected
-                                  ? "border-(--violet)/45 bg-(--violet)/12"
-                                  : "border-transparent"
+                              className={`relative cursor-pointer rounded-(--r) py-2 pr-9 pl-3 ${
+                                selected ? "bg-ink text-sheet" : ""
                               }`}
                             >
-                              <span className="block text-sm font-medium text-(--foreground)">
+                              <span className="block text-sm font-medium">
                                 <Marked parts={hit.heading} />
                               </span>
                               {selected && (
                                 <span
                                   aria-hidden="true"
-                                  className="absolute top-2 right-3 font-mono text-xs text-(--violet)"
+                                  className="absolute top-2 right-3 font-mono text-xs"
                                 >
                                   ↵
                                 </span>
                               )}
                               {hit.snippet.length > 0 && (
-                                <span className="mt-0.5 block text-[13px] leading-snug text-(--muted-foreground)">
+                                <span
+                                  className={`mt-0.5 block text-[13px] leading-snug ${
+                                    selected ? "text-sheet/75" : "text-ink-soft"
+                                  }`}
+                                >
                                   <Marked parts={hit.snippet} />
                                 </span>
                               )}
@@ -392,7 +394,7 @@ export function DocsSearch() {
                 </ul>
               </div>
 
-              <div className="hidden items-center gap-4 border-t border-(--line-2) px-4 py-2.5 font-mono text-[10px] tracking-[0.08em] text-(--muted-foreground) uppercase sm:flex">
+              <div className="hidden items-center gap-4 border-t border-rule-strong px-4 py-2.5 font-mono text-[10px] tracking-[0.08em] text-pencil uppercase sm:flex">
                 <span>↑ ↓ to move</span>
                 <span>↵ to open</span>
                 <span>Esc to close</span>

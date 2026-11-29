@@ -1,9 +1,12 @@
 /**
  * @module web/app/docs/layout
- * @description Shell for every `/docs` page: the sticky docs header from the
- * shared site navbar, the search button, the sidebar grouped by docs folder (a
- * dropdown on phones), and the content column. Public; `proxy.ts` only guards `/home`,
- * `/workspace` and `/settings`.
+ * @description Shell for every `/docs` page: the sticky site header, the
+ * search button, the sidebar grouped by docs folder (a dropdown on phones) on
+ * a ruled left edge, and the content column. Public; `proxy.ts` only guards
+ * `/home`, `/workspace` and `/settings`.
+ *
+ * @important The site header is 4rem tall and sticky, so the sidebar's sticky
+ *            offset below is 4rem; change them together.
  */
 import SiteNavbar from "../../components/SiteNavbar";
 import { DocsNav } from "../../components/docs/DocsNav";
@@ -19,17 +22,17 @@ export default function DocsLayout({
   const sections = listDocSections();
 
   return (
-    <div className="min-h-dvh bg-(--background) font-sans text-(--foreground)">
+    <div className="min-h-dvh font-sans text-ink">
       <SiteNavbar variant="docs" />
       <KeepHashInView />
-      <div className="mx-auto flex max-w-360 flex-col gap-4 px-5 sm:px-10 lg:flex-row lg:items-start lg:gap-12">
-        <aside className="pt-6 lg:sticky lg:top-21 lg:w-60 lg:shrink-0 lg:py-9">
-          <div className="mb-4">
+      <div className="mx-auto flex max-w-360 flex-col lg:flex-row lg:items-start">
+        <aside className="px-5 pt-6 sm:px-10 lg:sticky lg:top-16 lg:w-67.5 lg:shrink-0 lg:border-r lg:border-rule lg:px-6 lg:py-8">
+          <div className="mb-5">
             <DocsSearch />
           </div>
           <DocsNav sections={sections} />
         </aside>
-        <div className="min-w-0 flex-1">{children}</div>
+        <div className="min-w-0 flex-1 px-5 sm:px-10 lg:px-12">{children}</div>
       </div>
     </div>
   );

@@ -12,12 +12,12 @@
  */
 "use client";
 
-import LogoSpinner from "@nimbus/ui/LogoSpinner";
 import AlertDialog from "@nimbus/ui/AlertDialog";
+import LogoSpinner from "@nimbus/ui/LogoSpinner";
 import Clock from "@nimbus/ui/icons/Clock";
 import Delete from "@nimbus/ui/icons/Delete";
 import Error from "@nimbus/ui/icons/Error";
-import { Spinner } from "@nimbus/ui/icons/Spinner";
+import Spinner from "@nimbus/ui/Spinner";
 import { getAvatarForUser } from "@nimbus/ui/utils/getAvatarForUser";
 import type { AiFreeUsageDTO } from "@nimbus/types";
 import {
@@ -44,24 +44,24 @@ type SessionUser = {
   image?: string | null;
 };
 
-const inputClass = authInputClass.replace("bg-(--surface-1)", "bg-(--panel)");
+const inputClass = authInputClass.replace("bg-(--sheet)", "bg-(--field)");
 
-const labelClass = "text-[13px] font-medium text-(--text-soft)";
+const labelClass = "text-[13px] font-medium text-(--ink)";
 
 const cardClass =
-  "flex flex-col gap-5.5 rounded-[18px] border border-(--line-2) bg-(--surface-1) p-6.5";
+  "sheet flex flex-col gap-5.5 p-6.5";
 
 const buttonVariants = {
   primary:
-    "border-transparent bg-(--brand) font-semibold text-white hover:bg-(--brand)/90",
+    "border-(--ink) bg-(--ink) text-(--sheet) hover:shadow-[3px_3px_0_var(--hl)]",
   secondary:
-    "border-(--line-3) bg-(--surface-3) text-(--foreground) hover:bg-(--surface-4)",
+    "border-(--ink) bg-transparent text-(--ink) hover:bg-(--sheet) hover:shadow-[3px_3px_0_var(--ink)]",
   ghost:
-    "border-transparent bg-transparent text-(--muted-foreground) hover:text-(--foreground)",
+    "border-transparent bg-transparent text-(--pencil) hover:text-(--ink)",
   outline:
-    "border-(--line-3) bg-transparent text-(--foreground) hover:bg-(--surface-3)",
+    "border-(--ink) bg-transparent text-(--ink) hover:bg-(--sheet) hover:shadow-[3px_3px_0_var(--ink)]",
   danger:
-    "border-transparent bg-[#dc2626] font-semibold text-white hover:bg-[#dc2626]/85",
+    "border-(--red-pen) bg-(--red-pen) text-(--sheet) hover:shadow-[3px_3px_0_var(--ink)]",
 } as const;
 
 /** Text input in the settings style; extra props and the form `ref` pass through. */
@@ -89,9 +89,10 @@ function ActionButton({
     <button
       {...props}
       disabled={loading || props.disabled}
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 border text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--violet) disabled:cursor-default disabled:opacity-50 ${small ? "min-h-9 rounded-[9px] px-3 text-[13px]" : "min-h-11 rounded-[11px] px-4.5"} ${buttonVariants[variant]} ${className}`}
+      aria-busy={loading || undefined}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 border text-sm font-medium transition-[box-shadow,background-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) disabled:cursor-default disabled:opacity-50 ${small ? "min-h-9 rounded-(--r) px-3 text-[13px]" : "min-h-11 rounded-(--r) px-4.5"} ${buttonVariants[variant]} ${className}`}
     >
-      {loading && <Spinner className="h-4 w-4" />}
+      {loading && <Spinner size={16} />}
       {children}
     </button>
   );
@@ -100,9 +101,9 @@ function ActionButton({
 /** Inline error banner for a failed form action. */
 function FormError({ message }: { message: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-[11px] border border-(--destructive)/20 bg-(--destructive)/10 px-3 py-2.5">
-      <Error className="h-4 w-4 shrink-0 text-(--destructive)" />
-      <span className="text-xs text-(--destructive)">{message}</span>
+    <div className="flex items-center gap-2 rounded-(--r) border border-(--red-pen)/20 bg-(--red-pen)/10 px-3 py-2.5">
+      <Error className="h-4 w-4 shrink-0 text-(--red-pen)" />
+      <span className="text-xs text-(--red-pen)">{message}</span>
     </div>
   );
 }
@@ -120,8 +121,8 @@ function PanelCard({
   return (
     <div className={`${cardClass} animate-fade-in`}>
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-[22px] font-semibold">{title}</h2>
-        <p className="text-sm text-(--muted-foreground)">{sub}</p>
+        <h2 className="h3">{title}</h2>
+        <p className="text-sm text-(--pencil)">{sub}</p>
       </div>
       {children}
     </div>
@@ -192,13 +193,13 @@ export default function AccountSettings({
         <img
           src={avatar}
           alt=""
-          className="size-16 shrink-0 rounded-[20px] object-cover"
+          className="size-16 shrink-0 rounded-(--r) object-cover"
         />
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-[34px] leading-tight font-semibold tracking-[-0.03em]">
             Account settings
           </h1>
-          <span className="text-sm text-(--muted-foreground)">
+          <span className="text-sm text-(--pencil)">
             {user.name} · {user.email}
           </span>
         </div>
@@ -218,12 +219,12 @@ export default function AccountSettings({
                 type="button"
                 onClick={() => setActive(i)}
                 aria-current={on ? "page" : undefined}
-                className={`min-h-10.5 cursor-pointer rounded-[10px] px-3.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-(--violet) ${
+                className={`min-h-10.5 cursor-pointer rounded-(--r) px-3.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-(--ink) ${
                   on
-                    ? "bg-(--surface-3) font-semibold text-(--foreground)"
+                    ? "bg-(--ink) text-(--sheet)"
                     : danger
-                      ? "text-[#fca5a5] hover:bg-(--surface-3)/60"
-                      : "text-(--muted-foreground) hover:bg-(--surface-3)/60 hover:text-(--foreground)"
+                      ? "text-(--red-pen) hover:bg-(--sheet-under)/60"
+                      : "text-(--pencil) hover:bg-(--sheet-under)/60 hover:text-(--ink)"
                 }`}
               >
                 {tab.label}
@@ -287,7 +288,7 @@ function ProfilePanel({ user }: { user: SessionUser }) {
         <img
           src={previewImage}
           alt={user.name}
-          className="size-19 rounded-[22px] object-cover"
+          className="size-19 rounded-(--r) object-cover"
         />
         <div className="flex gap-2.5">
           <input
@@ -351,7 +352,7 @@ function ProfilePanel({ user }: { user: SessionUser }) {
             value={user.email}
             disabled
             readOnly
-            className="border-(--line-1) text-(--muted-foreground)"
+            className="border-(--rule) text-(--pencil)"
           />
         </div>
       </div>
@@ -462,10 +463,10 @@ function WithPasswordContent({
       <label className="flex cursor-pointer items-start gap-3">
         <input
           type="checkbox"
-          className="mt-0.5 h-4 w-4 cursor-pointer rounded border-(--line-3) accent-(--brand)"
+          className="mt-0.5 h-4 w-4 cursor-pointer rounded border-(--rule-strong) accent-(--ink)"
           {...register("revokeOtherSessions")}
         />
-        <span className="text-sm text-(--muted-foreground)">
+        <span className="text-sm text-(--pencil)">
           Sign out of all other devices where this account is signed in.
         </span>
       </label>
@@ -495,7 +496,7 @@ function GoogleOnlyPasswordContent({
   const { onSubmit, submitting, sent, error } = state;
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-(--muted-foreground)">
+      <p className="text-sm text-(--pencil)">
         You signed in with Google, so this account has no password yet.
         We&rsquo;ll email you a link to set one.
       </p>
@@ -513,7 +514,7 @@ function GoogleOnlyPasswordContent({
 
       {sent && (
         <p
-          className="text-xs text-(--muted-foreground)"
+          className="text-xs text-(--pencil)"
           aria-label="set-password-sent"
         >
           Check your inbox for the link. Following it will create a password for
@@ -567,7 +568,7 @@ function ActiveSessionsPanel() {
             type="button"
             variant="outline"
             small
-            className="border-[#4a2a2e] text-[#fca5a5] hover:bg-[#4a2a2e]/30"
+            className="!border-(--red-pen) !text-(--red-pen)"
             onClick={() => void revokeOtherSessions()}
             loading={revoking === "others"}
             disabled={revoking !== null && revoking !== "others"}
@@ -584,13 +585,13 @@ function ActiveSessionsPanel() {
           return (
             <li
               key={session.token}
-              className="flex items-center gap-3.5 rounded-[13px] border border-(--line-1) bg-(--panel) p-3.5"
+              className="flex items-center gap-3.5 rounded-(--r) border border-(--rule) bg-(--field) p-3.5"
               data-testid="session-row"
               data-current={isCurrent ? "true" : undefined}
             >
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-[11px] bg-(--surface-4) text-(--text-body)"
+                className="flex size-10 shrink-0 items-center justify-center rounded-(--r) bg-(--sheet-under) text-(--ink-soft)"
               >
                 <svg
                   width="18"
@@ -610,7 +611,7 @@ function ActiveSessionsPanel() {
                 <span className="truncate text-sm font-semibold">
                   {describeUserAgent(session.userAgent)}
                 </span>
-                <div className="flex flex-wrap items-center gap-x-3 text-[13px] text-(--muted-foreground)">
+                <div className="flex flex-wrap items-center gap-x-3 text-[13px] text-(--pencil)">
                   <span>{session.ipAddress ?? "Unknown IP"}</span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1">
@@ -620,7 +621,7 @@ function ActiveSessionsPanel() {
                 </div>
               </div>
               {isCurrent && (
-                <span className="rounded-[7px] bg-(--lime)/15 px-2.25 py-1 font-mono text-[11px] text-(--lime)">
+                <span className="rounded-(--r) bg-(--green-pen)/15 px-2.25 py-1 font-mono text-[11px] text-(--green-pen)">
                   This device
                 </span>
               )}
@@ -682,7 +683,7 @@ function DangerZonePanel({ email }: { email: string }) {
     return (
       <div className="flex flex-col gap-4" aria-busy="true">
         {state.loadError ? (
-          <p className="text-sm text-(--muted-foreground)">{state.loadError}</p>
+          <p className="text-sm text-(--pencil)">{state.loadError}</p>
         ) : (
           <LogoSpinner label="Loading account settings…" centered />
         )}
@@ -704,14 +705,14 @@ function DangerZonePanel({ email }: { email: string }) {
 
   return (
     <div
-      className="flex max-w-160 animate-fade-in flex-col gap-4 rounded-[18px] border border-[#4a2a2e] bg-(--destructive)/5 p-6.5"
+      className="flex max-w-160 animate-fade-in flex-col gap-4 rounded-(--r) border-[1.5px] border-dashed border-(--red-pen) p-6.5"
       aria-label="danger-zone"
     >
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-[22px] font-semibold text-[#fecaca]">
+        <h2 className="h3 text-(--red-pen)">
           Delete account
         </h2>
-        <p className="text-sm leading-relaxed text-(--text-body)">
+        <p className="text-sm leading-relaxed text-(--ink-soft)">
           Permanently remove your account and your owned workspaces. It can&apos;t be
           undone.
         </p>
@@ -730,28 +731,30 @@ function DangerZonePanel({ email }: { email: string }) {
           }
         >
           <div
-            className="relative z-50 w-[min(460px,calc(100vw-2rem))] rounded-[20px] border border-(--line-3) bg-(--surface-2) p-6.5 font-sans shadow-[0_40px_100px_rgba(0,0,0,0.6)]"
+            className="dialog sheet relative z-50 w-[min(480px,calc(100vw-2rem))]"
             aria-label="delete-account-form"
           >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-(--destructive)/15 flex items-center justify-center shrink-0">
-                <Delete className="w-5 h-5 text-(--destructive)" />
+            <div className="dialog-head mb-4">
+              <div>
+                <p className="label caps">Account</p>
+                <h3 className="h3">
+                  Delete your <em>account?</em>
+                </h3>
               </div>
-              <h3 className="font-semibold">Delete your account?</h3>
             </div>
 
-            <p className="text-sm text-(--muted-foreground) mb-3">
+            <p className="text-sm text-(--pencil) mb-3">
               This will permanently delete your account. Any workspaces you own
               will be deleted along with their documents and every
               member&rsquo;s messages. Your messages in other people&rsquo;s
               workspaces will be removed too, leaving gaps. This action cannot
               be undone.
             </p>
-            <p className="text-sm text-(--muted-foreground) mb-3">
+            <p className="text-sm text-(--pencil) mb-3">
               To keep a workspace you own, transfer ownership to another member
-              first, from that workspace&rsquo;s Settings &rarr; Permissions.
+              first, from that workspace&rsquo;s Settings &rarr; Members.
             </p>
-            <p className="text-sm text-(--muted-foreground) mb-6">
+            <p className="text-sm text-(--pencil) mb-6">
               Type <span className="font-mono">{expectedEmail}</span> below to
               confirm.
             </p>
@@ -807,7 +810,7 @@ function DangerZonePanel({ email }: { email: string }) {
 
               {deleted && (
                 <p
-                  className="text-xs text-(--muted-foreground)"
+                  className="text-xs text-(--pencil)"
                   data-testid="delete-account-deleted"
                 >
                   Account deleted. Redirecting…

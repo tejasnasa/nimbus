@@ -1,84 +1,85 @@
 /**
  * @module web/components/AuthParts
  * @description Presentational building blocks shared by the sign-in, signup,
- * password-reset, email-verified and not-found screens: the top bar with the
- * logo, page heading, labelled field, primary submit button, "or" divider,
- * error banner, password strength meter, the centred status-page shell, its
- * tile illustration and the outlined secondary action.
+ * password-reset, email-verified, contact and fallback screens: the logo link,
+ * the form heading (eyebrow plus serif title with an italic last word), the
+ * labelled underline field, the primary submit button, the "or" divider, the
+ * inline error line, the password strength meter, the status-page shell and the
+ * two-column fallback shell. Also the boxed input recipe used by dialogs.
  *
  * @important Free of hooks and event handlers on purpose, so server components
  * (the status pages) can render it. Anything interactive lives in its own
- * client module (`PasswordField`, `GoogleButton`).
+ * client module (`PasswordField`, `GoogleButton`). `authInputClass` is the
+ * boxed field used inside dialogs and settings; auth screens use the underline
+ * field through `AuthField`.
  */
 import Logo from "@nimbus/ui/Logo";
-import ErrorIcon from "@nimbus/ui/icons/Error";
-import { Spinner } from "@nimbus/ui/icons/Spinner";
+import Spinner from "@nimbus/ui/Spinner";
 import Link from "next/link";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { scorePassword } from "../lib/passwordStrength";
 
-/** Classes shared by every auth text input. */
+/** Classes for a boxed text input: a filled field with a ruled, square edge. */
 export const authInputClass =
-  "min-h-[46px] w-full rounded-[11px] border border-(--line-3) bg-(--surface-1) px-3.5 text-[15px] text-(--foreground) outline-none transition-shadow placeholder:text-(--text-dim) focus:border-(--violet) focus:ring-[3px] focus:ring-(--violet)/20";
+  "min-h-11 w-full rounded-(--r) border border-rule-strong bg-field px-3 text-[15px] text-ink outline-none transition-shadow placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /** Classes for the full-width primary action, usable on `button` and `Link`. */
-export const authPrimaryClass =
-  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-(--brand) text-[15px] font-semibold text-white transition-colors hover:bg-(--brand)/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--violet) disabled:cursor-default disabled:opacity-60";
+export const authPrimaryClass = "btn primary block";
 
 /** Right-pointing arrow used on primary actions. */
 export function ArrowRight() {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );
 }
 
 /** Logo link back to the marketing home page. */
-export function AuthLogoLink() {
+export function AuthLogoLink({ href = "/" }: { href?: string }) {
   return (
     <Link
-      href="/"
-      className="w-fit text-(--foreground) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--violet)"
+      href={href}
+      aria-label="Nimbus home"
+      className="w-fit text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
     >
-      <Logo />
+      <Logo size={28} />
     </Link>
   );
 }
 
 /**
- * Page heading with its supporting line.
+ * Form or page heading: an optional mono eyebrow over a serif title whose last
+ * word is set in italics, with an optional supporting line beneath.
  *
- * @param props.title - The `h1` text.
+ * @param props.title - The heading text.
+ * @param props.eyebrow - Small caps label above the title.
+ * @param props.as - Heading level; forms use `h2`, standalone pages `h1`.
  * @param props.children - Supporting copy under the heading.
  */
 export function AuthHeading({
   title,
+  eyebrow,
+  as: Tag = "h2",
   children,
 }: {
   title: string;
+  eyebrow?: string;
+  as?: "h1" | "h2";
   children?: ReactNode;
 }) {
+  const cut = title.lastIndexOf(" ");
+  const lead = cut === -1 ? "" : `${title.slice(0, cut)} `;
+  const last = cut === -1 ? title : title.slice(cut + 1);
+
   return (
-    <div className="flex flex-col gap-2.5">
-      <h1 className="font-display text-[40px] leading-[1.05] font-semibold tracking-[-0.03em]">
-        {title}
-      </h1>
-      {children && (
-        <p className="text-[15px] leading-[1.55] text-(--muted-foreground)">
-          {children}
-        </p>
-      )}
+    <div className="flex flex-col gap-2">
+      {eyebrow && <span className="label caps">{eyebrow}</span>}
+      <Tag className="h2 mt-1">
+        {lead}
+        <em>{last}</em>
+      </Tag>
+      {children && <p className="m-0 text-ink-soft">{children}</p>}
     </div>
   );
 }
@@ -96,8 +97,8 @@ type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 /**
- * Labelled text input. Extra props (including react-hook-form's `register`
- * spread and its `ref`) go to the `<input>`.
+ * Labelled underline text input. Extra props (including react-hook-form's
+ * `register` spread and its `ref`) go to the `<input>`.
  */
 export function AuthField({
   id,
@@ -105,12 +106,13 @@ export function AuthField({
   labelAside,
   trailing,
   className = "",
+  style,
   ...input
 }: AuthFieldProps) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between text-[13px]">
-        <label htmlFor={id} className="font-medium text-(--text-soft)">
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between gap-3 text-[13px]">
+        <label htmlFor={id} className="font-medium text-ink">
           {label}
         </label>
         {labelAside}
@@ -119,7 +121,8 @@ export function AuthField({
         <input
           id={id}
           {...input}
-          className={`${authInputClass} ${trailing ? "pr-12" : ""} ${className}`}
+          style={{ ...style, ...(trailing ? { paddingRight: 44 } : null) }}
+          className={`input ${className}`}
         />
         {trailing}
       </div>
@@ -143,41 +146,58 @@ export function AuthSubmit({
   children: ReactNode;
 }) {
   return (
-    <button type="submit" disabled={loading} className={authPrimaryClass}>
-      {loading && <Spinner className="h-4 w-4" />}
+    <button
+      type="submit"
+      disabled={loading}
+      aria-busy={loading || undefined}
+      className={authPrimaryClass}
+    >
+      {loading && <Spinner />}
       {children}
       {arrow && !loading && <ArrowRight />}
     </button>
   );
 }
 
-/** Hairline "OR" divider between credential fields and OAuth. */
-export function AuthDivider() {
+/**
+ * Hairline divider between credential fields and OAuth.
+ *
+ * @param props.children - Divider text; defaults to "OR WITH EMAIL".
+ */
+export function AuthDivider({ children = "OR WITH EMAIL" }: { children?: string }) {
   return (
-    <div className="flex items-center gap-3.5 font-mono text-[11px] tracking-widest text-(--text-dim)">
-      <span className="h-px flex-1 bg-(--line-1)" />
-      OR
-      <span className="h-px flex-1 bg-(--line-1)" />
+    <div className="flex items-center gap-3 font-mono text-[11px] font-medium tracking-widest text-pencil">
+      <span className="flex-1 border-t border-rule-strong" />
+      {children}
+      <span className="flex-1 border-t border-rule-strong" />
     </div>
   );
 }
 
-/** Inline form error banner. */
+/** Inline form error: a red-pen line with a small cross. */
 export function AuthError({ message }: { message: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-[11px] border border-(--destructive)/20 bg-(--destructive)/10 px-3 py-2.5">
-      <ErrorIcon className="h-4 w-4 shrink-0 text-(--destructive)" />
-      <span className="text-xs text-(--destructive)">{message}</span>
+    <div className="flex items-center gap-1.5 text-[12.5px] text-red-pen">
+      <svg
+        viewBox="0 0 24 24"
+        width="12"
+        height="12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="shrink-0"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+      <span>{message}</span>
     </div>
   );
 }
 
-const METER_COLORS = [
-  "bg-(--destructive)",
-  "bg-[#fdba74]",
-  "bg-(--violet)",
-  "bg-(--lime)",
-];
+const METER_COLORS = ["bg-red-pen", "bg-hl", "bg-ink", "bg-green-pen"];
 
 /**
  * Four-segment strength meter computed from the typed password.
@@ -199,13 +219,13 @@ export function PasswordStrengthMeter({
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
-            className={`h-1 flex-1 rounded-sm transition-colors duration-200 motion-reduce:transition-none ${
-              i < score ? METER_COLORS[score - 1] : "bg-(--line-1)"
+            className={`h-1 flex-1 transition-colors duration-200 motion-reduce:transition-none ${
+              i < score ? METER_COLORS[score - 1] : "bg-rule"
             }`}
           />
         ))}
       </div>
-      <span id={id} className="text-xs text-(--muted-foreground)">
+      <span id={id} className="text-xs text-pencil">
         {label}
       </span>
     </div>
@@ -213,8 +233,8 @@ export function PasswordStrengthMeter({
 }
 
 /**
- * Full-page shell for single-column status screens: top bar with the logo and
- * a vertically centred content column.
+ * Full-page shell for single-column status screens: a top bar with the logo
+ * and a vertically centred content column.
  *
  * @param props.maxWidth - Tailwind max-width class for the content column.
  * @param props.centered - Centres the text and children horizontally.
@@ -229,13 +249,13 @@ export function StatusShell({
   centered?: boolean;
 }) {
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-(--background) font-sans text-(--foreground)">
-      <header className="px-10 py-8">
+    <main className="relative flex min-h-dvh flex-col overflow-hidden font-sans text-ink">
+      <header className="flex h-16 items-center px-5 sm:px-10">
         <AuthLogoLink />
       </header>
-      <div className="flex flex-1 items-center justify-center px-10 pb-24">
+      <div className="flex flex-1 items-center justify-center px-5 pb-20 sm:px-10">
         <div
-          className={`flex w-full ${maxWidth} flex-col gap-7 ${centered ? "items-center text-center" : ""}`}
+          className={`flex w-full ${maxWidth} flex-col gap-6 ${centered ? "items-center text-center" : ""}`}
         >
           {children}
         </div>
@@ -244,48 +264,37 @@ export function StatusShell({
   );
 }
 
-/** Classes for an outlined secondary action, usable on `button` and `Link`. */
-export const authSecondaryClass =
-  "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-(--line-3) px-[22px] text-[15px] font-medium text-(--text-body) transition-colors hover:bg-(--surface-3) hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--violet)";
-
 /**
- * The status pages' illustration: a 3×2 grid of quiet tiles with one dashed
- * tile standing out, carrying a short mark such as `?`, `404` or `!`.
+ * Two-column shell for the fallback pages (not found, error): a topbar with the
+ * logo and a Docs link above an illustration column and a message column.
  *
- * @param props.mark - Text inside the standout tile.
- * @param props.tone - `violet` for "not here", `danger` for "broke".
+ * @param props.illustration - Left column: a stamp, a torn sheet or a report.
+ * @param props.children - Right column: label, heading, copy and actions.
+ * @param props.logoHref - Where the logo links; `/` by default.
  */
-export function StatusTiles({
-  mark,
-  tone = "violet",
+export function FallbackShell({
+  illustration,
+  children,
+  logoHref = "/",
 }: {
-  mark: string;
-  tone?: "violet" | "danger";
+  illustration: ReactNode;
+  children: ReactNode;
+  logoHref?: string;
 }) {
   return (
-    <div
-      className="grid grid-cols-[repeat(3,72px)] gap-2.5"
-      aria-hidden="true"
-    >
-      {[0, 1, 2, 3, 4, 5].map((i) =>
-        i === 4 ? (
-          <span
-            key={i}
-            className={`flex h-[52px] items-center justify-center rounded-xl border-[1.5px] border-dashed font-mono text-[15px] font-bold ${
-              tone === "danger"
-                ? "border-(--destructive)/50 bg-(--destructive)/5 text-red-300"
-                : "border-[#4a3f55] text-(--violet)"
-            }`}
-          >
-            {mark}
-          </span>
-        ) : (
-          <span
-            key={i}
-            className="h-[52px] rounded-xl border border-(--line-1) bg-(--surface-1)"
-          />
-        ),
-      )}
+    <div className="flex min-h-dvh flex-col font-sans text-ink">
+      <header className="topbar">
+        <AuthLogoLink href={logoHref} />
+        <nav aria-label="Site">
+          <Link href="/docs" className="hover:underline">
+            Docs
+          </Link>
+        </nav>
+      </header>
+      <main className="mx-auto grid w-full max-w-295 flex-1 items-center gap-10 px-5 py-12 sm:px-10 md:grid-cols-2 md:gap-16">
+        <div className="min-w-0">{illustration}</div>
+        <div className="grid min-w-0 gap-5">{children}</div>
+      </main>
     </div>
   );
 }

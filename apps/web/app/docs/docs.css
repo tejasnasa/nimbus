@@ -1,15 +1,16 @@
 /* ═══ Docs Prose ═══
  * Long-form typography for rendered Markdown, scoped to `.docs-prose` and built
- * on the shared design tokens. Code colours come from Shiki's dual-theme
- * variables: dark by default (the app ships one dark palette), light when
- * `<html>` carries `.light` or `data-theme="light"`.
+ * on the shared paper tokens: serif body copy and headings on a sheet, ink
+ * links, highlighter-edged notes and ink-coloured code panels. Code colours
+ * come from Shiki's `--shiki-dark` variable, which is legible on the ink panel;
+ * the highlighter also emits a light set that this page never uses.
  */
 
 .docs-prose {
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 1rem;
-  line-height: 1.75;
-  color: var(--text-soft);
+  font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
 
@@ -23,44 +24,46 @@
 .docs-prose h4,
 .docs-prose h5,
 .docs-prose h6 {
-  font-family: var(--font-space-grotesk), system-ui, sans-serif;
-  font-weight: 600;
-  color: var(--foreground);
+  font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  font-weight: 400;
+  color: var(--ink);
+  text-wrap: balance;
 }
 
 .docs-prose h1 {
   font-size: clamp(2.125rem, 5vw, 3rem);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   line-height: 1.05;
   margin: 0 0 1.4rem;
 }
 
 /* The paragraph straight after the title reads as the page's summary. */
 .docs-prose h1 + p {
-  font-size: 1.125rem;
-  line-height: 1.65;
-  color: var(--text-body);
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: var(--ink);
 }
 
 .docs-prose h2 {
-  font-size: 1.75rem;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-  margin: 3rem 0 1rem;
+  font-size: 1.65rem;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  margin: 2.5rem 0 0.6rem;
   scroll-margin-top: 6rem;
 }
 
 .docs-prose h3 {
   font-size: 1.25rem;
   letter-spacing: -0.01em;
-  margin: 2rem 0 0.75rem;
+  margin: 1.75rem 0 0.6rem;
   scroll-margin-top: 6rem;
 }
 
 .docs-prose h4,
 .docs-prose h5,
 .docs-prose h6 {
-  font-size: 1rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
   margin: 1.5rem 0 0.5rem;
   scroll-margin-top: 6rem;
 }
@@ -91,7 +94,7 @@
 }
 
 .docs-prose li::marker {
-  color: var(--text-dim);
+  color: var(--pencil);
 }
 
 .docs-prose li > ul,
@@ -106,44 +109,42 @@
 
 .docs-prose input[type="checkbox"] {
   margin-right: 0.5rem;
-  accent-color: var(--brand);
+  accent-color: var(--ink);
 }
 
 .docs-prose a {
-  color: var(--violet-soft);
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--violet) 45%, transparent);
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
-  transition:
-    color 0.2s,
-    text-decoration-color 0.2s;
+  transition: text-decoration-color 0.2s;
 }
 
 .docs-prose a:hover {
-  color: var(--violet-pale);
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--ink);
 }
 
 .docs-prose strong {
   font-weight: 600;
-  color: var(--foreground);
+  color: var(--ink);
 }
 
 .docs-prose hr {
   border: 0;
-  border-top: 1px solid var(--line-1);
+  border-top: 1px dashed var(--rule-strong);
   margin: 2rem 0;
 }
 
-/* A quoted block reads as a note: a tinted panel, no coloured edge. */
+/* A quoted block reads as a note: a highlighter edge on a faint wash. */
 .docs-prose blockquote {
-  border: 1px solid #3a2d4d;
-  background: rgb(124 58 237 / 0.08);
-  border-radius: 0.75rem;
-  padding: 0.85rem 1rem;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: var(--violet-pale);
+  border-left: 3px solid var(--hl);
+  background: color-mix(in oklab, var(--hl) 13%, transparent);
+  padding: 0.75rem 1rem;
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--ink);
 }
 
 .docs-prose blockquote > :last-child {
@@ -153,14 +154,14 @@
 .docs-prose img {
   max-width: 100%;
   height: auto;
-  border-radius: 0.75rem;
-  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  border: 1px solid var(--rule);
 }
 
 /* Heading anchors: shown on hover/focus so they do not clutter the text. */
 .docs-prose .docs-anchor {
   margin-left: 0.4rem;
-  color: var(--text-dim);
+  color: var(--faint);
   text-decoration: none;
   opacity: 0;
   transition: opacity 0.2s;
@@ -173,48 +174,55 @@
 
 /* Inline code only; block code is styled below. */
 .docs-prose :not(pre) > code {
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-size: 0.85em;
-  color: var(--violet-pale);
-  background: var(--surface-3);
-  border: 1px solid var(--line-2);
-  border-radius: 0.375rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.82em;
+  color: var(--ink);
+  background: var(--sheet-under);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
   padding: 0.12em 0.4em;
 }
 
 /* Tables scroll inside their own wrapper so wide ones never widen the page. */
 .docs-prose .docs-table-scroll {
   overflow-x: auto;
-  border: 1px solid var(--line-2);
-  border-radius: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--field);
 }
 
 .docs-prose table {
   width: 100%;
   border-collapse: collapse;
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
   font-size: 0.875rem;
   line-height: 1.5;
 }
 
 .docs-prose th,
 .docs-prose td {
-  border-top: 1px solid var(--line-1);
-  padding: 0.75rem 1rem;
+  border-top: 1px dashed var(--rule-strong);
+  padding: 0.7rem 1rem;
   text-align: left;
   vertical-align: top;
   overflow-wrap: normal;
 }
 
 .docs-prose th {
-  background: var(--surface-1);
+  background: var(--sheet-under);
   border-top: 0;
-  color: var(--foreground);
-  font-weight: 600;
+  border-bottom: 1px solid var(--rule-strong);
+  color: var(--pencil);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .docs-prose td {
-  color: var(--text-body);
+  color: var(--ink-soft);
 }
 
 .docs-prose td > code {
@@ -223,11 +231,11 @@
   padding: 0;
 }
 
-/* Code blocks: a bordered panel with a language and Copy bar above the code. */
+/* Code blocks: an ink panel with a language and Copy bar above the code. */
 .docs-prose figure[data-rehype-pretty-code-figure] {
-  border: 1px solid var(--line-2);
-  border-radius: 0.75rem;
-  background: var(--panel);
+  border-radius: var(--r);
+  background: var(--ink);
+  color: var(--sheet);
   overflow: hidden;
 }
 
@@ -236,10 +244,11 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.5rem 0.875rem;
-  border-bottom: 1px solid var(--line-1);
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  border-bottom: 1px solid color-mix(in oklab, var(--sheet) 18%, transparent);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
-  color: var(--muted-foreground);
+  letter-spacing: 0.06em;
+  color: color-mix(in oklab, var(--sheet) 70%, transparent);
 }
 
 .docs-code-bar button {
@@ -247,30 +256,31 @@
   background: none;
   padding: 0.125rem 0.25rem;
   font: inherit;
-  color: var(--violet-soft);
+  color: var(--sheet);
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
 .docs-code-bar button:hover {
-  color: var(--violet-pale);
+  color: var(--hl);
 }
 
 .docs-code-bar button:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--hl);
   outline-offset: 2px;
-  border-radius: 0.25rem;
 }
 
 .docs-prose pre {
   overflow-x: auto;
   background: transparent;
   padding: 1rem;
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.8125rem;
   line-height: 1.7;
   margin: 0;
   overflow-wrap: normal;
-  color: var(--text-strong);
+  color: var(--sheet);
 }
 
 .docs-prose pre code {
@@ -286,11 +296,6 @@
   color: var(--shiki-dark);
 }
 
-:root.light .docs-prose [data-rehype-pretty-code-figure] pre span,
-:root[data-theme="light"] .docs-prose [data-rehype-pretty-code-figure] pre span {
-  color: var(--shiki-light);
-}
-
 /*
  * Diagrams render at their natural size so their text stays readable; a wide
  * one scrolls sideways inside its card rather than shrinking. Block layout (not
@@ -300,9 +305,9 @@
 .docs-prose .docs-mermaid {
   position: relative;
   overflow-x: auto;
-  background: var(--surface-1);
-  border: 1px solid var(--line-2);
-  border-radius: 1rem;
+  background: var(--field);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
   padding: 1.5rem;
 }
 
@@ -324,7 +329,7 @@
 .docs-mermaid-fit:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 0.5rem;
-  border-radius: 0.25rem;
+  border-radius: var(--r);
 }
 
 .docs-mermaid-expand {
@@ -333,10 +338,10 @@
   right: 0.5rem;
   padding: 0.125rem 0.5rem;
   font-size: 0.75rem;
-  color: var(--text-body);
-  background: var(--surface-3);
-  border: 1px solid var(--line-3);
-  border-radius: 0.5rem;
+  color: var(--ink-soft);
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r);
   opacity: 0.85;
   transition: opacity 150ms;
 }
@@ -365,7 +370,8 @@
 }
 
 .docs-mermaid-dialog::backdrop {
-  background: rgb(0 0 0 / 0.6);
+  background: #1b274740;
+  backdrop-filter: blur(2px);
 }
 
 .docs-mermaid-toolbar {
@@ -381,7 +387,7 @@
   min-width: 2.25rem;
   padding: 0.25rem 0.625rem;
   border: 1px solid var(--border);
-  border-radius: 0.375rem;
+  border-radius: var(--r);
   background: var(--card);
   font-variant-numeric: tabular-nums;
 }
@@ -428,7 +434,7 @@
 /* The desktop sidebar outgrows short viewports, so it scrolls on its own
  * beneath the sticky site header instead of running off the screen. */
 .docs-sidebar {
-  max-height: calc(100dvh - 7rem);
+  max-height: calc(100dvh - 12rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-bottom: 1rem;
@@ -438,7 +444,7 @@
 /* Shown while a diagram renders, or when it cannot: its source as a code panel. */
 .docs-prose pre.docs-mermaid-fallback {
   margin: 0 0 1.1rem;
-  border: 1px solid var(--line-2);
-  border-radius: 0.75rem;
-  background: var(--panel);
+  border: 0;
+  border-radius: var(--r);
+  background: var(--ink);
 }

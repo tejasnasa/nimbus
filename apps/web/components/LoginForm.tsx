@@ -16,7 +16,7 @@ import PasswordField from "./PasswordField";
  * @module web/components/LoginForm
  * @description Presentational sign-in card driven by `useLoginForm`: Google
  * OAuth (`callbackURL: /home`), email + password fields with a show/hide
- * toggle, forgot-password link, error banner (with a resend link for an
+ * toggle, "Forgot your password?" link, inline error (with a resend link for an
  * unverified email), and a switch to signup. All logic lives in the hook —
  * this component only renders props.
  */
@@ -55,9 +55,7 @@ export default function LoginForm({
 }: LoginFormProps) {
   return (
     <section className="flex w-full max-w-[400px] flex-col gap-[22px]">
-      <AuthHeading title="Welcome back">
-        Sign in to pick up where your team left off.
-      </AuthHeading>
+      <AuthHeading eyebrow="Sign in" title="Welcome back" />
 
       <form
         className="flex flex-col gap-[22px]"
@@ -82,9 +80,9 @@ export default function LoginForm({
             <button
               type="button"
               onClick={openForgotPassword}
-              className="cursor-pointer text-(--violet-soft) hover:underline"
+              className="cursor-pointer font-normal text-ink-soft underline"
             >
-              Forgot password?
+              Forgot your password?
             </button>
           }
           {...register("password")}
@@ -92,7 +90,7 @@ export default function LoginForm({
 
         {firstError && <AuthError message={firstError} />}
         {unverifiedEmail && onResendVerification && (
-          <div className="flex items-center justify-between gap-2 text-xs text-(--muted-foreground)">
+          <div className="flex items-center justify-between gap-2 text-xs text-pencil">
             <span role="status" data-testid="resend-verification-status">
               {resendState === "sent"
                 ? `Sent again to ${unverifiedEmail}.`
@@ -104,7 +102,7 @@ export default function LoginForm({
               type="button"
               onClick={onResendVerification}
               disabled={resendState === "sending"}
-              className="cursor-pointer font-medium text-(--violet-soft) hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+              className="cursor-pointer font-medium text-ink underline disabled:cursor-not-allowed disabled:opacity-60"
             >
               {resendState === "sending"
                 ? "Sending…"
@@ -120,10 +118,10 @@ export default function LoginForm({
         <button
           type="button"
           onClick={openSignup}
-          className="cursor-pointer text-center text-sm text-(--muted-foreground)"
+          className="cursor-pointer text-center text-[13px] text-ink-soft"
         >
           New to Nimbus?{" "}
-          <span className="font-semibold text-(--foreground)">Sign up</span>
+          <span className="text-ink underline">Create an account</span>
         </button>
       </form>
     </section>

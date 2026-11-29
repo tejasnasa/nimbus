@@ -1,29 +1,43 @@
 /**
  * @module web/app/layout
- * @description Root layout: JetBrains Mono, Inter and Space Grotesk fonts (exposed as CSS variables), global CSS, single
+ * @description Root layout: Newsreader, IBM Plex Sans, IBM Plex Mono and Caveat fonts (exposed as CSS variables), global CSS, single
  * app-wide `SocketProvider`, Vercel Analytics/SpeedInsights, full SEO/OG/
  * Twitter metadata, and JSON-LD (WebSite + WebApplication) for search.
  */
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import {
+  Caveat,
+  IBM_Plex_Mono,
+  IBM_Plex_Sans,
+  Newsreader,
+} from "next/font/google";
 import { SocketProvider } from "../providers/socketProvider";
 import "./globals.css";
 
-const jetBrainsMono = JetBrains_Mono({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
 });
 
-const inter = Inter({
+const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-sans",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600"],
+  variable: "--font-caveat",
 });
 
 export const metadata: Metadata = {
@@ -90,9 +104,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetBrainsMono.variable}`}
+      className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable} ${caveat.variable}`}
     >
-      <body className={jetBrainsMono.className}>
+      <body className={plexSans.className}>
         <SocketProvider>
           {children}
           <Analytics />

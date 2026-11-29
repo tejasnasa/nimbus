@@ -2,7 +2,8 @@
  * @module web/app/home/page
  * @description Authenticated dashboard (server component): resolves the
  * session, loads workspaces server-side, and renders `UserNavbar` +
- * `ViewWorkspaces` (delete wired to the server action). Guarded by `proxy.ts`.
+ * `ViewWorkspaces` (delete wired to the server action) on the paper page.
+ * Guarded by `proxy.ts`.
  */
 import UserNavbar from "../../components/UserNavbar";
 import { authClient } from "../../lib/auth-client";
@@ -20,14 +21,14 @@ export default async function Home() {
   const workspaces = await getWorkspaces();
 
   return (
-    <div className="min-h-dvh bg-(--background) font-sans text-(--foreground)">
+    <div className="min-h-dvh font-sans text-ink">
       <UserNavbar
         id={session!.user.id}
         avatar={session!.user.image}
         name={session!.user.name}
       />
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-8 px-5 pt-16 pb-20 sm:px-10 sm:pt-24">
+      <main className="mx-auto grid max-w-330 gap-7.5 px-5 pt-12 pb-16 sm:px-[4vw]">
         <ViewWorkspaces
           workspaces={workspaces}
           id={session!.user.id}

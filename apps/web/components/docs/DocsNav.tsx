@@ -30,10 +30,10 @@ function NavLink({
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`block rounded-[9px] px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--violet) ${
+        className={`block border-l-2 px-2.5 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink ${
           active
-            ? "bg-(--surface-3) font-semibold text-(--foreground)"
-            : "text-(--muted-foreground) hover:bg-(--surface-1) hover:text-(--foreground)"
+            ? "border-ink bg-field/55 font-medium text-ink"
+            : "border-transparent text-ink-soft hover:text-ink"
         }`}
       >
         {title}
@@ -53,17 +53,15 @@ export function DocsNav({ sections }: { sections: DocSection[] }) {
 
   const links = (
     <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col gap-0.5">
         <NavLink href="/docs" title="Overview" active={pathname === "/docs"} />
       </ul>
       {sections.map((section) => (
         <div key={section.dir || "top"}>
           {section.dir && (
-            <p className="mb-1 px-3 font-mono text-[11px] tracking-[0.12em] text-(--muted-foreground) uppercase">
-              {section.title}
-            </p>
+            <p className="label caps mb-1.5">{section.title}</p>
           )}
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-0.5">
             {section.docs.map((doc) => {
               const href = `/docs/${doc.slug}`;
               return (
@@ -84,17 +82,13 @@ export function DocsNav({ sections }: { sections: DocSection[] }) {
   return (
     <nav aria-label="Documentation">
       <details key={pathname} className="docs-menu lg:hidden">
-        <summary className="cursor-pointer rounded-[10px] border border-(--line-2) bg-(--surface-1) px-3 py-2.5 text-sm">
+        <summary className="cursor-pointer rounded-(--r) border border-rule-strong bg-field px-3 py-2.5 text-sm">
           Documentation
         </summary>
-        <div className="mt-2 rounded-xl border border-(--line-2) bg-(--surface-1) p-2">
-          {links}
-        </div>
+        <div className="sheet mt-2 p-2">{links}</div>
       </details>
       <div className="docs-sidebar hidden lg:block">
-        <p className="px-3 pb-2.5 font-mono text-[11px] tracking-[0.12em] text-(--muted-foreground) uppercase">
-          Documentation
-        </p>
+        <p className="label caps pb-3">Documentation</p>
         {links}
       </div>
     </nav>

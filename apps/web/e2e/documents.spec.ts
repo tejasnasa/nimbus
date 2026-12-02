@@ -1,4 +1,4 @@
-import { test, expect, e2eState } from "./fixtures";
+import { test, expect, e2eState, openDocument } from "./fixtures";
 
 /**
  * The tabbed document surface.
@@ -21,8 +21,9 @@ test.describe("documents", () => {
   test("selecting a tab swaps the mounted editor", async ({ page }) => {
     await page.goto(room);
 
-    // The seeded canvas is seeded first, so it is the active tab on load.
-    await expect(page.locator(".excalidraw")).toBeVisible();
+    // Select the canvas explicitly: the room opens whichever document was
+    // updated most recently, which earlier specs can change.
+    await openDocument(page, "E2E Canvas", page.locator(".excalidraw"));
 
     await page.getByText("E2E Document").click();
     // `.milkdown` matches both the app's wrapper and Milkdown's own root, so this

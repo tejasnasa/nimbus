@@ -29,7 +29,11 @@ export default function Avatar({ user, classname }: AvatarProps) {
         className={`w-full h-full rounded-full border-2 border-(--sheet) object-cover transition-all duration-200 hover:cursor-pointer hover:opacity-90`}
       />
       {user.isOnline && (
-        <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-(--chart-2) border-2 border-(--sheet)" />
+        <div
+          role="img"
+          aria-label={`${user.name} is online`}
+          className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-(--chart-2) border-2 border-(--sheet)"
+        />
       )}
     </div>
   );

@@ -58,11 +58,18 @@ export type TranslationDeps = {
 export type TranslationMeeting = { id: string; workspaceId: string };
 
 type Batch = {
+  meeting: TranslationMeeting;
   segments: SegmentDTO[];
+  deps: TranslationDeps;
+  timer: ReturnType<typeof setTimeout> | null;
+  release: () => void;
   done: Promise<void>;
 };
 
 const pending = new Map<string, Batch>();
+
+/** Batches that have started and have not finished, so a test can drain them. */
+const running = new Set<Promise<void>>();
 
 /** Meetings whose refusal has been logged, so a capped workspace logs once. */
 const refusalLogged = new Set<string>();
@@ -279,6 +286,45 @@ async function runBatch(
 }
 
 /**
+ * Starts one batch now and tracks it until it settles.
+ *
+ * @param batch - The queued batch.
+ * @returns The work promise (it never rejects).
+ */
+function start(batch: Batch): Promise<void> {
+  const ordered = [...batch.segments].sort((a, b) => a.seq - b.seq);
+  const work = runBatch(batch.meeting, ordered, batch.deps).finally(
+    batch.release,
+  );
+  running.add(work);
+  void work.finally(() => running.delete(work));
+  return work;
+}
+
+/**
+ * Runs every queued or in-flight translation batch and resolves once they have
+ * all finished.
+ *
+ * @important Tests call this before releasing the Postgres and Redis clients.
+ *            A batch that outlived them would fail against a closed connection
+ *            and log while the Vitest worker was tearing down, which Vitest
+ *            reports as an unhandled error and turns into a failed run even
+ *            though every test passed.
+ *
+ * @returns A promise that settles when no translation work remains.
+ */
+export async function settleTranslations(): Promise<void> {
+  while (pending.size > 0 || running.size > 0) {
+    for (const [meetingId, batch] of [...pending]) {
+      pending.delete(meetingId);
+      if (batch.timer) clearTimeout(batch.timer);
+      void start(batch);
+    }
+    await Promise.allSettled([...running]);
+  }
+}
+
+/**
  * Queues new captions for translation into the languages being read.
  *
  * Segments queued within {@link TRANSLATION_BATCH_MS} of the first one share a
@@ -306,14 +352,21 @@ export function translateSegments(
   const done = new Promise<void>((resolve) => {
     release = resolve;
   });
-  const batch: Batch = { segments: [...segments], done };
+  const batch: Batch = {
+    meeting,
+    segments: [...segments],
+    deps,
+    timer: null,
+    release,
+    done,
+  };
   pending.set(meeting.id, batch);
 
   const timer = setTimeout(() => {
     pending.delete(meeting.id);
-    const ordered = batch.segments.sort((a, b) => a.seq - b.seq);
-    void runBatch(meeting, ordered, deps).finally(release);
+    void start(batch);
   }, deps.batchMs ?? TRANSLATION_BATCH_MS);
   timer.unref();
+  batch.timer = timer;
   return done;
 }

@@ -10,6 +10,7 @@
  */
 import { createPrismaClient } from "@nimbus/db";
 import { ensureBotUser } from "../src/lib/botUser";
+import { settleTranslations } from "../src/lib/meeting/translation";
 import { pubClient } from "../src/lib/redis";
 
 /** Dedicated client for the test database: its own pool, independently closable. */
@@ -79,6 +80,11 @@ export const resetDatabase = async () => {
 
 /** Releases the pools/sockets opened by the fixtures. Call from `afterAll`. */
 export const closeTestResources = async () => {
+  // Captions posted by the last test can still be inside translation's batching
+  // window. Let those batches finish while Postgres and Redis are open: a batch
+  // that fired after `quit()` would log from a closed connection during worker
+  // teardown, which Vitest reports as an unhandled error and fails the run.
+  await settleTranslations();
   await testPrisma.$disconnect();
   // `quit` rather than `disconnect` so the Redis connection closes gracefully.
   if (pubClient.status !== "end") await pubClient.quit();

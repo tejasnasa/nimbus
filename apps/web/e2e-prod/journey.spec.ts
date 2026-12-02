@@ -252,6 +252,7 @@ test.describe("journey", () => {
   });
 
   test("the owner's message reaches the member live", async ({
+    context,
     page,
     memberPage,
     workspace,
@@ -261,8 +262,6 @@ test.describe("journey", () => {
     await page.goto(`/workspace/${workspace.slugId}`);
     await memberPage.goto(`/workspace/${workspace.slugId}`);
 
-    // Both sockets must be in the room before the send, or the broadcast has
-    // nobody to reach and this would flake rather than fail.
     await expect(
       page.getByText("Ask anything from @Nimbus"),
       "the chat composer is disabled — check the workspace AI status route and the operator AI_API_KEY",
@@ -271,6 +270,22 @@ test.describe("journey", () => {
       memberPage.getByText("Ask anything from @Nimbus"),
       "the member's chat composer is disabled — check the workspace AI status route",
     ).toBeVisible();
+
+    // The composer above is server-rendered, so it proves neither hydration nor
+    // a socket join — a send that beats the member's `workspace:join` is never
+    // delivered live. The presence dot on the owner's earlier message is
+    // rendered from `presence:online_users`, which the server emits only to a
+    // socket already in the room, so it is the real readiness signal.
+    const session = await context.request.get(`${apiUrl}/api/auth/get-session`);
+    const ownerName = (await session.json())?.user?.name as string | undefined;
+    expect(
+      ownerName,
+      `GET /api/auth/get-session returned ${session.status()}`,
+    ).toBeTruthy();
+    await expect(
+      memberPage.getByLabel(`${ownerName} is online`).first(),
+      "the member's socket has not joined the workspace room",
+    ).toBeVisible({ timeout: 30_000 });
 
     await page.getByPlaceholder("Type a message...").fill(content);
     await page.getByRole("button", { name: "Send" }).click();

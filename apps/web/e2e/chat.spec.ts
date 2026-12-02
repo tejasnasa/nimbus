@@ -20,14 +20,21 @@ test.describe("chat", () => {
     await page.goto(room);
     await memberPage.goto(room);
 
-    // Both sockets must be in the workspace room before the send, or the
-    // broadcast has nobody to reach and the test would flake rather than fail.
-    await expect(page.getByText("Ask anything from @Nimbus")).toBeVisible();
-    await expect(
-      memberPage.getByText("Ask anything from @Nimbus"),
-    ).toBeVisible();
+    // The composer is server-rendered, so seeing it proves neither hydration nor
+    // a socket join. Typing is relayed by the server only into the workspace
+    // room, and only from a socket already in it, so the member seeing the
+    // owner's typing indicator means both sockets have joined. Fill repeatedly
+    // because the indicator is re-emitted at most every couple of seconds and
+    // the composer may not be hydrated on the first attempt.
+    const composer = page.getByPlaceholder("Type a message...");
+    await expect(async () => {
+      await composer.fill(`ready ${Date.now()}`);
+      await expect(memberPage.getByText("E2E Owner is typing…")).toBeVisible({
+        timeout: 2_000,
+      });
+    }).toPass({ timeout: 30_000 });
 
-    await page.getByPlaceholder("Type a message...").fill(content);
+    await composer.fill(content);
     await page.getByRole("button", { name: "Send" }).click();
 
     // Sender sees it from its own optimistic-free append; the member only sees

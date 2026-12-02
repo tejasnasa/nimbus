@@ -1,4 +1,5 @@
-import { test, expect, e2eState } from "./fixtures";
+import type { Page } from "@playwright/test";
+import { test, expect, e2eState, openDocument } from "./fixtures";
 
 /**
  * Seeing other people in a document.
@@ -16,6 +17,9 @@ import { test, expect, e2eState } from "./fixtures";
 const room = `/workspace/${e2eState.workspace.slugId}`;
 const MEMBER_NAME = "E2E Member";
 
+const markdownBody = (p: Page) => p.locator(".milkdown .ProseMirror").first();
+const canvas = (p: Page) => p.locator(".excalidraw");
+
 test.describe("presence", () => {
   test("a member's caret and name appear in the owner's markdown editor", async ({
     page,
@@ -23,11 +27,10 @@ test.describe("presence", () => {
   }) => {
     for (const p of [page, memberPage]) {
       await p.goto(room);
-      await p.getByText("E2E Document").click();
-      await expect(p.locator(".milkdown .ProseMirror").first()).toBeVisible();
+      await openDocument(p, "E2E Document", markdownBody(p));
     }
 
-    const memberEditor = memberPage.locator(".milkdown .ProseMirror").first();
+    const memberEditor = markdownBody(memberPage);
     await expect(memberEditor).toHaveAttribute("contenteditable", "true", {
       timeout: 30_000,
     });
@@ -36,9 +39,7 @@ test.describe("presence", () => {
 
     const cursor = page.locator(".milkdown .ProseMirror-yjs-cursor");
     await expect(cursor).toContainText(MEMBER_NAME, { timeout: 30_000 });
-    await expect(page.locator(".milkdown .ProseMirror")).toContainText(
-      "hello from the member",
-    );
+    await expect(markdownBody(page)).toContainText("hello from the member");
     await expect(page.getByTestId("presence-avatar")).toHaveAttribute(
       "title",
       MEMBER_NAME,
@@ -51,7 +52,7 @@ test.describe("presence", () => {
   }) => {
     for (const p of [page, memberPage]) {
       await p.goto(room);
-      await expect(p.locator(".excalidraw")).toBeVisible();
+      await openDocument(p, "E2E Canvas", canvas(p));
     }
 
     const surface = memberPage.locator(".excalidraw canvas.interactive");

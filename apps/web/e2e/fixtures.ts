@@ -1,4 +1,9 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -55,3 +60,26 @@ export const test = base.extend<{ memberPage: Page }>({
 });
 
 export { expect };
+
+/**
+ * Opens a document tab and waits for its editor to mount.
+ *
+ * The tab strip is server-rendered but its click handler exists only after
+ * hydration, so a click that arrives too early is silently a no-op — retry it
+ * until the expected editor is on screen. The tab is also selected explicitly
+ * rather than assumed: the room opens the most recently updated document, and
+ * an earlier spec may have edited either one.
+ *
+ * @param page - Page to drive.
+ * @param label - Exact tab label.
+ * @param editor - The editor that only this document type mounts.
+ */
+export async function openDocument(page: Page, label: string, editor: Locator) {
+  const tab = page
+    .getByRole("region", { name: "Documents" })
+    .getByText(label, { exact: true });
+  await expect(async () => {
+    await tab.click();
+    await expect(editor).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+}

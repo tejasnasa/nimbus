@@ -10,7 +10,7 @@
  *            empty without it. Elements are targeted by class from that
  *            component, so renaming them here means renaming them there.
  */
-import { DemoCta, Eyebrow, Seal, StartCta } from "./parts";
+import { DemoCta, Seal, StartCta } from "./parts";
 
 /** Check mark drawn inside a ticked action-item box. */
 function Tick() {
@@ -28,7 +28,6 @@ export default function HeroNotes() {
       <canvas className="pen" aria-hidden="true" />
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <Eyebrow>Docs · whiteboards · chat · calls</Eyebrow>
           <h1>
             The workspace that listens, and{" "}
             <em className="underlined">

@@ -39,13 +39,16 @@
 .landing .btn.primary:hover { background: var(--ink); box-shadow: 3px 3px 0 var(--hl); }
 .landing .btn svg { width: 16px; height: 16px; }
 
+.landing .hero .wrap {
+  max-width: 1225px; /* pick the width you want */
+}
 
 /* ── Hero ── */
 .landing .hero { padding-block: clamp(48px, 7vw, 96px) clamp(56px, 8vw, 110px); }
 .landing .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 80px); align-items: center; }
 @media (max-width: 940px) { .landing .hero-grid { grid-template-columns: minmax(0, 1fr); } }
 .landing .hero-copy { display: grid; gap: 30px; min-width: 0; }
-.landing .hero h1 { font-size: clamp(46px, 5.8vw, 82px); line-height: .98; letter-spacing: -.03em; font-weight: 380; font-variation-settings: "opsz" 72; }
+.landing .hero h1 { font-size: clamp(48px, 6.4vw, 87px); line-height: .98; letter-spacing: -.03em; font-weight: 380; font-variation-settings: "opsz" 72; }
 .landing .underlined { position: relative; display: inline-block; white-space: nowrap; }
 .landing .underlined svg { position: absolute; left: -2%; bottom: -.16em; width: 104%; height: .32em; overflow: visible; }
 .landing .underlined path { stroke: var(--ink); stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 640; stroke-dashoffset: 0; }
@@ -54,7 +57,8 @@
 .landing .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* The notes sheet being written. */
-.landing .notes-stack { position: relative; min-width: 0; transform-style: preserve-3d; }
+.landing .notes-stack { position: relative; min-width: 0; transform-style: preserve-3d;
+  max-width: 500px; }
 .landing .under { position: absolute; inset: 0; border: 1px solid var(--rule); border-radius: var(--r); background: var(--grain), var(--sheet); background-size: 220px 220px, auto; }
 .landing .under-1 { transform: rotate(2.2deg) translate(10px, 8px); background: var(--grain), var(--sheet-under); background-size: 220px 220px, auto; }
 .landing .under-2 { transform: rotate(-1.2deg) translate(-6px, 4px); }

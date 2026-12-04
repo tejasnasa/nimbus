@@ -60,3 +60,6 @@ CLAUDE.md
 packages/database/generated
 # throwaway experiments
 spikes/
+
+showcases/
+launch-video/

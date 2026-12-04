@@ -61,7 +61,7 @@ export default function SiteNavbar({
       <div className="progress" aria-hidden="true" />
       <nav
         aria-label="Site"
-        className="mx-auto flex h-16 w-full max-w-295 items-center justify-between gap-4 px-5 sm:px-10"
+        className="mx-auto flex h-16 w-full items-center justify-between gap-4 px-5 sm:px-10"
       >
         <Link
           href="/"

@@ -35,7 +35,7 @@ export function DocArticle({ doc }: { doc: Doc }) {
 
   return (
     <div className="flex gap-10">
-      <div className="min-w-0 max-w-190 flex-1 pt-6 pb-24 lg:pt-10">
+      <div className="min-w-0 flex-1 pt-6 pb-24 lg:pt-10">
         <nav
           aria-label="Breadcrumb"
           className="label caps mb-3 flex flex-wrap items-center gap-2"
